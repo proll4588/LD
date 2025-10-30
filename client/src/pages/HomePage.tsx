@@ -11,7 +11,19 @@ const HomePage = () => {
         switch (user?.role) {
             case "student":
             case "teacher":
-                return <ScheduleView />;
+                return (
+                    <Box>
+                        <ScheduleView />
+                        <Button
+                            component={Link}
+                            to="/teacher/announcements"
+                            variant="contained"
+                            sx={{ mt: 2, mr: 2 }}
+                        >
+                            Управление объявлениями
+                        </Button>
+                    </Box>
+                );
             case "admin":
                 return (
                     <Box>

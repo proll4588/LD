@@ -7,8 +7,15 @@ import { PrismaService } from '../prisma/prisma.service';
 export class AnnouncementsService {
   constructor(private prisma: PrismaService) {}
 
-  create(createAnnouncementDto: CreateAnnouncementDto) {
-    return this.prisma.announcement.create({ data: createAnnouncementDto });
+  create(createAnnouncementDto: CreateAnnouncementDto, authorId: number) {
+    const { target_class_id, ...rest } = createAnnouncementDto;
+    return this.prisma.announcement.create({
+      data: {
+        ...rest,
+        author: { connect: { id: authorId } },
+        target_class: target_class_id ? { connect: { id: target_class_id } } : undefined,
+      },
+    });
   }
 
   findAll() {

@@ -25,8 +25,8 @@ let AnnouncementsController = class AnnouncementsController {
     constructor(announcementsService) {
         this.announcementsService = announcementsService;
     }
-    create(createAnnouncementDto) {
-        return this.announcementsService.create(createAnnouncementDto);
+    create(createAnnouncementDto, req) {
+        return this.announcementsService.create(createAnnouncementDto, req.user.userId);
     }
     findAll() {
         return this.announcementsService.findAll();
@@ -46,8 +46,9 @@ __decorate([
     (0, common_1.Post)(),
     (0, roles_decorator_1.Roles)('teacher', 'admin'),
     __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [create_announcement_dto_1.CreateAnnouncementDto]),
+    __metadata("design:paramtypes", [create_announcement_dto_1.CreateAnnouncementDto, Object]),
     __metadata("design:returntype", void 0)
 ], AnnouncementsController.prototype, "create", null);
 __decorate([

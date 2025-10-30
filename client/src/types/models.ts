@@ -86,3 +86,14 @@ export interface HomeworkSubmission {
   attachment_url?: string;
   student: User; // Include student details
 }
+
+export interface Announcement {
+  id: number;
+  author_id: number;
+  title: string;
+  content: string;
+  target_class_id?: number | null;
+  created_at: string;
+  author: User; // Include author details
+  target_class?: Class; // Include target class details
+}

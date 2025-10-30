@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Request } from '@nestjs/common';
 import { AnnouncementsService } from './announcements.service';
 import { CreateAnnouncementDto } from './dto/create-announcement.dto';
 import { UpdateAnnouncementDto } from './dto/update-announcement.dto';
@@ -13,8 +13,8 @@ export class AnnouncementsController {
 
   @Post()
   @Roles('teacher', 'admin')
-  create(@Body() createAnnouncementDto: CreateAnnouncementDto) {
-    return this.announcementsService.create(createAnnouncementDto);
+  create(@Body() createAnnouncementDto: CreateAnnouncementDto, @Request() req: any) {
+    return this.announcementsService.create(createAnnouncementDto, req.user.userId);
   }
 
   @Get()

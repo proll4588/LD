@@ -13,17 +13,11 @@ exports.CreateAnnouncementDto = void 0;
 const class_validator_1 = require("class-validator");
 const class_transformer_1 = require("class-transformer");
 class CreateAnnouncementDto {
-    author_id;
     title;
     content;
     target_class_id;
 }
 exports.CreateAnnouncementDto = CreateAnnouncementDto;
-__decorate([
-    (0, class_validator_1.IsInt)(),
-    (0, class_transformer_1.Type)(() => Number),
-    __metadata("design:type", Number)
-], CreateAnnouncementDto.prototype, "author_id", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),

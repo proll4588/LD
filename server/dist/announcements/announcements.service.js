@@ -17,8 +17,15 @@ let AnnouncementsService = class AnnouncementsService {
     constructor(prisma) {
         this.prisma = prisma;
     }
-    create(createAnnouncementDto) {
-        return this.prisma.announcement.create({ data: createAnnouncementDto });
+    create(createAnnouncementDto, authorId) {
+        const { target_class_id, ...rest } = createAnnouncementDto;
+        return this.prisma.announcement.create({
+            data: {
+                ...rest,
+                author: { connect: { id: authorId } },
+                target_class: target_class_id ? { connect: { id: target_class_id } } : undefined,
+            },
+        });
     }
     findAll() {
         return this.prisma.announcement.findMany({

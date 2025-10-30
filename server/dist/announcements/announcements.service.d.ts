@@ -4,12 +4,12 @@ import { PrismaService } from '../prisma/prisma.service';
 export declare class AnnouncementsService {
     private prisma;
     constructor(prisma: PrismaService);
-    create(createAnnouncementDto: CreateAnnouncementDto): import("@prisma/client").Prisma.Prisma__AnnouncementClient<{
+    create(createAnnouncementDto: CreateAnnouncementDto, authorId: number): import("@prisma/client").Prisma.Prisma__AnnouncementClient<{
         created_at: Date;
         id: number;
+        content: string;
         author_id: number;
         title: string;
-        content: string;
         target_class_id: number | null;
     }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     findAll(): import("@prisma/client").Prisma.PrismaPromise<({
@@ -35,9 +35,9 @@ export declare class AnnouncementsService {
     } & {
         created_at: Date;
         id: number;
+        content: string;
         author_id: number;
         title: string;
-        content: string;
         target_class_id: number | null;
     })[]>;
     findOne(id: number): import("@prisma/client").Prisma.Prisma__AnnouncementClient<({
@@ -63,25 +63,25 @@ export declare class AnnouncementsService {
     } & {
         created_at: Date;
         id: number;
+        content: string;
         author_id: number;
         title: string;
-        content: string;
         target_class_id: number | null;
     }) | null, null, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     update(id: number, updateAnnouncementDto: UpdateAnnouncementDto): import("@prisma/client").Prisma.Prisma__AnnouncementClient<{
         created_at: Date;
         id: number;
+        content: string;
         author_id: number;
         title: string;
-        content: string;
         target_class_id: number | null;
     }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     remove(id: number): import("@prisma/client").Prisma.Prisma__AnnouncementClient<{
         created_at: Date;
         id: number;
+        content: string;
         author_id: number;
         title: string;
-        content: string;
         target_class_id: number | null;
     }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
 }
