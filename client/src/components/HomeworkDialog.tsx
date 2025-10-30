@@ -11,12 +11,14 @@ import {
   CircularProgress,
 } from '@mui/material';
 import { getHomeworkForSchedule, createHomework, updateHomework } from '../services/homeworkService';
+import HomeworkGradingDialog from './teacher/HomeworkGradingDialog';
 
 const HomeworkDialog = ({ open, onClose, scheduleItem }) => {
   const [homework, setHomework] = useState(null);
   const [description, setDescription] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [gradingDialogOpen, setGradingDialogOpen] = useState(false);
 
   useEffect(() => {
     if (open && scheduleItem) {
@@ -64,6 +66,14 @@ const HomeworkDialog = ({ open, onClose, scheduleItem }) => {
     }
   };
 
+  const handleOpenGradingDialog = () => {
+    setGradingDialogOpen(true);
+  };
+
+  const handleCloseGradingDialog = () => {
+    setGradingDialogOpen(false);
+  };
+
   return (
     <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
       <DialogTitle>
@@ -100,7 +110,19 @@ const HomeworkDialog = ({ open, onClose, scheduleItem }) => {
       <DialogActions>
         <Button onClick={onClose}>Отмена</Button>
         <Button onClick={handleSave} variant="contained">Сохранить</Button>
+        {homework && (
+          <Button onClick={handleOpenGradingDialog} variant="outlined" sx={{ ml: 1 }}>
+            Оценить сданные работы
+          </Button>
+        )}
       </DialogActions>
+      {homework && (
+        <HomeworkGradingDialog
+          open={gradingDialogOpen}
+          onClose={handleCloseGradingDialog}
+          homeworkId={homework.id}
+        />
+      )}
     </Dialog>
   );
 };

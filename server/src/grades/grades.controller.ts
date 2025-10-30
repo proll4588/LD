@@ -1,7 +1,8 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntPipe, Request } from '@nestjs/common';
 import { GradesService } from './grades.service';
 import { CreateGradeDto } from './dto/create-grade.dto';
 import { UpdateGradeDto } from './dto/update-grade.dto';
+import { CreateHomeworkGradeDto } from './dto/create-homework-grade.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -15,6 +16,22 @@ export class GradesController {
   @Roles('teacher')
   create(@Body() createGradeDto: CreateGradeDto) {
     return this.gradesService.create(createGradeDto);
+  }
+
+  @Post('homework-submission')
+  @Roles('teacher')
+  createOrUpdateHomeworkGrade(
+    @Body() createHomeworkGradeDto: CreateHomeworkGradeDto,
+    @Request() req: any, // Assuming user is attached to request by JwtAuthGuard
+  ) {
+    const teacherId = req.user.id; // Get teacher ID from authenticated user
+    const { homeworkSubmissionId, gradeValue, comment } = createHomeworkGradeDto;
+    return this.gradesService.createOrUpdateHomeworkGrade(
+      homeworkSubmissionId,
+      teacherId,
+      gradeValue,
+      comment,
+    );
   }
 
   @Get()

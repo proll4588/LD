@@ -58,6 +58,29 @@ let HomeworkSubmissionsService = class HomeworkSubmissionsService {
             });
         }
     }
+    async getSubmissionsForHomework(homeworkId) {
+        const homework = await this.prisma.homework.findUnique({
+            where: { id: homeworkId },
+        });
+        if (!homework) {
+            throw new common_1.NotFoundException(`Homework with ID ${homeworkId} not found.`);
+        }
+        return this.prisma.homeworkSubmission.findMany({
+            where: { homework_id: homeworkId },
+            include: {
+                student: {
+                    select: {
+                        id: true,
+                        first_name: true,
+                        last_name: true,
+                        middle_name: true,
+                        login: true,
+                    },
+                },
+            },
+            orderBy: { submission_date: 'asc' },
+        });
+    }
 };
 exports.HomeworkSubmissionsService = HomeworkSubmissionsService;
 exports.HomeworkSubmissionsService = HomeworkSubmissionsService = __decorate([

@@ -23,6 +23,7 @@ const announcements_module_1 = require("./announcements/announcements.module");
 const auth_module_1 = require("./auth/auth.module");
 const parent_student_links_module_1 = require("./parent-student-links/parent-student-links.module");
 const reports_module_1 = require("./reports/reports.module");
+const homework_submissions_module_1 = require("./homework-submissions/homework-submissions.module");
 const config_1 = require("@nestjs/config");
 let AppModule = class AppModule {
 };
@@ -31,7 +32,7 @@ exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
         imports: [
             config_1.ConfigModule.forRoot({ isGlobal: true }),
-            prisma_module_1.PrismaModule, users_module_1.UsersModule, subjects_module_1.SubjectsModule, classes_module_1.ClassesModule, academic_years_module_1.AcademicYearsModule, schedule_module_1.ScheduleModule, homework_module_1.HomeworkModule, grades_module_1.GradesModule, attendance_module_1.AttendanceModule, announcements_module_1.AnnouncementsModule, auth_module_1.AuthModule, parent_student_links_module_1.ParentStudentLinksModule, reports_module_1.ReportsModule
+            prisma_module_1.PrismaModule, users_module_1.UsersModule, subjects_module_1.SubjectsModule, classes_module_1.ClassesModule, academic_years_module_1.AcademicYearsModule, schedule_module_1.ScheduleModule, homework_module_1.HomeworkModule, grades_module_1.GradesModule, attendance_module_1.AttendanceModule, announcements_module_1.AnnouncementsModule, auth_module_1.AuthModule, parent_student_links_module_1.ParentStudentLinksModule, reports_module_1.ReportsModule, homework_submissions_module_1.HomeworkSubmissionsModule
         ],
         controllers: [app_controller_1.AppController],
         providers: [app_service_1.AppService],

@@ -76,3 +76,13 @@ export interface Attendance {
   status: AttendanceStatus;
   reason?: string;
 }
+
+export interface HomeworkSubmission {
+  id: number;
+  homework_id: number;
+  student_id: number;
+  submission_date: string;
+  content?: string;
+  attachment_url?: string;
+  student: User; // Include student details
+}

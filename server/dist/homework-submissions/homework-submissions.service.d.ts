@@ -5,10 +5,26 @@ export declare class HomeworkSubmissionsService {
     constructor(prisma: PrismaService);
     createOrUpdate(dto: CreateSubmissionDto, studentId: number): Promise<{
         id: number;
-        attachment_url: string | null;
-        student_id: number;
-        content: string | null;
         homework_id: number;
+        student_id: number;
         submission_date: Date;
+        content: string | null;
+        attachment_url: string | null;
     }>;
+    getSubmissionsForHomework(homeworkId: number): Promise<({
+        student: {
+            id: number;
+            login: string;
+            first_name: string;
+            last_name: string;
+            middle_name: string | null;
+        };
+    } & {
+        id: number;
+        homework_id: number;
+        student_id: number;
+        submission_date: Date;
+        content: string | null;
+        attachment_url: string | null;
+    })[]>;
 }

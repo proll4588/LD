@@ -1,4 +1,4 @@
-import { Controller, Post, Body, UseGuards } from '@nestjs/common';
+import { Controller, Post, Body, UseGuards, Get, Param, ParseIntPipe } from '@nestjs/common';
 import { HomeworkSubmissionsService } from './homework-submissions.service';
 import { CreateSubmissionDto } from './dto/create-submission.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -15,5 +15,11 @@ export class HomeworkSubmissionsController {
   @Roles('student')
   createOrUpdate(@Body() createSubmissionDto: CreateSubmissionDto, @GetUser() user: any) {
     return this.submissionsService.createOrUpdate(createSubmissionDto, user.id);
+  }
+
+  @Get('homework/:homeworkId')
+  @Roles('teacher')
+  getSubmissionsForHomework(@Param('homeworkId', ParseIntPipe) homeworkId: number) {
+    return this.submissionsService.getSubmissionsForHomework(homeworkId);
   }
 }

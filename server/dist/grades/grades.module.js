@@ -11,12 +11,14 @@ const common_1 = require("@nestjs/common");
 const grades_service_1 = require("./grades.service");
 const grades_controller_1 = require("./grades.controller");
 const prisma_module_1 = require("../prisma/prisma.module");
+const homework_module_1 = require("../homework/homework.module");
+const homework_submissions_module_1 = require("../homework-submissions/homework-submissions.module");
 let GradesModule = class GradesModule {
 };
 exports.GradesModule = GradesModule;
 exports.GradesModule = GradesModule = __decorate([
     (0, common_1.Module)({
-        imports: [prisma_module_1.PrismaModule],
+        imports: [prisma_module_1.PrismaModule, homework_module_1.HomeworkModule, homework_submissions_module_1.HomeworkSubmissionsModule],
         controllers: [grades_controller_1.GradesController],
         providers: [grades_service_1.GradesService],
     })

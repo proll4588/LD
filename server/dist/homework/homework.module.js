@@ -19,6 +19,7 @@ exports.HomeworkModule = HomeworkModule = __decorate([
         imports: [prisma_module_1.PrismaModule],
         controllers: [homework_controller_1.HomeworkController],
         providers: [homework_service_1.HomeworkService],
+        exports: [homework_service_1.HomeworkService],
     })
 ], HomeworkModule);
 //# sourceMappingURL=homework.module.js.map

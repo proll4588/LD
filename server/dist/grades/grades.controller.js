@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const grades_service_1 = require("./grades.service");
 const create_grade_dto_1 = require("./dto/create-grade.dto");
 const update_grade_dto_1 = require("./dto/update-grade.dto");
+const create_homework_grade_dto_1 = require("./dto/create-homework-grade.dto");
 const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
 const roles_guard_1 = require("../auth/guards/roles.guard");
 const roles_decorator_1 = require("../auth/decorators/roles.decorator");
@@ -27,6 +28,11 @@ let GradesController = class GradesController {
     }
     create(createGradeDto) {
         return this.gradesService.create(createGradeDto);
+    }
+    createOrUpdateHomeworkGrade(createHomeworkGradeDto, req) {
+        const teacherId = req.user.id;
+        const { homeworkSubmissionId, gradeValue, comment } = createHomeworkGradeDto;
+        return this.gradesService.createOrUpdateHomeworkGrade(homeworkSubmissionId, teacherId, gradeValue, comment);
     }
     findAll() {
         return this.gradesService.findAll();
@@ -50,6 +56,15 @@ __decorate([
     __metadata("design:paramtypes", [create_grade_dto_1.CreateGradeDto]),
     __metadata("design:returntype", void 0)
 ], GradesController.prototype, "create", null);
+__decorate([
+    (0, common_1.Post)('homework-submission'),
+    (0, roles_decorator_1.Roles)('teacher'),
+    __param(0, (0, common_1.Body)()),
+    __param(1, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_homework_grade_dto_1.CreateHomeworkGradeDto, Object]),
+    __metadata("design:returntype", void 0)
+], GradesController.prototype, "createOrUpdateHomeworkGrade", null);
 __decorate([
     (0, common_1.Get)(),
     __metadata("design:type", Function),

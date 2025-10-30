@@ -8,5 +8,6 @@ import { PrismaModule } from '../prisma/prisma.module';
   imports: [PrismaModule],
   controllers: [HomeworkController],
   providers: [HomeworkService],
+  exports: [HomeworkService],
 })
 export class HomeworkModule {}

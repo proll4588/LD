@@ -28,6 +28,9 @@ let HomeworkSubmissionsController = class HomeworkSubmissionsController {
     createOrUpdate(createSubmissionDto, user) {
         return this.submissionsService.createOrUpdate(createSubmissionDto, user.id);
     }
+    getSubmissionsForHomework(homeworkId) {
+        return this.submissionsService.getSubmissionsForHomework(homeworkId);
+    }
 };
 exports.HomeworkSubmissionsController = HomeworkSubmissionsController;
 __decorate([
@@ -39,6 +42,14 @@ __decorate([
     __metadata("design:paramtypes", [create_submission_dto_1.CreateSubmissionDto, Object]),
     __metadata("design:returntype", void 0)
 ], HomeworkSubmissionsController.prototype, "createOrUpdate", null);
+__decorate([
+    (0, common_1.Get)('homework/:homeworkId'),
+    (0, roles_decorator_1.Roles)('teacher'),
+    __param(0, (0, common_1.Param)('homeworkId', common_1.ParseIntPipe)),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number]),
+    __metadata("design:returntype", void 0)
+], HomeworkSubmissionsController.prototype, "getSubmissionsForHomework", null);
 exports.HomeworkSubmissionsController = HomeworkSubmissionsController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, common_1.Controller)('homework-submissions'),
