@@ -120,4 +120,52 @@ export class UsersService {
       },
     });
   }
+
+  getAttendanceForStudent(studentId: number) {
+    return this.prisma.attendance.findMany({
+      where: {
+        student_id: studentId,
+      },
+      include: {
+        schedule: {
+          include: {
+            assignment: {
+              include: {
+                subject: true,
+                class: true,
+                teacher: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: {
+        schedule: { lesson_date: 'desc' },
+      },
+    });
+  }
+
+  async getChildrenForParent(parentId: number) {
+    const parent = await this.prisma.user.findUnique({
+      where: { id: parentId, role: 'parent' },
+      include: {
+        children: {
+          select: {
+            id: true,
+            first_name: true,
+            last_name: true,
+            middle_name: true,
+            login: true,
+            role: true,
+          },
+        },
+      },
+    });
+
+    if (!parent) {
+      throw new NotFoundException(`Parent with ID ${parentId} not found.`);
+    }
+
+    return parent.children;
+  }
 }

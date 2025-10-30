@@ -5,12 +5,12 @@ export declare class HomeworkController {
     private readonly homeworkService;
     constructor(homeworkService: HomeworkService);
     create(createHomeworkDto: CreateHomeworkDto, user: any): Promise<{
-        created_at: Date;
-        id: number;
-        schedule_id: number;
         description: string;
         due_date: Date;
         attachment_url: string | null;
+        created_at: Date;
+        id: number;
+        schedule_id: number;
     }>;
     findAll(): import("@prisma/client").Prisma.PrismaPromise<({
         schedule: {
@@ -22,12 +22,12 @@ export declare class HomeworkController {
             lesson_topic: string | null;
         };
     } & {
-        created_at: Date;
-        id: number;
-        schedule_id: number;
         description: string;
         due_date: Date;
         attachment_url: string | null;
+        created_at: Date;
+        id: number;
+        schedule_id: number;
     })[]>;
     findOne(id: string): import("@prisma/client").Prisma.Prisma__HomeworkClient<({
         schedule: {
@@ -39,35 +39,35 @@ export declare class HomeworkController {
             lesson_topic: string | null;
         };
     } & {
-        created_at: Date;
-        id: number;
-        schedule_id: number;
         description: string;
         due_date: Date;
         attachment_url: string | null;
+        created_at: Date;
+        id: number;
+        schedule_id: number;
     }) | null, null, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     findAllForSchedule(scheduleId: string): import("@prisma/client").Prisma.PrismaPromise<{
-        created_at: Date;
-        id: number;
-        schedule_id: number;
         description: string;
         due_date: Date;
         attachment_url: string | null;
+        created_at: Date;
+        id: number;
+        schedule_id: number;
     }[]>;
     update(id: string, updateHomeworkDto: UpdateHomeworkDto, user: any): Promise<{
-        created_at: Date;
-        id: number;
-        schedule_id: number;
         description: string;
         due_date: Date;
         attachment_url: string | null;
+        created_at: Date;
+        id: number;
+        schedule_id: number;
     }>;
     remove(id: string, user: any): Promise<{
-        created_at: Date;
-        id: number;
-        schedule_id: number;
         description: string;
         due_date: Date;
         attachment_url: string | null;
+        created_at: Date;
+        id: number;
+        schedule_id: number;
     }>;
 }

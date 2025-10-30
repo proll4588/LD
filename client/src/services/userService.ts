@@ -19,3 +19,18 @@ export const deleteUser = async (id) => {
   const response = await api.delete(`/users/${id}`);
   return response.data;
 };
+
+export const getStudentGrades = async (studentId: number) => {
+  const response = await api.get(`/users/${studentId}/grades`);
+  return response.data;
+};
+
+export const getStudentAttendance = async (studentId: number) => {
+  const response = await api.get(`/users/${studentId}/attendance`);
+  return response.data;
+};
+
+export const getHomeworkForStudent = async (studentId: number) => {
+  const response = await api.get(`/users/${studentId}/homework`);
+  return response.data;
+};

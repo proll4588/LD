@@ -18,11 +18,13 @@ export class AnnouncementsController {
   }
 
   @Get()
+  @Roles('admin', 'teacher', 'student', 'parent')
   findAll() {
     return this.announcementsService.findAll();
   }
 
   @Get(':id')
+  @Roles('admin', 'teacher', 'student', 'parent')
   findOne(@Param('id') id: string) {
     return this.announcementsService.findOne(+id);
   }

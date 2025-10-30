@@ -5,26 +5,26 @@ export declare class AnnouncementsController {
     private readonly announcementsService;
     constructor(announcementsService: AnnouncementsService);
     create(createAnnouncementDto: CreateAnnouncementDto, req: any): import("@prisma/client").Prisma.Prisma__AnnouncementClient<{
-        title: string;
-        content: string;
         created_at: Date;
         id: number;
+        content: string;
         author_id: number;
+        title: string;
         target_class_id: number | null;
     }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     findAll(): import("@prisma/client").Prisma.PrismaPromise<({
         author: {
-            created_at: Date;
-            id: number;
             login: string;
-            email: string;
-            role: import("@prisma/client").$Enums.Role;
-            password_hash: string;
             first_name: string;
             last_name: string;
             middle_name: string | null;
+            email: string;
             phone_number: string | null;
+            role: import("@prisma/client").$Enums.Role;
+            password_hash: string;
+            created_at: Date;
             updated_at: Date;
+            id: number;
         };
         target_class: {
             id: number;
@@ -33,26 +33,26 @@ export declare class AnnouncementsController {
             main_teacher_id: number;
         } | null;
     } & {
-        title: string;
-        content: string;
         created_at: Date;
         id: number;
+        content: string;
         author_id: number;
+        title: string;
         target_class_id: number | null;
     })[]>;
     findOne(id: string): import("@prisma/client").Prisma.Prisma__AnnouncementClient<({
         author: {
-            created_at: Date;
-            id: number;
             login: string;
-            email: string;
-            role: import("@prisma/client").$Enums.Role;
-            password_hash: string;
             first_name: string;
             last_name: string;
             middle_name: string | null;
+            email: string;
             phone_number: string | null;
+            role: import("@prisma/client").$Enums.Role;
+            password_hash: string;
+            created_at: Date;
             updated_at: Date;
+            id: number;
         };
         target_class: {
             id: number;
@@ -61,27 +61,27 @@ export declare class AnnouncementsController {
             main_teacher_id: number;
         } | null;
     } & {
-        title: string;
-        content: string;
         created_at: Date;
         id: number;
+        content: string;
         author_id: number;
+        title: string;
         target_class_id: number | null;
     }) | null, null, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     update(id: string, updateAnnouncementDto: UpdateAnnouncementDto): import("@prisma/client").Prisma.Prisma__AnnouncementClient<{
-        title: string;
-        content: string;
         created_at: Date;
         id: number;
+        content: string;
         author_id: number;
+        title: string;
         target_class_id: number | null;
     }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     remove(id: string): import("@prisma/client").Prisma.Prisma__AnnouncementClient<{
-        title: string;
-        content: string;
         created_at: Date;
         id: number;
+        content: string;
         author_id: number;
+        title: string;
         target_class_id: number | null;
     }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
 }

@@ -16,7 +16,7 @@ export class HomeworkController {
   @Post()
   @Roles('teacher')
   create(@Body() createHomeworkDto: CreateHomeworkDto, @GetUser() user: any) {
-    return this.homeworkService.create(createHomeworkDto, user.id);
+    return this.homeworkService.create(createHomeworkDto, user.userId);
   }
 
   @Get()
@@ -41,12 +41,12 @@ export class HomeworkController {
     @Body() updateHomeworkDto: UpdateHomeworkDto,
     @GetUser() user: any,
   ) {
-    return this.homeworkService.update(+id, updateHomeworkDto, user.id);
+    return this.homeworkService.update(+id, updateHomeworkDto, user.userId);
   }
 
   @Delete(':id')
   @Roles('teacher')
   remove(@Param('id') id: string, @GetUser() user: any) {
-    return this.homeworkService.remove(+id, user.id);
+    return this.homeworkService.remove(+id, user.userId);
   }
 }

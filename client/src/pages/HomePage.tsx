@@ -10,6 +10,35 @@ const HomePage = () => {
     const renderContent = () => {
         switch (user?.role) {
             case "student":
+                return (
+                    <Box>
+                        <ScheduleView />
+                        <Button
+                            component={Link}
+                            to="/student/grades"
+                            variant="contained"
+                            sx={{ mt: 2, mr: 2 }}
+                        >
+                            Мои оценки
+                        </Button>
+                        <Button
+                            component={Link}
+                            to="/student/attendance"
+                            variant="contained"
+                            sx={{ mt: 2, mr: 2 }}
+                        >
+                            Моя посещаемость
+                        </Button>
+                        <Button
+                            component={Link}
+                            to="/student/announcements"
+                            variant="contained"
+                            sx={{ mt: 2, mr: 2 }}
+                        >
+                            Объявления
+                        </Button>
+                    </Box>
+                );
             case "teacher":
                 return (
                     <Box>
@@ -25,26 +54,21 @@ const HomePage = () => {
                     </Box>
                 );
             case "admin":
+            case "parent":
                 return (
                     <Box>
-                        <Typography variant="h4">
-                            Добро пожаловать, Администратор!
+                        <Typography variant="h5">
+                            Добро пожаловать, Родитель!
                         </Typography>
                         <Button
                             component={Link}
-                            to="/admin"
+                            to="/parent"
                             variant="contained"
                             sx={{ mt: 2 }}
                         >
-                            Перейти в панель управления
+                            Перейти к данным детей
                         </Button>
                     </Box>
-                );
-            case "parent":
-                return (
-                    <Typography variant="h5">
-                        Дашборд родителя в разработке.
-                    </Typography>
                 );
             default:
                 return <Typography>Загрузка...</Typography>;

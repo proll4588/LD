@@ -49,6 +49,16 @@ export interface Schedule {
   room_number?: string;
   lesson_topic?: string;
   assignment: TeacherSubjectAssignment;
+  homework: Homework[]; // Include homework for schedule view
+}
+
+export interface Homework {
+  id: number;
+  schedule_id: number;
+  description: string;
+  due_date: string;
+  attachment_url?: string;
+  created_at: string;
 }
 
 export interface Grade {

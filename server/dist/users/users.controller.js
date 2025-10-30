@@ -35,14 +35,35 @@ let UsersController = class UsersController {
     findOne(id) {
         return this.usersService.findOne(+id);
     }
-    getHomework(id) {
+    getHomework(id, req) {
+        if (req.user.role === client_1.Role.student && req.user.userId !== +id) {
+            throw new common_1.ForbiddenException('You can only view your own homework.');
+        }
         return this.usersService.getHomeworkForStudent(+id);
     }
-    getGrades(id) {
+    getGrades(id, req) {
+        if (req.user.role === client_1.Role.student && req.user.userId !== +id) {
+            throw new common_1.ForbiddenException('You can only view your own grades.');
+        }
         return this.usersService.getGradesForStudent(+id);
     }
-    getSchedule(id) {
+    getSchedule(id, req) {
+        if (req.user.role === client_1.Role.student && req.user.userId !== +id) {
+            throw new common_1.ForbiddenException('You can only view your own schedule.');
+        }
         return this.usersService.getScheduleForStudent(+id);
+    }
+    getAttendance(id, req) {
+        if (req.user.role === client_1.Role.student && req.user.userId !== +id) {
+            throw new common_1.ForbiddenException('You can only view your own attendance records.');
+        }
+        return this.usersService.getAttendanceForStudent(+id);
+    }
+    getChildren(id, req) {
+        if (req.user.role === client_1.Role.parent && req.user.userId !== +id) {
+            throw new common_1.ForbiddenException('You can only view your own children.');
+        }
+        return this.usersService.getChildrenForParent(+id);
     }
     update(id, updateUserDto) {
         return this.usersService.update(+id, updateUserDto);
@@ -74,25 +95,53 @@ __decorate([
 ], UsersController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Get)(':id/homework'),
+    (0, roles_decorator_1.Roles)(client_1.Role.admin, client_1.Role.student, client_1.Role.parent),
+    (0, common_1.UseGuards)(IsParentOfStudentGuard),
     __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], UsersController.prototype, "getHomework", null);
 __decorate([
     (0, common_1.Get)(':id/grades'),
+    (0, roles_decorator_1.Roles)(client_1.Role.admin, client_1.Role.student, client_1.Role.parent),
+    (0, common_1.UseGuards)(IsParentOfStudentGuard),
     __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], UsersController.prototype, "getGrades", null);
 __decorate([
     (0, common_1.Get)(':id/schedule'),
+    (0, roles_decorator_1.Roles)(client_1.Role.admin, client_1.Role.student, client_1.Role.parent),
+    (0, common_1.UseGuards)(IsParentOfStudentGuard),
     __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
+    __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], UsersController.prototype, "getSchedule", null);
+__decorate([
+    (0, common_1.Get)(':id/attendance'),
+    (0, roles_decorator_1.Roles)(client_1.Role.admin, client_1.Role.student, client_1.Role.parent),
+    (0, common_1.UseGuards)(IsParentOfStudentGuard),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], UsersController.prototype, "getAttendance", null);
+__decorate([
+    (0, common_1.Get)(':id/children'),
+    (0, roles_decorator_1.Roles)(client_1.Role.admin, client_1.Role.parent),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], UsersController.prototype, "getChildren", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id')),

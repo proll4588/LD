@@ -5,79 +5,79 @@ export declare class UsersService {
     private prisma;
     constructor(prisma: PrismaService);
     create(createUserDto: CreateUserDto): Promise<{
+        role: import("@prisma/client").$Enums.Role;
         login: string;
+        password_hash: string;
         first_name: string;
         last_name: string;
         middle_name: string | null;
         email: string;
         phone_number: string | null;
-        role: import("@prisma/client").$Enums.Role;
-        password_hash: string;
         created_at: Date;
         updated_at: Date;
         id: number;
     }>;
     findAll(): import("@prisma/client").Prisma.PrismaPromise<{
+        role: import("@prisma/client").$Enums.Role;
         login: string;
+        password_hash: string;
         first_name: string;
         last_name: string;
         middle_name: string | null;
         email: string;
         phone_number: string | null;
-        role: import("@prisma/client").$Enums.Role;
-        password_hash: string;
         created_at: Date;
         updated_at: Date;
         id: number;
     }[]>;
     findOne(id: number): import("@prisma/client").Prisma.Prisma__UserClient<{
+        role: import("@prisma/client").$Enums.Role;
         login: string;
+        password_hash: string;
         first_name: string;
         last_name: string;
         middle_name: string | null;
         email: string;
         phone_number: string | null;
-        role: import("@prisma/client").$Enums.Role;
-        password_hash: string;
         created_at: Date;
         updated_at: Date;
         id: number;
     } | null, null, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     findOneByLogin(login: string): import("@prisma/client").Prisma.Prisma__UserClient<{
+        role: import("@prisma/client").$Enums.Role;
         login: string;
+        password_hash: string;
         first_name: string;
         last_name: string;
         middle_name: string | null;
         email: string;
         phone_number: string | null;
-        role: import("@prisma/client").$Enums.Role;
-        password_hash: string;
         created_at: Date;
         updated_at: Date;
         id: number;
     } | null, null, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     update(id: number, updateUserDto: UpdateUserDto): import("@prisma/client").Prisma.Prisma__UserClient<{
+        role: import("@prisma/client").$Enums.Role;
         login: string;
+        password_hash: string;
         first_name: string;
         last_name: string;
         middle_name: string | null;
         email: string;
         phone_number: string | null;
-        role: import("@prisma/client").$Enums.Role;
-        password_hash: string;
         created_at: Date;
         updated_at: Date;
         id: number;
     }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     remove(id: number): import("@prisma/client").Prisma.Prisma__UserClient<{
+        role: import("@prisma/client").$Enums.Role;
         login: string;
+        password_hash: string;
         first_name: string;
         last_name: string;
         middle_name: string | null;
         email: string;
         phone_number: string | null;
-        role: import("@prisma/client").$Enums.Role;
-        password_hash: string;
         created_at: Date;
         updated_at: Date;
         id: number;
@@ -112,36 +112,49 @@ export declare class UsersService {
         attachment_url: string | null;
     })[]>;
     getGradesForStudent(studentId: number): import("@prisma/client").Prisma.PrismaPromise<({
-        subject: {
-            id: number;
-            name: string;
-        };
         teacher: {
+            role: import("@prisma/client").$Enums.Role;
             login: string;
+            password_hash: string;
             first_name: string;
             last_name: string;
             middle_name: string | null;
             email: string;
             phone_number: string | null;
-            role: import("@prisma/client").$Enums.Role;
-            password_hash: string;
             created_at: Date;
             updated_at: Date;
             id: number;
         };
+        subject: {
+            id: number;
+            name: string;
+        };
     } & {
-        grade: string;
         created_at: Date;
         id: number;
         teacher_id: number;
         subject_id: number;
         student_id: number;
+        grade: string;
         grade_type: import("@prisma/client").$Enums.GradeType;
         date: Date;
         comment: string | null;
     })[]>;
     getScheduleForStudent(studentId: number): import("@prisma/client").Prisma.PrismaPromise<({
         assignment: {
+            teacher: {
+                role: import("@prisma/client").$Enums.Role;
+                login: string;
+                password_hash: string;
+                first_name: string;
+                last_name: string;
+                middle_name: string | null;
+                email: string;
+                phone_number: string | null;
+                created_at: Date;
+                updated_at: Date;
+                id: number;
+            };
             class: {
                 id: number;
                 name: string;
@@ -151,19 +164,6 @@ export declare class UsersService {
             subject: {
                 id: number;
                 name: string;
-            };
-            teacher: {
-                login: string;
-                first_name: string;
-                last_name: string;
-                middle_name: string | null;
-                email: string;
-                phone_number: string | null;
-                role: import("@prisma/client").$Enums.Role;
-                password_hash: string;
-                created_at: Date;
-                updated_at: Date;
-                id: number;
             };
         } & {
             id: number;
@@ -179,4 +179,59 @@ export declare class UsersService {
         room_number: string | null;
         lesson_topic: string | null;
     })[]>;
+    getAttendanceForStudent(studentId: number): import("@prisma/client").Prisma.PrismaPromise<({
+        schedule: {
+            assignment: {
+                teacher: {
+                    role: import("@prisma/client").$Enums.Role;
+                    login: string;
+                    password_hash: string;
+                    first_name: string;
+                    last_name: string;
+                    middle_name: string | null;
+                    email: string;
+                    phone_number: string | null;
+                    created_at: Date;
+                    updated_at: Date;
+                    id: number;
+                };
+                class: {
+                    id: number;
+                    name: string;
+                    academic_year_id: number;
+                    main_teacher_id: number;
+                };
+                subject: {
+                    id: number;
+                    name: string;
+                };
+            } & {
+                id: number;
+                teacher_id: number;
+                class_id: number;
+                subject_id: number;
+            };
+        } & {
+            id: number;
+            assignment_id: number;
+            lesson_date: Date;
+            lesson_number: number;
+            room_number: string | null;
+            lesson_topic: string | null;
+        };
+    } & {
+        id: number;
+        schedule_id: number;
+        student_id: number;
+        status: import("@prisma/client").$Enums.AttendanceStatus;
+        reason: string | null;
+    })[]>;
+    getChildrenForParent(parentId: number): Promise<{
+        role: import("@prisma/client").$Enums.Role;
+        login: string;
+        first_name: string;
+        last_name: string;
+        middle_name: string | null;
+        id: number;
+    }[]>;
 }

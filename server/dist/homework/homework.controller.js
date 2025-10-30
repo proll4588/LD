@@ -27,7 +27,7 @@ let HomeworkController = class HomeworkController {
         this.homeworkService = homeworkService;
     }
     create(createHomeworkDto, user) {
-        return this.homeworkService.create(createHomeworkDto, user.id);
+        return this.homeworkService.create(createHomeworkDto, user.userId);
     }
     findAll() {
         return this.homeworkService.findAll();
@@ -39,10 +39,10 @@ let HomeworkController = class HomeworkController {
         return this.homeworkService.findAllForSchedule(+scheduleId);
     }
     update(id, updateHomeworkDto, user) {
-        return this.homeworkService.update(+id, updateHomeworkDto, user.id);
+        return this.homeworkService.update(+id, updateHomeworkDto, user.userId);
     }
     remove(id, user) {
-        return this.homeworkService.remove(+id, user.id);
+        return this.homeworkService.remove(+id, user.userId);
     }
 };
 exports.HomeworkController = HomeworkController;

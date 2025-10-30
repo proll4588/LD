@@ -7,6 +7,8 @@ import {
   Param,
   Delete,
   UseGuards,
+  Request,
+  ForbiddenException,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -39,20 +41,54 @@ export class UsersController {
 
   // TODO: Move to a more appropriate controller or add specific guards
   @Get(':id/homework')
-  getHomework(@Param('id') id: string) {
+  @Roles(Role.admin, Role.student, Role.parent)
+  @UseGuards(IsParentOfStudentGuard)
+  getHomework(@Param('id') id: string, @Request() req: any) {
+    if (req.user.role === Role.student && req.user.userId !== +id) {
+      throw new ForbiddenException('You can only view your own homework.');
+    }
     return this.usersService.getHomeworkForStudent(+id);
   }
 
   // TODO: Move to a more appropriate controller or add specific guards
   @Get(':id/grades')
-  getGrades(@Param('id') id: string) {
+  @Roles(Role.admin, Role.student, Role.parent)
+  @UseGuards(IsParentOfStudentGuard)
+  getGrades(@Param('id') id: string, @Request() req: any) {
+    if (req.user.role === Role.student && req.user.userId !== +id) {
+      throw new ForbiddenException('You can only view your own grades.');
+    }
     return this.usersService.getGradesForStudent(+id);
   }
 
   // TODO: Move to a more appropriate controller or add specific guards
   @Get(':id/schedule')
-  getSchedule(@Param('id') id: string) {
+  @Roles(Role.admin, Role.student, Role.parent)
+  @UseGuards(IsParentOfStudentGuard)
+  getSchedule(@Param('id') id: string, @Request() req: any) {
+    if (req.user.role === Role.student && req.user.userId !== +id) {
+      throw new ForbiddenException('You can only view your own schedule.');
+    }
     return this.usersService.getScheduleForStudent(+id);
+  }
+
+  @Get(':id/attendance')
+  @Roles(Role.admin, Role.student, Role.parent)
+  @UseGuards(IsParentOfStudentGuard)
+  getAttendance(@Param('id') id: string, @Request() req: any) {
+    if (req.user.role === Role.student && req.user.userId !== +id) {
+      throw new ForbiddenException('You can only view your own attendance records.');
+    }
+    return this.usersService.getAttendanceForStudent(+id);
+  }
+
+  @Get(':id/children')
+  @Roles(Role.admin, Role.parent)
+  getChildren(@Param('id') id: string, @Request() req: any) {
+    if (req.user.role === Role.parent && req.user.userId !== +id) {
+      throw new ForbiddenException('You can only view your own children.');
+    }
+    return this.usersService.getChildrenForParent(+id);
   }
 
   @Patch(':id')
