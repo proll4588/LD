@@ -196,6 +196,7 @@ model Attendance {
   student     User             @relation("StudentAttendance", fields: [student_id], references: [id])
   schedule    Schedule         @relation(fields: [schedule_id], references: [id])
 
+  @@unique([student_id, schedule_id])
   @@map("attendance")
 }
 

@@ -16,6 +16,8 @@ import { getMySchedule } from '../services/scheduleService';
 import { format, startOfWeek, addDays } from 'date-fns';
 import { ru } from 'date-fns/locale';
 import HomeworkDialog from './HomeworkDialog';
+import AttendanceMarkingDialog from './teacher/AttendanceMarkingDialog';
+import { AttendanceStatus } from '../types/models'; // Import AttendanceStatus
 
 // Helper function that was mistakenly imported
 const groupBy = (array, keyGetter) => {
@@ -39,6 +41,9 @@ const ScheduleView = () => {
   const [error, setError] = useState('');
   const [homeworkDialogOpen, setHomeworkDialogOpen] = useState(false);
   const [selectedScheduleItem, setSelectedScheduleItem] = useState(null);
+  const [attendanceMarkingDialogOpen, setAttendanceMarkingDialogOpen] = useState(false);
+  const [selectedScheduleIdForAttendance, setSelectedScheduleIdForAttendance] = useState<number | null>(null);
+  const [selectedClassIdForAttendance, setSelectedClassIdForAttendance] = useState<number | null>(null);
 
   const fetchSchedule = useCallback(async () => {
     setIsLoading(true);
@@ -70,6 +75,20 @@ const ScheduleView = () => {
     setSelectedScheduleItem(null);
     // Refresh schedule to show new/updated homework
     fetchSchedule();
+  };
+
+  const handleOpenAttendanceMarkingDialog = (scheduleId: number, classId: number) => {
+    setSelectedScheduleIdForAttendance(scheduleId);
+    setSelectedClassIdForAttendance(classId);
+    setAttendanceMarkingDialogOpen(true);
+  };
+
+  const handleCloseAttendanceMarkingDialog = () => {
+    setAttendanceMarkingDialogOpen(false);
+    setSelectedScheduleIdForAttendance(null);
+    setSelectedClassIdForAttendance(null);
+    // Optionally refresh schedule if attendance status needs to be reflected
+    // fetchSchedule();
   };
 
   const renderWeekDays = () => {
@@ -117,6 +136,11 @@ const ScheduleView = () => {
                           {lesson.homework && lesson.homework.length > 0 ? 'Изменить ДЗ' : 'Добавить ДЗ'}
                         </Button>
                       )}
+                      {user?.role === 'teacher' && lesson.assignment?.class?.id && (
+                        <Button size="small" sx={{ mt: 0.5, ml: 1 }} onClick={() => handleOpenAttendanceMarkingDialog(lesson.id, lesson.assignment.class.id)}>
+                          Отметить посещаемость
+                        </Button>
+                      )}
                     </Box>
                   </Box>
                 ))
@@ -149,6 +173,14 @@ const ScheduleView = () => {
           open={homeworkDialogOpen}
           onClose={handleCloseHomeworkDialog}
           scheduleItem={selectedScheduleItem}
+        />
+      )}
+      {selectedScheduleIdForAttendance && selectedClassIdForAttendance && (
+        <AttendanceMarkingDialog
+          open={attendanceMarkingDialogOpen}
+          onClose={handleCloseAttendanceMarkingDialog}
+          scheduleId={selectedScheduleIdForAttendance}
+          classId={selectedClassIdForAttendance}
         />
       )}
     </Box>

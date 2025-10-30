@@ -1,0 +1,78 @@
+
+export interface User {
+  id: number;
+  role: 'student' | 'parent' | 'teacher' | 'admin';
+  login: string;
+  first_name: string;
+  last_name: string;
+  middle_name?: string;
+  email: string;
+  phone_number?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Subject {
+  id: number;
+  name: string;
+}
+
+export interface AcademicYear {
+  id: number;
+  year_name: string;
+  start_date: string;
+  end_date: string;
+}
+
+export interface Class {
+  id: number;
+  name: string;
+  academic_year_id: number;
+  main_teacher_id: number;
+}
+
+export interface TeacherSubjectAssignment {
+  id: number;
+  teacher_id: number;
+  class_id: number;
+  subject_id: number;
+  teacher: User;
+  class: Class;
+  subject: Subject;
+}
+
+export interface Schedule {
+  id: number;
+  assignment_id: number;
+  lesson_date: string;
+  lesson_number: number;
+  room_number?: string;
+  lesson_topic?: string;
+  assignment: TeacherSubjectAssignment;
+}
+
+export interface Grade {
+  id: number;
+  student_id: number;
+  subject_id: number;
+  teacher_id: number;
+  grade: string;
+  grade_type: 'homework' | 'classwork' | 'test' | 'term' | 'final';
+  date: string;
+  comment?: string;
+  created_at: string;
+}
+
+export enum AttendanceStatus {
+  present = 'present',
+  absent = 'absent',
+  late = 'late',
+}
+
+export interface Attendance {
+  id: number;
+  student_id: number;
+  schedule_id: number;
+  status: AttendanceStatus;
+  reason?: string;
+}

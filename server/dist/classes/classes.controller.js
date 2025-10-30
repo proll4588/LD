@@ -90,7 +90,7 @@ __decorate([
 ], ClassesController.prototype, "assignTeacher", null);
 __decorate([
     (0, common_1.Get)(':id/students'),
-    (0, roles_decorator_1.Roles)('admin'),
+    (0, roles_decorator_1.Roles)('admin', 'teacher'),
     __param(0, (0, common_1.Param)('id')),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [String]),

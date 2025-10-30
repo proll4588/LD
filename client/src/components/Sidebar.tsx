@@ -5,6 +5,7 @@ import SchoolIcon from '@mui/icons-material/School';
 import BookIcon from '@mui/icons-material/Book';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import EventIcon from '@mui/icons-material/Event';
+import AssessmentIcon from '@mui/icons-material/Assessment';
 
 const drawerWidth = 240;
 
@@ -14,6 +15,7 @@ const menuItems = [
   { text: 'Классы', path: '/admin/classes', icon: <SchoolIcon /> },
   { text: 'Предметы', path: '/admin/subjects', icon: <BookIcon /> },
   { text: 'Расписание', path: '/admin/schedule', icon: <EventIcon /> },
+  { text: 'Отчеты', path: '/admin/reports', icon: <AssessmentIcon /> },
 ];
 
 const Sidebar = () => {

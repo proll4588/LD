@@ -4,13 +4,17 @@ import { DataGrid } from '@mui/x-data-grid';
 import type { GridColDef } from '@mui/x-data-grid';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import FamilyRestroomIcon from '@mui/icons-material/FamilyRestroom';
 import { getUsers, createUser, updateUser, deleteUser } from '../../services/userService';
 import UserDialog from '../../components/admin/UserDialog';
+import ParentLinkDialog from '../../components/admin/ParentLinkDialog';
 
 const AdminUsersPage = () => {
   const [users, setUsers] = useState([]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
+  const [parentLinkDialogOpen, setParentLinkDialogOpen] = useState(false);
+  const [selectedStudentForParentLink, setSelectedStudentForParentLink] = useState<number | null>(null);
 
   const fetchUsers = useCallback(async () => {
     try {
@@ -65,6 +69,17 @@ const AdminUsersPage = () => {
     }
   };
 
+  const handleOpenParentLinkDialog = (studentId: number) => {
+    setSelectedStudentForParentLink(studentId);
+    setParentLinkDialogOpen(true);
+  };
+
+  const handleCloseParentLinkDialog = () => {
+    setParentLinkDialogOpen(false);
+    setSelectedStudentForParentLink(null);
+    fetchUsers(); // Refresh users in case parent links affect display (e.g., parent count)
+  };
+
   const columns: GridColDef[] = [
     { field: 'id', headerName: 'ID', width: 90 },
     { field: 'login', headerName: 'Логин', width: 150 },
@@ -74,7 +89,7 @@ const AdminUsersPage = () => {
     {
       field: 'actions',
       headerName: 'Действия',
-      width: 120,
+      width: 180,
       sortable: false,
       renderCell: (params) => (
         <>
@@ -84,6 +99,11 @@ const AdminUsersPage = () => {
           <IconButton onClick={() => handleDeleteUser(params.row.id)}>
             <DeleteIcon />
           </IconButton>
+          {params.row.role === 'student' && (
+            <IconButton onClick={() => handleOpenParentLinkDialog(params.row.id)} title="Управление родителями">
+              <FamilyRestroomIcon />
+            </IconButton>
+          )}
         </>
       ),
     },
@@ -111,6 +131,13 @@ const AdminUsersPage = () => {
         onSave={handleSaveUser}
         user={editingUser}
       />
+      {selectedStudentForParentLink && (
+        <ParentLinkDialog
+          open={parentLinkDialogOpen}
+          onClose={handleCloseParentLinkDialog}
+          studentId={selectedStudentForParentLink}
+        />
+      )}
     </Box>
   );
 };

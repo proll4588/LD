@@ -42,7 +42,7 @@ export class ClassesController {
   }
 
   @Get(':id/students')
-  @Roles('admin')
+  @Roles('admin', 'teacher')
   getEnrolledStudents(@Param('id') id: string) {
     return this.classesService.getEnrolledStudents(+id);
   }

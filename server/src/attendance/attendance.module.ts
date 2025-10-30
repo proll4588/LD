@@ -3,9 +3,10 @@ import { AttendanceService } from './attendance.service';
 import { AttendanceController } from './attendance.controller';
 
 import { PrismaModule } from '../prisma/prisma.module';
+import { ClassesModule } from '../classes/classes.module';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, ClassesModule],
   controllers: [AttendanceController],
   providers: [AttendanceService],
 })

@@ -13,13 +13,15 @@ import { GradesModule } from './grades/grades.module';
 import { AttendanceModule } from './attendance/attendance.module';
 import { AnnouncementsModule } from './announcements/announcements.module';
 import { AuthModule } from './auth/auth.module';
+import { ParentStudentLinksModule } from './parent-student-links/parent-student-links.module';
+import { ReportsModule } from './reports/reports.module';
 
 import { ConfigModule } from '@nestjs/config';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
-    PrismaModule, UsersModule, SubjectsModule, ClassesModule, AcademicYearsModule, ScheduleModule, HomeworkModule, GradesModule, AttendanceModule, AnnouncementsModule, AuthModule],
+    PrismaModule, UsersModule, SubjectsModule, ClassesModule, AcademicYearsModule, ScheduleModule, HomeworkModule, GradesModule, AttendanceModule, AnnouncementsModule, AuthModule, ParentStudentLinksModule, ReportsModule],
   controllers: [AppController],
   providers: [AppService],
 })
