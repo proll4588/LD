@@ -1,0 +1,86 @@
+import { CreateAttendanceDto } from './dto/create-attendance.dto';
+import { UpdateAttendanceDto } from './dto/update-attendance.dto';
+import { PrismaService } from '../prisma/prisma.service';
+export declare class AttendanceService {
+    private prisma;
+    constructor(prisma: PrismaService);
+    create(createAttendanceDto: CreateAttendanceDto): import("@prisma/client").Prisma.Prisma__AttendanceClient<{
+        id: number;
+        schedule_id: number;
+        student_id: number;
+        status: import("@prisma/client").$Enums.AttendanceStatus;
+        reason: string | null;
+    }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
+    findAll(): import("@prisma/client").Prisma.PrismaPromise<({
+        schedule: {
+            id: number;
+            assignment_id: number;
+            lesson_date: Date;
+            lesson_number: number;
+            room_number: string | null;
+            lesson_topic: string | null;
+        };
+        student: {
+            login: string;
+            first_name: string;
+            last_name: string;
+            middle_name: string | null;
+            email: string;
+            phone_number: string | null;
+            role: import("@prisma/client").$Enums.Role;
+            password_hash: string;
+            created_at: Date;
+            updated_at: Date;
+            id: number;
+        };
+    } & {
+        id: number;
+        schedule_id: number;
+        student_id: number;
+        status: import("@prisma/client").$Enums.AttendanceStatus;
+        reason: string | null;
+    })[]>;
+    findOne(id: number): import("@prisma/client").Prisma.Prisma__AttendanceClient<({
+        schedule: {
+            id: number;
+            assignment_id: number;
+            lesson_date: Date;
+            lesson_number: number;
+            room_number: string | null;
+            lesson_topic: string | null;
+        };
+        student: {
+            login: string;
+            first_name: string;
+            last_name: string;
+            middle_name: string | null;
+            email: string;
+            phone_number: string | null;
+            role: import("@prisma/client").$Enums.Role;
+            password_hash: string;
+            created_at: Date;
+            updated_at: Date;
+            id: number;
+        };
+    } & {
+        id: number;
+        schedule_id: number;
+        student_id: number;
+        status: import("@prisma/client").$Enums.AttendanceStatus;
+        reason: string | null;
+    }) | null, null, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
+    update(id: number, updateAttendanceDto: UpdateAttendanceDto): import("@prisma/client").Prisma.Prisma__AttendanceClient<{
+        id: number;
+        schedule_id: number;
+        student_id: number;
+        status: import("@prisma/client").$Enums.AttendanceStatus;
+        reason: string | null;
+    }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
+    remove(id: number): import("@prisma/client").Prisma.Prisma__AttendanceClient<{
+        id: number;
+        schedule_id: number;
+        student_id: number;
+        status: import("@prisma/client").$Enums.AttendanceStatus;
+        reason: string | null;
+    }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
+}

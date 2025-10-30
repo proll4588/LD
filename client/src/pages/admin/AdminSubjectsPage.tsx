@@ -1,0 +1,115 @@
+import { useState, useEffect, useCallback } from 'react';
+import { Box, Typography, Button, IconButton } from '@mui/material';
+import { DataGrid } from '@mui/x-data-grid';
+import type { GridColDef } from '@mui/x-data-grid';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { getSubjects, createSubject, updateSubject, deleteSubject } from '../../services/subjectService';
+import SubjectDialog from '../../components/admin/SubjectDialog';
+
+const AdminSubjectsPage = () => {
+  const [items, setItems] = useState([]);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+
+  const fetchItems = useCallback(async () => {
+    try {
+      const data = await getSubjects();
+      setItems(data);
+    } catch (error) {
+      console.error('Failed to fetch subjects', error);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchItems();
+  }, [fetchItems]);
+
+  const handleOpenCreate = () => {
+    setEditingItem(null);
+    setDialogOpen(true);
+  };
+
+  const handleOpenEdit = (item) => {
+    setEditingItem(item);
+    setDialogOpen(true);
+  };
+
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
+    setEditingItem(null);
+  };
+
+  const handleSave = async (data) => {
+    try {
+      if (editingItem) {
+        await updateSubject(editingItem.id, data);
+      } else {
+        await createSubject(data);
+      }
+      fetchItems();
+      handleCloseDialog();
+    } catch (error) {
+      console.error('Failed to save subject', error);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (window.confirm('Вы уверены, что хотите удалить этот предмет?')) {
+      try {
+        await deleteSubject(id);
+        fetchItems();
+      } catch (error) {
+        console.error('Failed to delete subject', error);
+      }
+    }
+  };
+
+  const columns: GridColDef[] = [
+    { field: 'id', headerName: 'ID', width: 90 },
+    { field: 'name', headerName: 'Название', flex: 1 },
+    {
+      field: 'actions',
+      headerName: 'Действия',
+      width: 120,
+      sortable: false,
+      renderCell: (params) => (
+        <>
+          <IconButton onClick={() => handleOpenEdit(params.row)}>
+            <EditIcon />
+          </IconButton>
+          <IconButton onClick={() => handleDelete(params.row.id)}>
+            <DeleteIcon />
+          </IconButton>
+        </>
+      ),
+    },
+  ];
+
+  return (
+    <Box sx={{ height: 600, width: '100%' }}>
+      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
+        <Typography variant="h4">
+          Управление предметами
+        </Typography>
+        <Button variant="contained" onClick={handleOpenCreate}>
+          Создать предмет
+        </Button>
+      </Box>
+      <DataGrid
+        rows={items}
+        columns={columns}
+        checkboxSelection
+        disableRowSelectionOnClick
+      />
+      <SubjectDialog
+        open={dialogOpen}
+        onClose={handleCloseDialog}
+        onSave={handleSave}
+        item={editingItem}
+      />
+    </Box>
+  );
+};
+
+export default AdminSubjectsPage;

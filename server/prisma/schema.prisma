@@ -1,0 +1,221 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Основные таблицы пользователей
+model User {
+  id                       Int                        @id @default(autoincrement())
+  role                     Role
+  login                    String                     @unique
+  password_hash            String
+  first_name               String
+  last_name                String
+  middle_name              String?
+  email                    String                     @unique
+  phone_number             String?
+  created_at               DateTime                   @default(now())
+  updated_at               DateTime                   @updatedAt
+  
+  // Связи для роли 'teacher'
+  managed_class            Class[]                    @relation("ClassMainTeacher")
+  teacher_assignments      TeacherSubjectAssignment[] @relation("TeacherAssignments")
+  grades_given             Grade[]                    @relation("TeacherGrades")
+  announcements_authored   Announcement[]             @relation("Author")
+
+  // Связи для роли 'student'
+  student_enrollments      StudentClassEnrollment[]   @relation("StudentEnrollments")
+  grades_received          Grade[]                    @relation("StudentGrades")
+  attendances              Attendance[]               @relation("StudentAttendance")
+  
+  // Связи для роли 'parent'
+  children                 User[]                     @relation("ParentStudent")
+  parents                  User[]                     @relation("ParentStudent")
+
+  // Связи для сдачи ДЗ
+  homework_submissions     HomeworkSubmission[]       @relation("HomeworkSubmissions")
+
+  @@map("users")
+}
+
+enum Role {
+  student
+  parent
+  teacher
+  admin
+}
+
+// Таблицы, связанные с учебным процессом
+model AcademicYear {
+  id         Int      @id @default(autoincrement())
+  year_name  String
+  start_date DateTime
+  end_date   DateTime
+  classes    Class[]
+
+  @@map("academic_years")
+}
+
+model Class {
+  id                Int                        @id @default(autoincrement())
+  name              String
+  academic_year_id  Int
+  main_teacher_id   Int
+  
+  academic_year     AcademicYear               @relation(fields: [academic_year_id], references: [id])
+  main_teacher      User                       @relation("ClassMainTeacher", fields: [main_teacher_id], references: [id])
+  
+  student_enrollments StudentClassEnrollment[]   @relation("ClassEnrollments")
+  teacher_assignments TeacherSubjectAssignment[] @relation("ClassAssignments")
+  announcements       Announcement[]             @relation("TargetClass")
+
+  @@map("classes")
+}
+
+model Subject {
+  id          Int                        @id @default(autoincrement())
+  name        String
+  assignments TeacherSubjectAssignment[]
+  grades      Grade[]
+
+  @@map("subjects")
+}
+
+// Таблицы связей
+model StudentClassEnrollment {
+  student_id Int
+  class_id   Int
+  
+  student    User  @relation("StudentEnrollments", fields: [student_id], references: [id])
+  class      Class @relation("ClassEnrollments", fields: [class_id], references: [id])
+
+  @@id([student_id, class_id])
+  @@map("student_class_enrollment")
+}
+
+model TeacherSubjectAssignment {
+  id         Int        @id @default(autoincrement()) // Добавил ID для связи с расписанием
+  teacher_id Int
+  class_id   Int
+  subject_id Int
+  
+  teacher    User       @relation("TeacherAssignments", fields: [teacher_id], references: [id])
+  class      Class      @relation("ClassAssignments", fields: [class_id], references: [id])
+  subject    Subject    @relation(fields: [subject_id], references: [id])
+  
+  schedule   Schedule[]
+
+  @@unique([teacher_id, class_id, subject_id])
+  @@map("teacher_subject_assignment")
+}
+
+// Таблицы для ведения дневника
+model Schedule {
+  id            Int          @id @default(autoincrement())
+  assignment_id Int
+  lesson_date   DateTime
+  lesson_number Int
+  room_number   String?
+  lesson_topic  String?
+  
+  assignment    TeacherSubjectAssignment @relation(fields: [assignment_id], references: [id])
+  homework      Homework[]
+  attendance    Attendance[]
+
+  @@map("schedule")
+}
+
+model Homework {
+  id             Int      @id @default(autoincrement())
+  schedule_id    Int
+  description    String
+  due_date       DateTime
+  attachment_url String?
+  created_at     DateTime @default(now())
+  
+  schedule       Schedule @relation(fields: [schedule_id], references: [id])
+  submissions    HomeworkSubmission[]
+
+  @@map("homework")
+}
+
+model HomeworkSubmission {
+  id             Int      @id @default(autoincrement())
+  homework_id    Int
+  student_id     Int
+  submission_date DateTime @default(now())
+  content        String?
+  attachment_url String?
+
+  homework       Homework @relation(fields: [homework_id], references: [id])
+  student        User     @relation("HomeworkSubmissions", fields: [student_id], references: [id])
+
+  @@map("homework_submissions")
+}
+
+model Grade {
+  id         Int       @id @default(autoincrement())
+  student_id Int
+  subject_id Int
+  teacher_id Int
+  grade      String
+  grade_type GradeType
+  date       DateTime
+  comment    String?
+  created_at DateTime  @default(now())
+  
+  student    User      @relation("StudentGrades", fields: [student_id], references: [id])
+  subject    Subject   @relation(fields: [subject_id], references: [id])
+  teacher    User      @relation("TeacherGrades", fields: [teacher_id], references: [id])
+
+  @@map("grades")
+}
+
+enum GradeType {
+  homework
+  classwork
+  test
+  term
+  final
+}
+
+model Attendance {
+  id          Int              @id @default(autoincrement())
+  student_id  Int
+  schedule_id Int
+  status      AttendanceStatus
+  reason      String?
+  
+  student     User             @relation("StudentAttendance", fields: [student_id], references: [id])
+  schedule    Schedule         @relation(fields: [schedule_id], references: [id])
+
+  @@map("attendance")
+}
+
+enum AttendanceStatus {
+  present
+  absent
+  late
+}
+
+// Коммуникации
+model Announcement {
+  id              Int      @id @default(autoincrement())
+  author_id       Int
+  title           String
+  content         String
+  target_class_id Int?
+  created_at      DateTime @default(now())
+  
+  author          User     @relation("Author", fields: [author_id], references: [id])
+  target_class    Class?   @relation("TargetClass", fields: [target_class_id], references: [id])
+
+  @@map("announcements")
+}
