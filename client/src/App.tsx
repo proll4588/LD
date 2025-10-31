@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage';
 import PrivateRoute from './components/PrivateRoute';
 import AdminLayout from './layouts/AdminLayout';
 import AdminRoute from './components/AdminRoute';
+import MainLayout from './layouts/MainLayout';
 import AdminUsersPage from './pages/admin/AdminUsersPage';
 import AdminClassesPage from './pages/admin/AdminClassesPage';
 import AdminSubjectsPage from './pages/admin/AdminSubjectsPage';
@@ -75,44 +76,49 @@ const router = createBrowserRouter([
     element: <PrivateRoute />,
     children: [
       {
-        index: true,
-        element: <HomePage />,
-      },
-      {
-        path: 'teacher/announcements',
-        element: <TeacherAnnouncementsPage />,
-      },
-      {
-        path: 'student/grades',
-        element: <StudentGradesPage />,
-      },
-      {
-        path: 'student/attendance',
-        element: <StudentAttendancePage />,
-      },
-      {
-        path: 'student/announcements',
-        element: <StudentAnnouncementsPage />,
-      },
-      {
-        path: 'parent',
-        element: <ParentDashboardPage />,
-      },
-      {
-        path: 'parent/child/:childId/grades',
-        element: <ParentChildGradesPage />,
-      },
-      {
-        path: 'parent/child/:childId/attendance',
-        element: <ParentChildAttendancePage />,
-      },
-      {
-        path: 'parent/child/:childId/announcements',
-        element: <ParentChildAnnouncementsPage />,
-      },
-      {
-        path: 'parent/child/:childId/homework',
-        element: <ParentChildHomeworkPage />,
+        element: <MainLayout />,
+        children: [
+          {
+            index: true,
+            element: <HomePage />,
+          },
+          {
+            path: 'teacher/announcements',
+            element: <TeacherAnnouncementsPage />,
+          },
+          {
+            path: 'student/grades',
+            element: <StudentGradesPage />,
+          },
+          {
+            path: 'student/attendance',
+            element: <StudentAttendancePage />,
+          },
+          {
+            path: 'student/announcements',
+            element: <StudentAnnouncementsPage />,
+          },
+          {
+            path: 'parent',
+            element: <ParentDashboardPage />,
+          },
+          {
+            path: 'parent/child/:childId/grades',
+            element: <ParentChildGradesPage />,
+          },
+          {
+            path: 'parent/child/:childId/attendance',
+            element: <ParentChildAttendancePage />,
+          },
+          {
+            path: 'parent/child/:childId/announcements',
+            element: <ParentChildAnnouncementsPage />,
+          },
+          {
+            path: 'parent/child/:childId/homework',
+            element: <ParentChildHomeworkPage />,
+          },
+        ],
       },
     ],
   },

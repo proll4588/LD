@@ -9,7 +9,7 @@ import {
     Button,
     Divider,
 } from "@mui/material";
-import Grid from "@mui/material/GridLegacy";
+import Grid from "@mui/material/Grid";
 import { useSelector } from "react-redux";
 import type { RootState } from "../store";
 import { getMySchedule } from "../services/scheduleService";
@@ -116,124 +116,136 @@ const ScheduleView = () => {
         return days.map((day) => {
             const dayKey = format(day, "yyyy-MM-dd");
             const lessons = schedule[dayKey] || [];
+            const isToday = format(day, "yyyy-MM-dd") === format(new Date(), "yyyy-MM-dd");
 
             return (
-                <Grid xs={12} md={6} lg={3} key={dayKey}>
-                    <Card sx={{ minHeight: 200 }}>
+                <Grid item xs={12} md={6} lg={3} key={dayKey}>
+                    <Card 
+                        sx={{ 
+                            minHeight: 200,
+                            border: isToday ? '2px solid' : '1px solid',
+                            borderColor: isToday ? 'primary.main' : 'divider',
+                        }}
+                    >
                         <CardContent>
                             <Typography
                                 variant="h6"
-                                sx={{ textTransform: "capitalize" }}
+                                sx={{ 
+                                    textTransform: "capitalize",
+                                    fontWeight: isToday ? 600 : 500,
+                                    color: isToday ? 'primary.main' : 'text.primary',
+                                    mb: 2,
+                                }}
                             >
                                 {format(day, "eeee, dd MMMM", { locale: ru })}
                             </Typography>
                             {lessons.length > 0 ? (
                                 lessons.map((lesson: ScheduleItem) => (
-                                    <Box
+                                    <Card
                                         key={lesson.id}
+                                        variant="outlined"
                                         sx={{
-                                            mt: 2,
+                                            mt: 1.5,
                                             p: 1.5,
-                                            border: "1px solid #eee",
-                                            borderRadius: 1,
+                                            backgroundColor: 'background.paper',
                                         }}
                                     >
-                                        <Typography
-                                            variant="body1"
-                                            fontWeight="bold"
-                                        >
-                                            {lesson.lesson_number}.{" "}
-                                            {lesson.assignment.subject.name}
+                                        <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
+                                            <Box
+                                                sx={{
+                                                    width: 24,
+                                                    height: 24,
+                                                    borderRadius: '50%',
+                                                    bgcolor: 'primary.main',
+                                                    color: 'white',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    fontSize: '0.75rem',
+                                                    fontWeight: 600,
+                                                    mr: 1,
+                                                }}
+                                            >
+                                                {lesson.lesson_number}
+                                            </Box>
+                                            <Typography
+                                                variant="body1"
+                                                fontWeight={600}
+                                            >
+                                                {lesson.assignment.subject.name}
+                                            </Typography>
+                                        </Box>
+                                        <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                                            {lesson.assignment.teacher.last_name}{" "}
+                                            {lesson.assignment.teacher.first_name[0]}.
                                         </Typography>
-                                        <Typography variant="body2">
-                                            Учитель:{" "}
-                                            {
-                                                lesson.assignment.teacher
-                                                    .last_name
-                                            }{" "}
-                                            {
-                                                lesson.assignment.teacher
-                                                    .first_name[0]
-                                            }
-                                            .
-                                        </Typography>
-                                        <Typography variant="body2">
-                                            Кабинет: {lesson.room_number || "-"}
-                                        </Typography>
+                                        {lesson.room_number && (
+                                            <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                                                Кабинет: {lesson.room_number}
+                                            </Typography>
+                                        )}
                                         {lesson.lesson_topic && (
-                                            <Typography variant="caption">
-                                                Тема: {lesson.lesson_topic}
+                                            <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1 }}>
+                                                {lesson.lesson_topic}
                                             </Typography>
                                         )}
                                         <Divider sx={{ my: 1 }} />
                                         <Box>
-                                            <Typography variant="subtitle2">
+                                            <Typography variant="subtitle2" fontWeight={600} sx={{ mb: 0.5 }}>
                                                 Домашнее задание:
                                             </Typography>
-                                            {lesson.homework &&
-                                            lesson.homework.length > 0 ? (
+                                            {lesson.homework && lesson.homework.length > 0 ? (
                                                 <Box>
-                                                    <Typography variant="body2">
-                                                        {
-                                                            lesson.homework[0]
-                                                                .description
-                                                        }
+                                                    <Typography variant="body2" sx={{ mb: 0.5 }}>
+                                                        {lesson.homework[0].description}
                                                     </Typography>
-                                                    <Typography variant="caption">
-                                                        Сдать до:{" "}
-                                                        {new Date(
+                                                    <Typography variant="caption" color="text.secondary">
+                                                        Сдать до: {new Date(
                                                             lesson.homework[0].due_date
-                                                        ).toLocaleDateString(
-                                                            "ru-RU"
-                                                        )}
+                                                        ).toLocaleDateString("ru-RU")}
                                                     </Typography>
                                                 </Box>
                                             ) : (
-                                                <Typography variant="body2">
+                                                <Typography variant="body2" color="text.secondary">
                                                     Не задано
                                                 </Typography>
                                             )}
                                             {user?.role === "teacher" && (
-                                                <Button
-                                                    size="small"
-                                                    sx={{ mt: 0.5 }}
-                                                    onClick={() =>
-                                                        handleOpenHomeworkDialog(
-                                                            lesson
-                                                        )
-                                                    }
-                                                >
-                                                    {lesson.homework &&
-                                                    lesson.homework.length > 0
-                                                        ? "Изменить ДЗ"
-                                                        : "Добавить ДЗ"}
-                                                </Button>
-                                            )}
-                                            {user?.role === "teacher" &&
-                                                lesson.assignment?.class
-                                                    ?.id && (
+                                                <Box sx={{ mt: 1, display: 'flex', gap: 1, flexWrap: 'wrap' }}>
                                                     <Button
                                                         size="small"
-                                                        sx={{ mt: 0.5, ml: 1 }}
-                                                        onClick={() =>
-                                                            handleOpenAttendanceMarkingDialog(
-                                                                lesson.id,
-                                                                lesson
-                                                                    .assignment
-                                                                    .class.id
-                                                            )
-                                                        }
+                                                        variant="outlined"
+                                                        onClick={() => handleOpenHomeworkDialog(lesson)}
                                                     >
-                                                        Отметить посещаемость
+                                                        {lesson.homework && lesson.homework.length > 0
+                                                            ? "Изменить ДЗ"
+                                                            : "Добавить ДЗ"}
                                                     </Button>
-                                                )}
+                                                    {lesson.assignment?.class?.id && (
+                                                        <Button
+                                                            size="small"
+                                                            variant="outlined"
+                                                            onClick={() =>
+                                                                handleOpenAttendanceMarkingDialog(
+                                                                    lesson.id,
+                                                                    lesson.assignment.class.id
+                                                                )
+                                                            }
+                                                        >
+                                                            Посещаемость
+                                                        </Button>
+                                                    )}
+                                                </Box>
+                                            )}
                                         </Box>
-                                    </Box>
+                                    </Card>
                                 ))
                             ) : (
-                                <Typography sx={{ mt: 2 }}>
-                                    Нет уроков
-                                </Typography>
+                                <Box sx={{ mt: 2, textAlign: 'center', py: 2 }}>
+                                    <Typography variant="body2" color="text.secondary">
+                                        Нет уроков
+                                    </Typography>
+                                </Box>
                             )}
                         </CardContent>
                     </Card>
@@ -243,7 +255,11 @@ const ScheduleView = () => {
     };
 
     if (isLoading) {
-        return <CircularProgress />;
+        return (
+            <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 400 }}>
+                <CircularProgress />
+            </Box>
+        );
     }
 
     if (error) {
@@ -252,9 +268,6 @@ const ScheduleView = () => {
 
     return (
         <Box>
-            <Typography variant="h4" sx={{ mb: 2 }}>
-                Мое расписание
-            </Typography>
             <Grid container spacing={2}>
                 {renderWeekDays()}
             </Grid>

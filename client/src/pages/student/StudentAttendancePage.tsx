@@ -85,16 +85,34 @@ const StudentAttendancePage = () => {
     }
 
     return (
-        <Box sx={{ height: 600, width: "100%" }}>
-            <Typography variant="h4" sx={{ mb: 2 }}>
-                Моя посещаемость
-            </Typography>
-            <DataGrid
-                rows={attendanceRecords}
-                columns={columns}
-                pageSizeOptions={[5, 10, 20]}
-                disableRowSelectionOnClick
-            />
+        <Box>
+            <Box sx={{ mb: 4 }}>
+                <Typography variant="h4" sx={{ fontWeight: 600, mb: 1 }}>
+                    Моя посещаемость
+                </Typography>
+                <Typography variant="body1" color="text.secondary">
+                    Просмотр записей о вашем присутствии на уроках
+                </Typography>
+            </Box>
+            <Box sx={{ height: 600, width: "100%" }}>
+                <DataGrid
+                    rows={attendanceRecords}
+                    columns={columns}
+                    pageSizeOptions={[5, 10, 20]}
+                    disableRowSelectionOnClick
+                    sx={{
+                        '& .MuiDataGrid-cell': {
+                            borderBottom: '1px solid rgba(224, 224, 224, 0.5)',
+                        },
+                        '& .MuiDataGrid-columnHeaders': {
+                            backgroundColor: 'background.paper',
+                            borderBottom: '2px solid',
+                            borderColor: 'divider',
+                            fontWeight: 600,
+                        },
+                    }}
+                />
+            </Box>
         </Box>
     );
 };

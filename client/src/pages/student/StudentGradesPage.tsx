@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Box, Typography, CircularProgress, Alert } from "@mui/material";
+import { Box, Typography, CircularProgress, Alert, Card } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import type { GridColDef } from "@mui/x-data-grid";
 import { useSelector } from "react-redux";
@@ -73,16 +73,26 @@ const StudentGradesPage = () => {
     }
 
     return (
-        <Box sx={{ height: 600, width: "100%" }}>
-            <Typography variant="h4" sx={{ mb: 2 }}>
+        <Box>
+            <Typography variant="h5" fontWeight={600} sx={{ mb: 3 }}>
                 Мои оценки
             </Typography>
-            <DataGrid
-                rows={grades}
-                columns={columns}
-                pageSizeOptions={[5, 10, 20]}
-                disableRowSelectionOnClick
-            />
+            <Card>
+                <Box sx={{ height: 600, width: "100%" }}>
+                    <DataGrid
+                        rows={grades}
+                        columns={columns}
+                        pageSizeOptions={[5, 10, 20]}
+                        disableRowSelectionOnClick
+                        sx={{
+                            border: 'none',
+                            '& .MuiDataGrid-cell': {
+                                borderBottom: '1px solid rgba(224, 224, 224, 0.5)',
+                            },
+                        }}
+                    />
+                </Box>
+            </Card>
         </Box>
     );
 };

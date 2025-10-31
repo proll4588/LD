@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { Box, Typography, Button, IconButton } from "@mui/material";
+import { Box, Typography, Button, IconButton, Card } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import EditIcon from "@mui/icons-material/Edit";
@@ -138,26 +138,36 @@ const AdminSchedulePage = () => {
     ];
 
     return (
-        <Box sx={{ height: 600, width: "100%" }}>
+        <Box>
             <Box
                 sx={{
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
-                    mb: 2,
+                    mb: 3,
                 }}
             >
-                <Typography variant="h4">Управление расписанием</Typography>
+                <Typography variant="h5" fontWeight={600}>Управление расписанием</Typography>
                 <Button variant="contained" onClick={handleOpenCreate}>
                     Создать урок
                 </Button>
             </Box>
-            <DataGrid
-                rows={items}
-                columns={columns}
-                checkboxSelection
-                disableRowSelectionOnClick
-            />
+            <Card>
+                <Box sx={{ height: 600, width: "100%" }}>
+                    <DataGrid
+                        rows={items}
+                        columns={columns}
+                        checkboxSelection
+                        disableRowSelectionOnClick
+                        sx={{
+                            border: 'none',
+                            '& .MuiDataGrid-cell': {
+                                borderBottom: '1px solid rgba(224, 224, 224, 0.5)',
+                            },
+                        }}
+                    />
+                </Box>
+            </Card>
             <ScheduleDialog
                 open={dialogOpen}
                 onClose={handleCloseDialog}
