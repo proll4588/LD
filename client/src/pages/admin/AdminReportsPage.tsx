@@ -18,26 +18,19 @@ import {
     getStudentGradesReport,
     getStudentAttendanceReport,
 } from "../../services/reportService";
+import type {
+    GradesReport,
+    GradesReportRow,
+    AttendanceReport,
+    AttendanceReportRow,
+} from "../../services/reportService";
 import { getUsers } from "../../services/userService";
 import { getSubjects } from "../../services/subjectService";
 import { getAcademicYears } from "../../services/academicYearService";
-import type {
-    User,
-    Subject,
-    AcademicYear,
-    Grade,
-    Attendance,
-} from "../../types/models";
+import type { User, Subject, AcademicYear } from "../../types/models";
 
-interface GradesReportData {
-    student: User;
-    grades: Grade[];
-}
-
-interface AttendanceReportData {
-    student: User;
-    attendance: Attendance[];
-}
+type GradesReportData = GradesReport;
+type AttendanceReportData = AttendanceReport;
 
 const AdminReportsPage = () => {
     const [students, setStudents] = useState<User[]>([]);
@@ -129,7 +122,7 @@ const AdminReportsPage = () => {
                 endDate || undefined
             );
             setAttendanceReport(report);
-        } catch (err) {
+        } catch (err: any) {
             console.error("Failed to generate attendance report", err);
             setError(
                 err.response?.data?.message ||
@@ -140,13 +133,13 @@ const AdminReportsPage = () => {
         }
     }, [selectedStudentId, startDate, endDate]);
 
-    const gradesColumns: GridColDef<Grade>[] = [
+    const gradesColumns: GridColDef<GradesReportRow>[] = [
         { field: "date", headerName: "Дата", width: 120 },
         {
             field: "subject",
             headerName: "Предмет",
             width: 150,
-            valueGetter: (_, row) => row.subject.name,
+            valueGetter: (_, row) => row.subject,
         },
         { field: "grade", headerName: "Оценка", width: 100 },
         { field: "grade_type", headerName: "Тип", width: 120 },
@@ -154,44 +147,37 @@ const AdminReportsPage = () => {
             field: "teacher",
             headerName: "Учитель",
             width: 200,
-            valueGetter: (_, row) =>
-                `${row.teacher.last_name} ${row.teacher.first_name}`,
+            valueGetter: (_, row) => row.teacher,
         },
         { field: "comment", headerName: "Комментарий", flex: 1 },
     ];
 
-    const attendanceColumns: GridColDef<Attendance>[] = [
+    const attendanceColumns: GridColDef<AttendanceReportRow>[] = [
         {
             field: "date",
             headerName: "Дата",
             width: 120,
-            valueGetter: (_, row) =>
-                new Date(row.schedule.lesson_date).toLocaleDateString(),
+            valueGetter: (_, row) => new Date(row.date).toLocaleDateString(),
         },
         {
             field: "lesson_number",
             headerName: "№ урока",
             width: 90,
-            valueGetter: (_, row) => row.schedule.lesson_number,
         },
         {
             field: "class",
             headerName: "Класс",
             width: 100,
-            valueGetter: (_, row) => row.schedule.assignment.class.name,
         },
         {
             field: "subject",
             headerName: "Предмет",
             width: 150,
-            valueGetter: (_, row) => row.schedule.assignment.subject.name,
         },
         {
             field: "teacher",
             headerName: "Учитель",
             width: 200,
-            valueGetter: (_, row) =>
-                `${row.schedule.assignment.teacher.last_name} ${row.schedule.assignment.teacher.first_name}`,
         },
         { field: "status", headerName: "Статус", width: 120 },
         { field: "reason", headerName: "Причина", flex: 1 },
@@ -324,10 +310,7 @@ const AdminReportsPage = () => {
                     </Typography>
                     <div style={{ height: 400, width: "100%" }}>
                         <DataGrid
-                            rows={gradesReport.grades.map((grade, index) => ({
-                                ...grade,
-                                id: index,
-                            }))}
+                            rows={gradesReport.grades}
                             columns={gradesColumns}
                             pageSizeOptions={[5, 10, 20]}
                             disableRowSelectionOnClick
@@ -345,12 +328,7 @@ const AdminReportsPage = () => {
                     </Typography>
                     <div style={{ height: 400, width: "100%" }}>
                         <DataGrid
-                            rows={attendanceReport.attendance.map(
-                                (record, index) => ({
-                                    ...record,
-                                    id: index,
-                                })
-                            )}
+                            rows={attendanceReport.attendance}
                             columns={attendanceColumns}
                             pageSizeOptions={[5, 10, 20]}
                             disableRowSelectionOnClick

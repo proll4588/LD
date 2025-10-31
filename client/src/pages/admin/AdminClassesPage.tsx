@@ -119,14 +119,14 @@ const AdminClassesPage = () => {
       field: 'academic_year',
       headerName: 'Учебный год',
       width: 150,
-      valueGetter: (params: GridRenderCellParams<Class>) => params.row.academic_year?.year_name || '',
+      valueGetter: (_, row) => row.academic_year?.year_name || '',
     },
     {
       field: 'main_teacher',
       headerName: 'Классный руководитель',
       width: 200,
-      valueGetter: (params: GridRenderCellParams<Class>) =>
-        `${params.row.main_teacher?.last_name || ''} ${params.row.main_teacher?.first_name || ''}`,
+      valueGetter: (_, row) =>
+        `${row.main_teacher?.last_name || ''} ${row.main_teacher?.first_name || ''}`,
     },
     {
       field: 'actions',

@@ -1,16 +1,35 @@
 import api from './api';
-import type { Grade, Attendance } from '../types/models';
+import type { User } from '../types/models';
+
+export interface GradesReportRow {
+  id: number;
+  date: string; // YYYY-MM-DD
+  subject: string; // subject name
+  grade: string;
+  grade_type: string;
+  teacher: string; // "Last First"
+  comment?: string;
+}
 
 export interface GradesReport {
-  // Define the structure of the grades report based on the backend response
-  grades: Grade[];
-  // Add other fields if the backend returns more data
+  student: User;
+  grades: GradesReportRow[];
+}
+
+export interface AttendanceReportRow {
+  id: number;
+  date: string; // YYYY-MM-DD
+  lesson_number: number;
+  class: string;
+  subject: string;
+  teacher: string; // "Last First"
+  status: string;
+  reason?: string | null;
 }
 
 export interface AttendanceReport {
-  // Define the structure of the attendance report based on the backend response
-  attendance: Attendance[];
-  // Add other fields if the backend returns more data
+  student: User;
+  attendance: AttendanceReportRow[];
 }
 
 export const getStudentGradesReport = async (studentId: number, subjectId?: number, academicYearId?: number): Promise<GradesReport> => {

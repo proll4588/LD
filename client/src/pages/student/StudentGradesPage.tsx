@@ -1,11 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Box, Typography, CircularProgress, Alert } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
-import type {
-    GridColDef,
-    GridValueGetter,
-    GridValueFormatter,
-} from "@mui/x-data-grid";
+import type { GridColDef } from "@mui/x-data-grid";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store";
 import { getStudentGrades } from "../../services/userService";
@@ -63,8 +59,7 @@ const StudentGradesPage = () => {
             field: "date",
             headerName: "Дата",
             width: 150,
-            valueFormatter: (_, row) =>
-                new Date(row.date).toLocaleDateString("ru-RU"),
+            valueGetter: (_, row) => new Date(row.date).toLocaleDateString("ru-RU"),
         },
         { field: "comment", headerName: "Комментарий", flex: 1 },
     ];

@@ -1,11 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Box, Typography, CircularProgress, Alert } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
-import type {
-    GridColDef,
-    GridValueGetter,
-    GridValueFormatter,
-} from "@mui/x-data-grid";
+import type { GridColDef } from "@mui/x-data-grid";
 import { useParams } from "react-router-dom";
 import { getStudentGrades } from "../../services/userService";
 import type { Grade } from "../../types/models";
@@ -47,8 +43,7 @@ const ParentChildGradesPage = () => {
             field: "subject",
             headerName: "Предмет",
             width: 150,
-            valueGetter: (params: GridValueGetter<Grade>) =>
-                params.row.subject?.name || "-",
+            valueGetter: (_, row) => row.subject?.name || "-",
         },
         { field: "grade", headerName: "Оценка", width: 100 },
         { field: "grade_type", headerName: "Тип оценки", width: 120 },
@@ -65,8 +60,7 @@ const ParentChildGradesPage = () => {
             field: "date",
             headerName: "Дата",
             width: 150,
-            valueFormatter: (_, row) =>
-                new Date(row.date).toLocaleDateString("ru-RU"),
+            valueGetter: (_, row) => new Date(row.date).toLocaleDateString("ru-RU"),
         },
         { field: "comment", headerName: "Комментарий", flex: 1 },
     ];

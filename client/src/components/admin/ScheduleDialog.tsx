@@ -15,10 +15,37 @@ import {
 
 import Grid from "@mui/material/GridLegacy";
 import { getClasses, getAssignedTeachers } from "../../services/classService";
-import type { Class, TeacherSubjectAssignment } from "../../types/models";
+import type {
+    Class,
+    TeacherSubjectAssignment,
+    Schedule,
+} from "../../types/models";
+import type {
+    CreateSchedulePayload,
+    UpdateSchedulePayload,
+} from "../../services/scheduleService";
+interface ScheduleFormData {
+    assignment_id: number | "";
+    lesson_date: string;
+    lesson_number: number | "";
+    room_number: string;
+    lesson_topic: string;
+}
 
-const ScheduleDialog = ({ open, onClose, onSave, item }) => {
-    const [formData, setFormData] = useState({
+interface ScheduleDialogProps {
+    open: boolean;
+    onClose: () => void;
+    onSave: (data: CreateSchedulePayload | UpdateSchedulePayload) => void;
+    item: Partial<Schedule> | null;
+}
+
+const ScheduleDialog = ({
+    open,
+    onClose,
+    onSave,
+    item,
+}: ScheduleDialogProps) => {
+    const [formData, setFormData] = useState<ScheduleFormData>({
         assignment_id: "",
         lesson_date: "",
         lesson_number: "",
@@ -29,7 +56,7 @@ const ScheduleDialog = ({ open, onClose, onSave, item }) => {
     const [assignments, setAssignments] = useState<TeacherSubjectAssignment[]>(
         []
     );
-    const [selectedClass, setSelectedClass] = useState("");
+    const [selectedClass, setSelectedClass] = useState<number | "">("");
     const [isLoading, setIsLoading] = useState(false);
 
     const isEditMode = item !== null;
@@ -64,11 +91,11 @@ const ScheduleDialog = ({ open, onClose, onSave, item }) => {
                 setSelectedClass(classId);
             }
             setFormData({
-                assignment_id: item.assignment_id || "",
+                assignment_id: (item as any).assignment_id ?? "",
                 lesson_date: item.lesson_date
                     ? new Date(item.lesson_date).toISOString().split("T")[0]
                     : "",
-                lesson_number: item.lesson_number || "",
+                lesson_number: (item as any).lesson_number ?? "",
                 room_number: item.room_number || "",
                 lesson_topic: item.lesson_topic || "",
             });
@@ -84,19 +111,38 @@ const ScheduleDialog = ({ open, onClose, onSave, item }) => {
         }
     }, [item, open, isEditMode]);
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
+    const handleChange = (
+        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | any
+    ) => {
+        const { name, value } = e.target as { name: string; value: string };
         setFormData((prev) => ({ ...prev, [name]: value }));
     };
 
-    const handleClassChange = (e) => {
-        setSelectedClass(e.target.value);
+    const handleClassChange = (e: any) => {
+        const value = e.target.value as string | number;
+        const parsed = typeof value === "string" ? parseInt(value, 10) : value;
+        setSelectedClass(
+            Number.isNaN(parsed as number) ? "" : (parsed as number)
+        );
         // Reset assignment when class changes
         setFormData((prev) => ({ ...prev, assignment_id: "" }));
     };
 
     const handleSave = () => {
-        onSave(formData);
+        const payload: CreateSchedulePayload | UpdateSchedulePayload = {
+            assignment_id:
+                typeof formData.assignment_id === "string"
+                    ? parseInt(formData.assignment_id, 10)
+                    : (formData.assignment_id as number),
+            lesson_date: formData.lesson_date,
+            lesson_number:
+                typeof formData.lesson_number === "string"
+                    ? parseInt(formData.lesson_number, 10)
+                    : (formData.lesson_number as number),
+            room_number: formData.room_number || undefined,
+            lesson_topic: formData.lesson_topic || undefined,
+        };
+        onSave(payload);
     };
 
     return (
