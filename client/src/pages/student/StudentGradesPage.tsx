@@ -1,7 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { Box, Typography, CircularProgress, Alert } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
-import type { GridColDef } from "@mui/x-data-grid";
+import type {
+    GridColDef,
+    GridValueGetter,
+    GridValueFormatter,
+} from "@mui/x-data-grid";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store";
 import { getStudentGrades } from "../../services/userService";
@@ -36,13 +40,13 @@ const StudentGradesPage = () => {
         fetchGrades();
     }, [fetchGrades]);
 
-    const columns: GridColDef[] = [
+    const columns: GridColDef<Grade>[] = [
         { field: "id", headerName: "ID", width: 70 },
         {
             field: "subject",
             headerName: "Предмет",
             width: 150,
-            valueGetter: (params) => params.row.subject?.name || "-",
+            valueGetter: (_, row) => row.subject?.name || "-",
         },
         { field: "grade", headerName: "Оценка", width: 100 },
         { field: "grade_type", headerName: "Тип оценки", width: 120 },
@@ -50,17 +54,17 @@ const StudentGradesPage = () => {
             field: "teacher",
             headerName: "Учитель",
             width: 200,
-            valueGetter: (params) =>
-                params.row.teacher
-                    ? `${params.row.teacher.last_name} ${params.row.teacher.first_name}`
+            valueGetter: (_, row) =>
+                row.teacher
+                    ? `${row.teacher.last_name} ${row.teacher.first_name}`
                     : "-",
         },
         {
             field: "date",
             headerName: "Дата",
             width: 150,
-            valueFormatter: (params) =>
-                new Date(params.value).toLocaleDateString("ru-RU"),
+            valueFormatter: (_, row) =>
+                new Date(row.date).toLocaleDateString("ru-RU"),
         },
         { field: "comment", headerName: "Комментарий", flex: 1 },
     ];

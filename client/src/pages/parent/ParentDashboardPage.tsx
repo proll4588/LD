@@ -7,8 +7,8 @@ import {
     Card,
     CardContent,
     Button,
-    Grid,
 } from "@mui/material";
+import Grid from "@mui/material/GridLegacy";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store";
 import { getChildrenForParent } from "../../services/parentService";
@@ -62,7 +62,7 @@ const ParentDashboardPage = () => {
             ) : (
                 <Grid container spacing={3}>
                     {children.map((child) => (
-                        <Grid item xs={12} sm={6} md={4} key={child.id}>
+                        <Grid xs={12} sm={6} md={4} key={child.id}>
                             <Card>
                                 <CardContent>
                                     <Typography variant="h5" component="div">

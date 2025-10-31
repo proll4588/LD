@@ -1,18 +1,20 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Box, Typography, Button, IconButton } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import FamilyRestroomIcon from '@mui/icons-material/FamilyRestroom';
 import { getUsers, createUser, updateUser, deleteUser } from '../../services/userService';
+import type { CreateUserPayload, UpdateUserPayload } from '../../services/userService';
 import UserDialog from '../../components/admin/UserDialog';
 import ParentLinkDialog from '../../components/admin/ParentLinkDialog';
+import type { User } from '../../types/models';
 
 const AdminUsersPage = () => {
-  const [users, setUsers] = useState([]);
+  const [users, setUsers] = useState<User[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingUser, setEditingUser] = useState(null);
+  const [editingUser, setEditingUser] = useState<User | null>(null);
   const [parentLinkDialogOpen, setParentLinkDialogOpen] = useState(false);
   const [selectedStudentForParentLink, setSelectedStudentForParentLink] = useState<number | null>(null);
 
@@ -34,7 +36,7 @@ const AdminUsersPage = () => {
     setDialogOpen(true);
   };
 
-  const handleOpenEdit = (user) => {
+  const handleOpenEdit = (user: User) => {
     setEditingUser(user);
     setDialogOpen(true);
   };
@@ -44,12 +46,12 @@ const AdminUsersPage = () => {
     setEditingUser(null);
   };
 
-  const handleSaveUser = async (userData) => {
+  const handleSaveUser = async (userData: CreateUserPayload | UpdateUserPayload) => {
     try {
       if (editingUser) {
-        await updateUser(editingUser.id, userData);
+        await updateUser(editingUser.id, userData as UpdateUserPayload);
       } else {
-        await createUser(userData);
+        await createUser(userData as CreateUserPayload);
       }
       fetchUsers(); // Refresh data
       handleCloseDialog();
@@ -58,7 +60,7 @@ const AdminUsersPage = () => {
     }
   };
 
-  const handleDeleteUser = async (id) => {
+  const handleDeleteUser = async (id: number) => {
     if (window.confirm('Вы уверены, что хотите удалить этого пользователя?')) {
       try {
         await deleteUser(id);
@@ -80,7 +82,7 @@ const AdminUsersPage = () => {
     fetchUsers(); // Refresh users in case parent links affect display (e.g., parent count)
   };
 
-  const columns: GridColDef[] = [
+  const columns: GridColDef<User>[] = [
     { field: 'id', headerName: 'ID', width: 90 },
     { field: 'login', headerName: 'Логин', width: 150 },
     { field: 'last_name', headerName: 'Фамилия', width: 150 },
@@ -91,7 +93,7 @@ const AdminUsersPage = () => {
       headerName: 'Действия',
       width: 180,
       sortable: false,
-      renderCell: (params) => (
+      renderCell: (params: GridRenderCellParams<User>) => (
         <>
           <IconButton onClick={() => handleOpenEdit(params.row)}>
             <EditIcon />

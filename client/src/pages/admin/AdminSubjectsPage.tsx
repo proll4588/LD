@@ -1,16 +1,18 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Box, Typography, Button, IconButton } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
-import type { GridColDef } from '@mui/x-data-grid';
+import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { getSubjects, createSubject, updateSubject, deleteSubject } from '../../services/subjectService';
+import type { CreateSubjectPayload, UpdateSubjectPayload } from '../../services/subjectService';
 import SubjectDialog from '../../components/admin/SubjectDialog';
+import type { Subject } from '../../types/models';
 
 const AdminSubjectsPage = () => {
-  const [items, setItems] = useState([]);
+  const [items, setItems] = useState<Subject[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState(null);
+  const [editingItem, setEditingItem] = useState<Subject | null>(null);
 
   const fetchItems = useCallback(async () => {
     try {
@@ -30,7 +32,7 @@ const AdminSubjectsPage = () => {
     setDialogOpen(true);
   };
 
-  const handleOpenEdit = (item) => {
+  const handleOpenEdit = (item: Subject) => {
     setEditingItem(item);
     setDialogOpen(true);
   };
@@ -40,12 +42,12 @@ const AdminSubjectsPage = () => {
     setEditingItem(null);
   };
 
-  const handleSave = async (data) => {
+  const handleSave = async (data: CreateSubjectPayload | UpdateSubjectPayload) => {
     try {
       if (editingItem) {
-        await updateSubject(editingItem.id, data);
+        await updateSubject(editingItem.id, data as UpdateSubjectPayload);
       } else {
-        await createSubject(data);
+        await createSubject(data as CreateSubjectPayload);
       }
       fetchItems();
       handleCloseDialog();
@@ -54,7 +56,7 @@ const AdminSubjectsPage = () => {
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id: number) => {
     if (window.confirm('Вы уверены, что хотите удалить этот предмет?')) {
       try {
         await deleteSubject(id);
@@ -65,7 +67,7 @@ const AdminSubjectsPage = () => {
     }
   };
 
-  const columns: GridColDef[] = [
+  const columns: GridColDef<Subject>[] = [
     { field: 'id', headerName: 'ID', width: 90 },
     { field: 'name', headerName: 'Название', flex: 1 },
     {
@@ -73,7 +75,7 @@ const AdminSubjectsPage = () => {
       headerName: 'Действия',
       width: 120,
       sortable: false,
-      renderCell: (params) => (
+      renderCell: (params: GridRenderCellParams<Subject>) => (
         <>
           <IconButton onClick={() => handleOpenEdit(params.row)}>
             <EditIcon />

@@ -5,12 +5,12 @@ export declare class HomeworkService {
     private prisma;
     constructor(prisma: PrismaService);
     create(createHomeworkDto: CreateHomeworkDto, userId: number): Promise<{
-        description: string;
-        due_date: Date;
-        attachment_url: string | null;
         created_at: Date;
         id: number;
         schedule_id: number;
+        description: string;
+        due_date: Date;
+        attachment_url: string | null;
     }>;
     findAll(): import("@prisma/client").Prisma.PrismaPromise<({
         schedule: {
@@ -22,12 +22,12 @@ export declare class HomeworkService {
             lesson_topic: string | null;
         };
     } & {
-        description: string;
-        due_date: Date;
-        attachment_url: string | null;
         created_at: Date;
         id: number;
         schedule_id: number;
+        description: string;
+        due_date: Date;
+        attachment_url: string | null;
     })[]>;
     findOne(id: number): import("@prisma/client").Prisma.Prisma__HomeworkClient<({
         schedule: {
@@ -39,35 +39,35 @@ export declare class HomeworkService {
             lesson_topic: string | null;
         };
     } & {
-        description: string;
-        due_date: Date;
-        attachment_url: string | null;
         created_at: Date;
         id: number;
         schedule_id: number;
+        description: string;
+        due_date: Date;
+        attachment_url: string | null;
     }) | null, null, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     update(id: number, updateHomeworkDto: UpdateHomeworkDto, userId: number): Promise<{
-        description: string;
-        due_date: Date;
-        attachment_url: string | null;
         created_at: Date;
         id: number;
         schedule_id: number;
+        description: string;
+        due_date: Date;
+        attachment_url: string | null;
     }>;
     remove(id: number, userId: number): Promise<{
-        description: string;
-        due_date: Date;
-        attachment_url: string | null;
         created_at: Date;
         id: number;
         schedule_id: number;
+        description: string;
+        due_date: Date;
+        attachment_url: string | null;
     }>;
     findAllForSchedule(scheduleId: number): import("@prisma/client").Prisma.PrismaPromise<{
-        description: string;
-        due_date: Date;
-        attachment_url: string | null;
         created_at: Date;
         id: number;
         schedule_id: number;
+        description: string;
+        due_date: Date;
+        attachment_url: string | null;
     }[]>;
 }

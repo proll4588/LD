@@ -8,7 +8,7 @@ import {
     CircularProgress,
 } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
-import type { GridColDef } from "@mui/x-data-grid";
+import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import {
@@ -76,7 +76,7 @@ const TeacherAnnouncementsPage = () => {
         }
     };
 
-    const columns: GridColDef[] = [
+    const columns: GridColDef<Announcement>[] = [
         { field: "id", headerName: "ID", width: 70 },
         { field: "title", headerName: "Заголовок", width: 200 },
         { field: "content", headerName: "Содержание", flex: 1 },
@@ -84,10 +84,10 @@ const TeacherAnnouncementsPage = () => {
             field: "author",
             headerName: "Автор",
             width: 150,
-            valueGetter: (params) => {
-                if (params.row && params.row.author) {
-                    return `${params.row.author.last_name || ""} ${
-                        params.row.author.first_name || ""
+            valueGetter: (_, row) => {
+                if (row && row.author) {
+                    return `${row.author.last_name || ""} ${
+                        row.author.first_name || ""
                     }`;
                 }
                 return "";
@@ -97,21 +97,21 @@ const TeacherAnnouncementsPage = () => {
             field: "target_class",
             headerName: "Класс",
             width: 120,
-            valueGetter: (params) => params.row?.target_class?.name || "Все",
+            valueGetter: (_, row) => row.target_class?.name || "Все",
         },
         {
             field: "created_at",
             headerName: "Дата создания",
             width: 180,
-            valueFormatter: (params) =>
-                new Date(params.value).toLocaleString("ru-RU"),
+            valueFormatter: (_, row) =>
+                new Date(row.created_at).toLocaleString("ru-RU"),
         },
         {
             field: "actions",
             headerName: "Действия",
             width: 120,
             sortable: false,
-            renderCell: (params) => (
+            renderCell: (params: GridRenderCellParams<Announcement>) => (
                 <>
                     <IconButton onClick={() => handleOpenEdit(params.row)}>
                         <EditIcon />

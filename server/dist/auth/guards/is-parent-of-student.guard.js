@@ -37,7 +37,7 @@ let IsParentOfStudentGuard = class IsParentOfStudentGuard {
             },
         });
         if (!parent || parent.children.length === 0) {
-            throw new common_1.ForbiddenException('You are not authorized to view this student', s, data., '););
+            throw new common_1.ForbiddenException('You are not authorized to view this student\'s data.');
         }
         return true;
     }

@@ -32,7 +32,7 @@ export class IsParentOfStudentGuard implements CanActivate {
     });
 
     if (!parent || parent.children.length === 0) {
-      throw new ForbiddenException('You are not authorized to view this student's data.');
+      throw new ForbiddenException('You are not authorized to view this student\'s data.');
     }
 
     return true;

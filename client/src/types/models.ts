@@ -1,7 +1,17 @@
 
+export const Role = {
+  student: 'student',
+  parent: 'parent',
+  teacher: 'teacher',
+  admin: 'admin',
+} as const;
+
+export type Role = (typeof Role)[keyof typeof Role];
+
+
 export interface User {
   id: number;
-  role: 'student' | 'parent' | 'teacher' | 'admin';
+  role: Role;
   login: string;
   first_name: string;
   last_name: string;
@@ -28,7 +38,9 @@ export interface Class {
   id: number;
   name: string;
   academic_year_id: number;
+  academic_year?: AcademicYear; // Add this
   main_teacher_id: number;
+  main_teacher?: User; // Add this
 }
 
 export interface TeacherSubjectAssignment {
@@ -59,6 +71,7 @@ export interface Homework {
   due_date: string;
   attachment_url?: string;
   created_at: string;
+  schedule: Schedule;
 }
 
 export interface Grade {
@@ -73,11 +86,14 @@ export interface Grade {
   created_at: string;
 }
 
-export enum AttendanceStatus {
-  present = 'present',
-  absent = 'absent',
-  late = 'late',
-}
+export const AttendanceStatus = {
+  present: 'present',
+  absent: 'absent',
+  late: 'late',
+} as const;
+
+export type AttendanceStatus = (typeof AttendanceStatus)[keyof typeof AttendanceStatus];
+
 
 export interface Attendance {
   id: number;

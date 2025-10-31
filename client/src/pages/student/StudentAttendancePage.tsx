@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Box, Typography, CircularProgress, Alert } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
-import type { GridColDef } from "@mui/x-data-grid";
+import type { GridColDef, GridValueGetter } from "@mui/x-data-grid";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store";
 import { getStudentAttendance } from "../../services/userService";
@@ -38,36 +38,34 @@ const StudentAttendancePage = () => {
         fetchAttendance();
     }, [fetchAttendance]);
 
-    const columns: GridColDef[] = [
+    const columns: GridColDef<Attendance>[] = [
         { field: "id", headerName: "ID", width: 70 },
         {
             field: "date",
             headerName: "Дата",
             width: 150,
-            valueGetter: (params) =>
-                new Date(params.row.schedule.lesson_date).toLocaleDateString(
-                    "ru-RU"
-                ),
+            valueGetter: (_, row) =>
+                new Date(row.schedule.lesson_date).toLocaleDateString("ru-RU"),
         },
         {
             field: "lesson_number",
             headerName: "№ урока",
             width: 100,
-            valueGetter: (params) => params.row.schedule.lesson_number,
+            valueGetter: (params: GridValueGetter<Attendance>) =>
+                params.row.schedule.lesson_number,
         },
         {
             field: "subject",
             headerName: "Предмет",
             width: 150,
-            valueGetter: (params) =>
-                params.row.schedule.assignment.subject.name,
+            valueGetter: (_, row) => row.schedule.assignment.subject.name,
         },
         {
             field: "teacher",
             headerName: "Учитель",
             width: 200,
-            valueGetter: (params) =>
-                `${params.row.schedule.assignment.teacher.last_name} ${params.row.schedule.assignment.teacher.first_name}`,
+            valueGetter: (_, row) =>
+                `${row.schedule.assignment.teacher.last_name} ${row.schedule.assignment.teacher.first_name}`,
         },
         { field: "status", headerName: "Статус", width: 120 },
         { field: "reason", headerName: "Причина", flex: 1 },

@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import {
     Box,
     Typography,
-    Grid,
     Card,
     CardContent,
     CircularProgress,
@@ -10,6 +9,7 @@ import {
     Button,
     Divider,
 } from "@mui/material";
+import Grid from "@mui/material/GridLegacy";
 import { useSelector } from "react-redux";
 import type { RootState } from "../store";
 import { getMySchedule } from "../services/scheduleService";
@@ -17,10 +17,17 @@ import { format, startOfWeek, addDays } from "date-fns";
 import { ru } from "date-fns/locale";
 import HomeworkDialog from "./HomeworkDialog";
 import AttendanceMarkingDialog from "./teacher/AttendanceMarkingDialog";
+import type { Schedule as ScheduleItem } from "../types/models";
 
-// Helper function that was mistakenly imported
-const groupBy = (array, keyGetter) => {
-    const map = new Map();
+interface GroupedSchedule {
+    [key: string]: ScheduleItem[];
+}
+
+const groupBy = <T, K extends keyof any>(
+    array: T[],
+    keyGetter: (item: T) => K
+) => {
+    const map = new Map<K, T[]>();
     array.forEach((item) => {
         const key = keyGetter(item);
         const collection = map.get(key);
@@ -30,16 +37,17 @@ const groupBy = (array, keyGetter) => {
             collection.push(item);
         }
     });
-    return Object.fromEntries(map);
+    return Object.fromEntries(map) as Record<K, T[]>;
 };
 
 const ScheduleView = () => {
     const { user } = useSelector((state: RootState) => state.auth);
-    const [schedule, setSchedule] = useState({});
+    const [schedule, setSchedule] = useState<GroupedSchedule>({});
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState("");
     const [homeworkDialogOpen, setHomeworkDialogOpen] = useState(false);
-    const [selectedScheduleItem, setSelectedScheduleItem] = useState(null);
+    const [selectedScheduleItem, setSelectedScheduleItem] =
+        useState<ScheduleItem | null>(null);
     const [attendanceMarkingDialogOpen, setAttendanceMarkingDialogOpen] =
         useState(false);
     const [
@@ -52,8 +60,8 @@ const ScheduleView = () => {
     const fetchSchedule = useCallback(async () => {
         setIsLoading(true);
         try {
-            const data = await getMySchedule();
-            const grouped = groupBy(data, (item) => {
+            const data: ScheduleItem[] = await getMySchedule();
+            const grouped = groupBy(data, (item: ScheduleItem) => {
                 return format(new Date(item.lesson_date), "yyyy-MM-dd");
             });
             setSchedule(grouped);
@@ -69,7 +77,7 @@ const ScheduleView = () => {
         fetchSchedule();
     }, [fetchSchedule]);
 
-    const handleOpenHomeworkDialog = (item) => {
+    const handleOpenHomeworkDialog = (item: ScheduleItem) => {
         setSelectedScheduleItem(item);
         setHomeworkDialogOpen(true);
     };
@@ -110,7 +118,7 @@ const ScheduleView = () => {
             const lessons = schedule[dayKey] || [];
 
             return (
-                <Grid item xs={12} md={6} lg={3} key={dayKey}>
+                <Grid xs={12} md={6} lg={3} key={dayKey}>
                     <Card sx={{ minHeight: 200 }}>
                         <CardContent>
                             <Typography
@@ -120,7 +128,7 @@ const ScheduleView = () => {
                                 {format(day, "eeee, dd MMMM", { locale: ru })}
                             </Typography>
                             {lessons.length > 0 ? (
-                                lessons.map((lesson) => (
+                                lessons.map((lesson: ScheduleItem) => (
                                     <Box
                                         key={lesson.id}
                                         sx={{

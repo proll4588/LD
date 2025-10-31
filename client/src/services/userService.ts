@@ -1,36 +1,49 @@
 import api from './api';
+import type { User, Grade, Attendance, Homework } from '../types/models';
 
-export const getUsers = async () => {
-  const response = await api.get('/users');
+export interface CreateUserPayload {
+  login: string;
+  password_hash: string; // Password will be sent to the backend and hashed there
+  role: 'student' | 'parent' | 'teacher' | 'admin';
+  first_name: string;
+  last_name: string;
+  middle_name?: string;
+  email: string;
+  phone_number?: string;
+}
+
+export interface UpdateUserPayload extends Partial<CreateUserPayload> {}
+
+export const getUsers = async (): Promise<User[]> => {
+  const response = await api.get<User[]>('/users');
   return response.data;
 };
 
-export const createUser = async (userData) => {
-  const response = await api.post('/users', userData);
+export const createUser = async (userData: CreateUserPayload): Promise<User> => {
+  const response = await api.post<User>('/users', userData);
   return response.data;
 };
 
-export const updateUser = async (id, userData) => {
-  const response = await api.patch(`/users/${id}`, userData);
+export const updateUser = async (id: number, userData: UpdateUserPayload): Promise<User> => {
+  const response = await api.patch<User>(`/users/${id}`, userData);
   return response.data;
 };
 
-export const deleteUser = async (id) => {
-  const response = await api.delete(`/users/${id}`);
+export const deleteUser = async (id: number): Promise<void> => {
+  await api.delete(`/users/${id}`);
+};
+
+export const getStudentGrades = async (studentId: number): Promise<Grade[]> => {
+  const response = await api.get<Grade[]>(`/users/${studentId}/grades`);
   return response.data;
 };
 
-export const getStudentGrades = async (studentId: number) => {
-  const response = await api.get(`/users/${studentId}/grades`);
+export const getStudentAttendance = async (studentId: number): Promise<Attendance[]> => {
+  const response = await api.get<Attendance[]>(`/users/${studentId}/attendance`);
   return response.data;
 };
 
-export const getStudentAttendance = async (studentId: number) => {
-  const response = await api.get(`/users/${studentId}/attendance`);
-  return response.data;
-};
-
-export const getHomeworkForStudent = async (studentId: number) => {
-  const response = await api.get(`/users/${studentId}/homework`);
+export const getHomeworkForStudent = async (studentId: number): Promise<Homework[]> => {
+  const response = await api.get<Homework[]>(`/users/${studentId}/homework`);
   return response.data;
 };

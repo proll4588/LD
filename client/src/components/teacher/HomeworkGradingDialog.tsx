@@ -100,7 +100,7 @@ const HomeworkGradingDialog: React.FC<HomeworkGradingDialogProps> = ({
                     // Only save if a grade is provided
                     return createOrUpdateHomeworkGrade({
                         homeworkSubmissionId: sub.id,
-                        gradeValue: sub.gradeValue,
+                        grade: sub.gradeValue,
                         comment: sub.comment || undefined,
                     });
                 }

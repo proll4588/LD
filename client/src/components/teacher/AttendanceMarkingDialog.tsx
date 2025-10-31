@@ -21,7 +21,7 @@ import {
     getAttendanceForLesson,
     updateLessonAttendance,
 } from "../../services/attendanceService";
-import type { AttendanceUpdatePayload } from "../../services/attendanceService";
+import type { AttendanceUpdatePayload, LessonAttendance } from "../../services/attendanceService";
 import { getEnrolledStudents } from "../../services/classService";
 import { AttendanceStatus } from "../../types/models";
 import type { User } from "../../types/models";
@@ -64,21 +64,17 @@ const AttendanceMarkingDialog: React.FC<AttendanceMarkingDialogProps> = ({
 
             const studentsMap = new Map<number, User>();
             enrolledStudentsResponse.forEach(
-                (enrollment: { student: User }) => {
-                    studentsMap.set(enrollment.student.id, enrollment.student);
+                (student: User) => {
+                    studentsMap.set(student.id, student);
                 }
             );
 
             const existingAttendanceMap = new Map<
                 number,
-                { status: AttendanceStatus; reason?: string }
+                { status: AttendanceStatus | null; reason: string | null }
             >();
             existingAttendanceResponse.forEach(
-                (record: {
-                    student_id: number;
-                    status: AttendanceStatus;
-                    reason?: string;
-                }) => {
+                (record: LessonAttendance) => {
                     existingAttendanceMap.set(record.student_id, {
                         status: record.status,
                         reason: record.reason,
@@ -136,7 +132,7 @@ const AttendanceMarkingDialog: React.FC<AttendanceMarkingDialogProps> = ({
         try {
             const updates: AttendanceUpdatePayload[] = studentAttendance.map(
                 (item) => ({
-                    studentId: item.student.id,
+                    student_id: item.student.id,
                     status: item.status,
                     reason: item.reason || undefined,
                 })

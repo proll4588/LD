@@ -192,7 +192,7 @@ let UsersService = class UsersService {
             },
         });
         if (!parent) {
-            throw new NotFoundException(`Parent with ID ${parentId} not found.`);
+            throw new common_1.NotFoundException(`Parent with ID ${parentId} not found.`);
         }
         return parent.children;
     }

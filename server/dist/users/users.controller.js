@@ -21,6 +21,7 @@ const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
 const roles_guard_1 = require("../auth/guards/roles.guard");
 const roles_decorator_1 = require("../auth/decorators/roles.decorator");
 const client_1 = require("@prisma/client");
+const is_parent_of_student_guard_1 = require("../auth/guards/is-parent-of-student.guard");
 let UsersController = class UsersController {
     usersService;
     constructor(usersService) {
@@ -96,7 +97,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':id/homework'),
     (0, roles_decorator_1.Roles)(client_1.Role.admin, client_1.Role.student, client_1.Role.parent),
-    (0, common_1.UseGuards)(IsParentOfStudentGuard),
+    (0, common_1.UseGuards)(is_parent_of_student_guard_1.IsParentOfStudentGuard),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
@@ -106,7 +107,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':id/grades'),
     (0, roles_decorator_1.Roles)(client_1.Role.admin, client_1.Role.student, client_1.Role.parent),
-    (0, common_1.UseGuards)(IsParentOfStudentGuard),
+    (0, common_1.UseGuards)(is_parent_of_student_guard_1.IsParentOfStudentGuard),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
@@ -116,7 +117,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':id/schedule'),
     (0, roles_decorator_1.Roles)(client_1.Role.admin, client_1.Role.student, client_1.Role.parent),
-    (0, common_1.UseGuards)(IsParentOfStudentGuard),
+    (0, common_1.UseGuards)(is_parent_of_student_guard_1.IsParentOfStudentGuard),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
@@ -126,7 +127,7 @@ __decorate([
 __decorate([
     (0, common_1.Get)(':id/attendance'),
     (0, roles_decorator_1.Roles)(client_1.Role.admin, client_1.Role.student, client_1.Role.parent),
-    (0, common_1.UseGuards)(IsParentOfStudentGuard),
+    (0, common_1.UseGuards)(is_parent_of_student_guard_1.IsParentOfStudentGuard),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),

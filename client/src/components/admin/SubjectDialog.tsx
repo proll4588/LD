@@ -7,19 +7,28 @@ import {
   TextField,
   Button,
 } from '@mui/material';
+import type { Subject } from '../../types/models';
+import type { CreateSubjectPayload } from '../../services/subjectService';
 
-const SubjectDialog = ({ open, onClose, onSave, item }) => {
+interface Props {
+  open: boolean;
+  onClose: () => void;
+  onSave: (data: CreateSubjectPayload) => void;
+  item: Subject | null;
+}
+
+const SubjectDialog = ({ open, onClose, onSave, item }: Props) => {
   const [name, setName] = useState('');
 
   const isEditMode = item !== null;
 
   useEffect(() => {
-    if (isEditMode) {
+    if (isEditMode && item) {
       setName(item.name || '');
     } else {
       setName('');
     }
-  }, [item, open]);
+  }, [item, open, isEditMode]);
 
   const handleSave = () => {
     onSave({ name });

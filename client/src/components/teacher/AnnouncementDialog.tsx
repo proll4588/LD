@@ -14,7 +14,7 @@ import {
     Box,
     Alert,
 } from "@mui/material";
-import type { Announcement } from "../../types/models";
+import type { Announcement, Class } from "../../types/models";
 import {
     createAnnouncement,
     updateAnnouncement,
@@ -37,7 +37,7 @@ const AnnouncementDialog: React.FC<AnnouncementDialogProps> = ({
     const [title, setTitle] = useState("");
     const [content, setContent] = useState("");
     const [targetClassId, setTargetClassId] = useState<number | null | "">("");
-    const [classes, setClasses] = useState<any[]>([]);
+    const [classes, setClasses] = useState<Class[]>([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 

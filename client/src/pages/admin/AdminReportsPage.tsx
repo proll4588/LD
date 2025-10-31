@@ -10,8 +10,8 @@ import {
     TextField,
     CircularProgress,
     Alert,
-    Grid,
 } from "@mui/material";
+import Grid from "@mui/material/GridLegacy";
 import { DataGrid } from "@mui/x-data-grid";
 import type { GridColDef } from "@mui/x-data-grid";
 import {
@@ -21,7 +21,23 @@ import {
 import { getUsers } from "../../services/userService";
 import { getSubjects } from "../../services/subjectService";
 import { getAcademicYears } from "../../services/academicYearService";
-import type { User, Subject, AcademicYear } from "../../types/models";
+import type {
+    User,
+    Subject,
+    AcademicYear,
+    Grade,
+    Attendance,
+} from "../../types/models";
+
+interface GradesReportData {
+    student: User;
+    grades: Grade[];
+}
+
+interface AttendanceReportData {
+    student: User;
+    attendance: Attendance[];
+}
 
 const AdminReportsPage = () => {
     const [students, setStudents] = useState<User[]>([]);
@@ -36,8 +52,11 @@ const AdminReportsPage = () => {
     const [startDate, setStartDate] = useState<string>("");
     const [endDate, setEndDate] = useState<string>("");
 
-    const [gradesReport, setGradesReport] = useState<any>(null);
-    const [attendanceReport, setAttendanceReport] = useState<any>(null);
+    const [gradesReport, setGradesReport] = useState<GradesReportData | null>(
+        null
+    );
+    const [attendanceReport, setAttendanceReport] =
+        useState<AttendanceReportData | null>(null);
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -110,7 +129,7 @@ const AdminReportsPage = () => {
                 endDate || undefined
             );
             setAttendanceReport(report);
-        } catch (err: any) {
+        } catch (err) {
             console.error("Failed to generate attendance report", err);
             setError(
                 err.response?.data?.message ||
@@ -121,21 +140,59 @@ const AdminReportsPage = () => {
         }
     }, [selectedStudentId, startDate, endDate]);
 
-    const gradesColumns: GridColDef[] = [
+    const gradesColumns: GridColDef<Grade>[] = [
         { field: "date", headerName: "Дата", width: 120 },
-        { field: "subject", headerName: "Предмет", width: 150 },
+        {
+            field: "subject",
+            headerName: "Предмет",
+            width: 150,
+            valueGetter: (_, row) => row.subject.name,
+        },
         { field: "grade", headerName: "Оценка", width: 100 },
         { field: "grade_type", headerName: "Тип", width: 120 },
-        { field: "teacher", headerName: "Учитель", width: 200 },
+        {
+            field: "teacher",
+            headerName: "Учитель",
+            width: 200,
+            valueGetter: (_, row) =>
+                `${row.teacher.last_name} ${row.teacher.first_name}`,
+        },
         { field: "comment", headerName: "Комментарий", flex: 1 },
     ];
 
-    const attendanceColumns: GridColDef[] = [
-        { field: "date", headerName: "Дата", width: 120 },
-        { field: "lesson_number", headerName: "№ урока", width: 90 },
-        { field: "class", headerName: "Класс", width: 100 },
-        { field: "subject", headerName: "Предмет", width: 150 },
-        { field: "teacher", headerName: "Учитель", width: 200 },
+    const attendanceColumns: GridColDef<Attendance>[] = [
+        {
+            field: "date",
+            headerName: "Дата",
+            width: 120,
+            valueGetter: (_, row) =>
+                new Date(row.schedule.lesson_date).toLocaleDateString(),
+        },
+        {
+            field: "lesson_number",
+            headerName: "№ урока",
+            width: 90,
+            valueGetter: (_, row) => row.schedule.lesson_number,
+        },
+        {
+            field: "class",
+            headerName: "Класс",
+            width: 100,
+            valueGetter: (_, row) => row.schedule.assignment.class.name,
+        },
+        {
+            field: "subject",
+            headerName: "Предмет",
+            width: 150,
+            valueGetter: (_, row) => row.schedule.assignment.subject.name,
+        },
+        {
+            field: "teacher",
+            headerName: "Учитель",
+            width: 200,
+            valueGetter: (_, row) =>
+                `${row.schedule.assignment.teacher.last_name} ${row.schedule.assignment.teacher.first_name}`,
+        },
         { field: "status", headerName: "Статус", width: 120 },
         { field: "reason", headerName: "Причина", flex: 1 },
     ];
@@ -153,7 +210,7 @@ const AdminReportsPage = () => {
             )}
 
             <Grid container spacing={3} mb={4}>
-                <Grid item xs={12} md={4}>
+                <Grid xs={12} md={4}>
                     <FormControl fullWidth>
                         <InputLabel>Ученик</InputLabel>
                         <Select
@@ -172,7 +229,7 @@ const AdminReportsPage = () => {
                         </Select>
                     </FormControl>
                 </Grid>
-                <Grid item xs={12} md={4}>
+                <Grid xs={12} md={4}>
                     <FormControl fullWidth>
                         <InputLabel>Предмет (для оценок)</InputLabel>
                         <Select
@@ -191,7 +248,7 @@ const AdminReportsPage = () => {
                         </Select>
                     </FormControl>
                 </Grid>
-                <Grid item xs={12} md={4}>
+                <Grid xs={12} md={4}>
                     <FormControl fullWidth>
                         <InputLabel>Учебный год (для оценок)</InputLabel>
                         <Select
@@ -212,7 +269,7 @@ const AdminReportsPage = () => {
                         </Select>
                     </FormControl>
                 </Grid>
-                <Grid item xs={12} md={6}>
+                <Grid xs={12} md={6}>
                     <TextField
                         fullWidth
                         label="Дата начала (для посещаемости)"
@@ -222,7 +279,7 @@ const AdminReportsPage = () => {
                         onChange={(e) => setStartDate(e.target.value)}
                     />
                 </Grid>
-                <Grid item xs={12} md={6}>
+                <Grid xs={12} md={6}>
                     <TextField
                         fullWidth
                         label="Дата окончания (для посещаемости)"
@@ -232,7 +289,7 @@ const AdminReportsPage = () => {
                         onChange={(e) => setEndDate(e.target.value)}
                     />
                 </Grid>
-                <Grid item xs={12}>
+                <Grid xs={12}>
                     <Button
                         variant="contained"
                         onClick={handleGenerateGradesReport}
@@ -267,12 +324,10 @@ const AdminReportsPage = () => {
                     </Typography>
                     <div style={{ height: 400, width: "100%" }}>
                         <DataGrid
-                            rows={gradesReport.grades.map(
-                                (grade: any, index: number) => ({
-                                    ...grade,
-                                    id: index,
-                                })
-                            )}
+                            rows={gradesReport.grades.map((grade, index) => ({
+                                ...grade,
+                                id: index,
+                            }))}
                             columns={gradesColumns}
                             pageSizeOptions={[5, 10, 20]}
                             disableRowSelectionOnClick
@@ -291,7 +346,7 @@ const AdminReportsPage = () => {
                     <div style={{ height: 400, width: "100%" }}>
                         <DataGrid
                             rows={attendanceReport.attendance.map(
-                                (record: any, index: number) => ({
+                                (record, index) => ({
                                     ...record,
                                     id: index,
                                 })
