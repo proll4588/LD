@@ -17,8 +17,8 @@ import {
     InputAdornment,
     Avatar,
     Chip,
+    Stack,
 } from "@mui/material";
-import Grid from "@mui/material/GridLegacy";
 import PersonIcon from "@mui/icons-material/Person";
 import LockIcon from "@mui/icons-material/Lock";
 import EmailIcon from "@mui/icons-material/Email";
@@ -205,54 +205,48 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                     >
                         Учетные данные
                     </Typography>
-                    <Grid container spacing={2}>
-                        <Grid xs={12}>
-                            <TextField
-                                autoFocus
-                                name="login"
-                                label="Логин"
-                                type="text"
-                                fullWidth
-                                variant="outlined"
-                                value={formData.login}
-                                onChange={handleChange}
-                                required
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <PersonIcon color="primary" />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                        </Grid>
-                        <Grid xs={12}>
-                            <TextField
-                                name="password"
-                                label={
-                                    isEditMode ? "Новый пароль" : "Пароль"
-                                }
-                                type="password"
-                                fullWidth
-                                variant="outlined"
-                                value={formData.password}
-                                onChange={handleChange}
-                                required={!isEditMode}
-                                helperText={
-                                    isEditMode
-                                        ? "Оставьте пустым, чтобы не менять"
-                                        : undefined
-                                }
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <LockIcon color="primary" />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                        </Grid>
-                    </Grid>
+                    <Stack spacing={2.5}>
+                        <TextField
+                            autoFocus
+                            name="login"
+                            label="Логин"
+                            type="text"
+                            fullWidth
+                            variant="outlined"
+                            value={formData.login}
+                            onChange={handleChange}
+                            required
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <PersonIcon color="primary" />
+                                    </InputAdornment>
+                                ),
+                            }}
+                        />
+                        <TextField
+                            name="password"
+                            label={isEditMode ? "Новый пароль" : "Пароль"}
+                            type="password"
+                            fullWidth
+                            variant="outlined"
+                            value={formData.password}
+                            onChange={handleChange}
+                            required={!isEditMode}
+                            helperText={
+                                isEditMode
+                                    ? "Оставьте пустым, чтобы не менять"
+                                    : undefined
+                            }
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <LockIcon color="primary" />
+                                    </InputAdornment>
+                                ),
+                            }}
+                        />
+                    </Stack>
                 </Box>
 
                 <Divider sx={{ my: 3 }} />
@@ -266,64 +260,58 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                     >
                         Личные данные
                     </Typography>
-                    <Grid container spacing={2}>
-                        <Grid xs={12}>
-                            <TextField
-                                name="last_name"
-                                label="Фамилия"
-                                type="text"
-                                fullWidth
-                                variant="outlined"
-                                value={formData.last_name}
-                                onChange={handleChange}
-                                required
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <BadgeIcon color="action" />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                        </Grid>
-                        <Grid xs={12}>
-                            <TextField
-                                name="first_name"
-                                label="Имя"
-                                type="text"
-                                fullWidth
-                                variant="outlined"
-                                value={formData.first_name}
-                                onChange={handleChange}
-                                required
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <BadgeIcon color="action" />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                        </Grid>
-                        <Grid xs={12}>
-                            <TextField
-                                name="middle_name"
-                                label="Отчество"
-                                type="text"
-                                fullWidth
-                                variant="outlined"
-                                value={formData.middle_name}
-                                onChange={handleChange}
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <BadgeIcon color="action" />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                        </Grid>
-                    </Grid>
+                    <Stack spacing={2.5}>
+                        <TextField
+                            name="last_name"
+                            label="Фамилия"
+                            type="text"
+                            fullWidth
+                            variant="outlined"
+                            value={formData.last_name}
+                            onChange={handleChange}
+                            required
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <BadgeIcon color="action" />
+                                    </InputAdornment>
+                                ),
+                            }}
+                        />
+                        <TextField
+                            name="first_name"
+                            label="Имя"
+                            type="text"
+                            fullWidth
+                            variant="outlined"
+                            value={formData.first_name}
+                            onChange={handleChange}
+                            required
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <BadgeIcon color="action" />
+                                    </InputAdornment>
+                                ),
+                            }}
+                        />
+                        <TextField
+                            name="middle_name"
+                            label="Отчество"
+                            type="text"
+                            fullWidth
+                            variant="outlined"
+                            value={formData.middle_name}
+                            onChange={handleChange}
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <BadgeIcon color="action" />
+                                    </InputAdornment>
+                                ),
+                            }}
+                        />
+                    </Stack>
                 </Box>
 
                 <Divider sx={{ my: 3 }} />
@@ -337,44 +325,40 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                     >
                         Контактная информация
                     </Typography>
-                    <Grid container spacing={2}>
-                        <Grid xs={12}>
-                            <TextField
-                                name="email"
-                                label="Email"
-                                type="email"
-                                fullWidth
-                                variant="outlined"
-                                value={formData.email}
-                                onChange={handleChange}
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <EmailIcon color="action" />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                        </Grid>
-                        <Grid xs={12}>
-                            <TextField
-                                name="phone_number"
-                                label="Номер телефона"
-                                type="tel"
-                                fullWidth
-                                variant="outlined"
-                                value={formData.phone_number}
-                                onChange={handleChange}
-                                InputProps={{
-                                    startAdornment: (
-                                        <InputAdornment position="start">
-                                            <PhoneIcon color="action" />
-                                        </InputAdornment>
-                                    ),
-                                }}
-                            />
-                        </Grid>
-                    </Grid>
+                    <Stack spacing={2.5}>
+                        <TextField
+                            name="email"
+                            label="Email"
+                            type="email"
+                            fullWidth
+                            variant="outlined"
+                            value={formData.email}
+                            onChange={handleChange}
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <EmailIcon color="action" />
+                                    </InputAdornment>
+                                ),
+                            }}
+                        />
+                        <TextField
+                            name="phone_number"
+                            label="Номер телефона"
+                            type="tel"
+                            fullWidth
+                            variant="outlined"
+                            value={formData.phone_number}
+                            onChange={handleChange}
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <PhoneIcon color="action" />
+                                    </InputAdornment>
+                                ),
+                            }}
+                        />
+                    </Stack>
                 </Box>
 
                 <Divider sx={{ my: 3 }} />
