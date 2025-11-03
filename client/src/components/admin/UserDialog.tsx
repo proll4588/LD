@@ -206,7 +206,7 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                         Учетные данные
                     </Typography>
                     <Grid container spacing={2}>
-                        <Grid xs={12} sm={6}>
+                        <Grid xs={12}>
                             <TextField
                                 autoFocus
                                 name="login"
@@ -226,7 +226,7 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                                 }}
                             />
                         </Grid>
-                        <Grid xs={12} sm={6}>
+                        <Grid xs={12}>
                             <TextField
                                 name="password"
                                 label={
@@ -267,7 +267,7 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                         Личные данные
                     </Typography>
                     <Grid container spacing={2}>
-                        <Grid xs={12} sm={4}>
+                        <Grid xs={12}>
                             <TextField
                                 name="last_name"
                                 label="Фамилия"
@@ -286,7 +286,7 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                                 }}
                             />
                         </Grid>
-                        <Grid xs={12} sm={4}>
+                        <Grid xs={12}>
                             <TextField
                                 name="first_name"
                                 label="Имя"
@@ -305,7 +305,7 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                                 }}
                             />
                         </Grid>
-                        <Grid xs={12} sm={4}>
+                        <Grid xs={12}>
                             <TextField
                                 name="middle_name"
                                 label="Отчество"
@@ -338,7 +338,7 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                         Контактная информация
                     </Typography>
                     <Grid container spacing={2}>
-                        <Grid xs={12} sm={6}>
+                        <Grid xs={12}>
                             <TextField
                                 name="email"
                                 label="Email"
@@ -356,7 +356,7 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                                 }}
                             />
                         </Grid>
-                        <Grid xs={12} sm={6}>
+                        <Grid xs={12}>
                             <TextField
                                 name="phone_number"
                                 label="Номер телефона"
