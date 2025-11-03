@@ -3,6 +3,7 @@ import type { RootState } from '../store';
 import { Box, Typography, Card, CardContent, CardActionArea, Grid, Avatar, Chip } from "@mui/material";
 import { Link } from "react-router-dom";
 import ScheduleView from "../components/ScheduleView";
+import StudentScheduleView from "../components/StudentScheduleView";
 import GradeIcon from '@mui/icons-material/Grade';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import NotificationsIcon from '@mui/icons-material/Notifications';
@@ -176,7 +177,7 @@ const HomePage = () => {
                         <Typography variant="h5" gutterBottom fontWeight={600} sx={{ mb: 3 }}>
                             Расписание
                         </Typography>
-                        <ScheduleView />
+                        <StudentScheduleView />
                     </Box>
                 );
             case "teacher":
