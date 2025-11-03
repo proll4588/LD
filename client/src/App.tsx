@@ -19,6 +19,7 @@ import TeacherAnnouncementsPage from './pages/teacher/TeacherAnnouncementsPage';
 import StudentGradesPage from './pages/student/StudentGradesPage';
 import StudentAttendancePage from './pages/student/StudentAttendancePage';
 import StudentAnnouncementsPage from './pages/student/StudentAnnouncementsPage';
+import StudentHomeworkPage from './pages/student/StudentHomeworkPage';
 import ParentDashboardPage from './pages/parent/ParentDashboardPage';
 import ParentChildGradesPage from './pages/parent/ParentChildGradesPage';
 import ParentChildAttendancePage from './pages/parent/ParentChildAttendancePage';
@@ -102,6 +103,10 @@ const router = createBrowserRouter([
           {
             path: 'student/announcements',
             element: <StudentAnnouncementsPage />,
+          },
+          {
+            path: 'student/homework',
+            element: <StudentHomeworkPage />,
           },
           {
             path: 'parent',

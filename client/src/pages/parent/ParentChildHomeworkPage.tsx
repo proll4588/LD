@@ -69,15 +69,17 @@ const ParentChildHomeworkPage = () => {
                                     }{" "}
                                     - Урок {homework.schedule?.lesson_number}
                                 </Typography>
-                                <Typography
-                                    sx={{ mb: 1.5 }}
-                                    color="text.secondary"
-                                >
-                                    Сдать до:{" "}
-                                    {new Date(
-                                        homework.due_date
-                                    ).toLocaleDateString("ru-RU")}
-                                </Typography>
+                                {homework.next_lesson_schedule?.lesson_date && (
+                                    <Typography
+                                        sx={{ mb: 1.5 }}
+                                        color="text.secondary"
+                                    >
+                                        Сдать до:{" "}
+                                        {new Date(
+                                            homework.next_lesson_schedule.lesson_date
+                                        ).toLocaleDateString("ru-RU")}
+                                    </Typography>
+                                )}
                                 <Typography variant="body1" sx={{ mt: 2 }}>
                                     {homework.description}
                                 </Typography>

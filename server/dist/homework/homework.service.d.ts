@@ -90,9 +90,9 @@ export declare class HomeworkService {
     } & {
         created_at: Date;
         id: number;
+        next_lesson_schedule_id: number | null;
         schedule_id: number;
         description: string;
-        next_lesson_schedule_id: number | null;
         attachment_url: string | null;
     }>;
     findAll(): import("@prisma/client").Prisma.PrismaPromise<({
@@ -181,9 +181,9 @@ export declare class HomeworkService {
     } & {
         created_at: Date;
         id: number;
+        next_lesson_schedule_id: number | null;
         schedule_id: number;
         description: string;
-        next_lesson_schedule_id: number | null;
         attachment_url: string | null;
     })[]>;
     findOne(id: number): import("@prisma/client").Prisma.Prisma__HomeworkClient<({
@@ -272,9 +272,9 @@ export declare class HomeworkService {
     } & {
         created_at: Date;
         id: number;
+        next_lesson_schedule_id: number | null;
         schedule_id: number;
         description: string;
-        next_lesson_schedule_id: number | null;
         attachment_url: string | null;
     }) | null, null, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     update(id: number, updateHomeworkDto: UpdateHomeworkDto, userId: number): Promise<{
@@ -363,17 +363,17 @@ export declare class HomeworkService {
     } & {
         created_at: Date;
         id: number;
+        next_lesson_schedule_id: number | null;
         schedule_id: number;
         description: string;
-        next_lesson_schedule_id: number | null;
         attachment_url: string | null;
     }>;
     remove(id: number, userId: number): Promise<{
         created_at: Date;
         id: number;
+        next_lesson_schedule_id: number | null;
         schedule_id: number;
         description: string;
-        next_lesson_schedule_id: number | null;
         attachment_url: string | null;
     }>;
     findAllForSchedule(scheduleId: number): import("@prisma/client").Prisma.PrismaPromise<({
@@ -462,9 +462,9 @@ export declare class HomeworkService {
     } & {
         created_at: Date;
         id: number;
+        next_lesson_schedule_id: number | null;
         schedule_id: number;
         description: string;
-        next_lesson_schedule_id: number | null;
         attachment_url: string | null;
     })[]>;
 }

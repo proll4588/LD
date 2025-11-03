@@ -7,7 +7,6 @@ import MenuIcon from '@mui/icons-material/Menu';
 import AccountCircleIcon from '@mui/icons-material/AccountCircle';
 import LogoutIcon from '@mui/icons-material/Logout';
 import HomeIcon from '@mui/icons-material/Home';
-import ScheduleIcon from '@mui/icons-material/Schedule';
 import GradeIcon from '@mui/icons-material/Grade';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import NotificationsIcon from '@mui/icons-material/Notifications';
@@ -31,13 +30,13 @@ interface MenuItem {
 const getMenuItems = (role: string): MenuItem[] => {
   const baseItems: MenuItem[] = [
     { text: 'Главная', path: '/', icon: <HomeIcon /> },
-    { text: 'Расписание', path: '/', icon: <ScheduleIcon />, role: ['student', 'teacher'] },
   ];
 
   const roleItems: Record<string, MenuItem[]> = {
     student: [
       { text: 'Мои оценки', path: '/student/grades', icon: <GradeIcon /> },
-      { text: 'Посещаемость', path: '/student/attendance', icon: <AssignmentIcon /> },
+      { text: 'Домашние задания', path: '/student/homework', icon: <AssignmentIcon /> },
+      { text: 'Посещаемость', path: '/student/attendance', icon: <EventIcon /> },
       { text: 'Объявления', path: '/student/announcements', icon: <NotificationsIcon /> },
     ],
     teacher: [
@@ -113,8 +112,9 @@ const MainLayout = () => {
       <Divider />
       <List sx={{ pt: 2 }}>
         {menuItems.map((item) => {
-          const isActive = location.pathname === item.path || 
-            (item.path === '/' && location.pathname === '/');
+          const isActive = item.path === '/' 
+            ? location.pathname === '/' 
+            : location.pathname === item.path;
           return (
             <ListItem key={item.text} disablePadding>
               <ListItemButton
@@ -175,8 +175,9 @@ const MainLayout = () => {
           </IconButton>
           <Typography variant="h6" noWrap component="div" sx={{ flexGrow: 1 }}>
             {menuItems.find(item => 
-              location.pathname === item.path || 
-              (item.path === '/' && location.pathname === '/')
+              item.path === '/' 
+                ? location.pathname === '/' 
+                : location.pathname === item.path
             )?.text || 'Электронный дневник'}
           </Typography>
           {user && (

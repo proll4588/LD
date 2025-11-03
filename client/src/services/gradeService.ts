@@ -112,3 +112,37 @@ export const createOrUpdateHomeworkGrade = async (
     );
     return response.data;
 };
+
+export interface StudentGradebookColumn {
+    date: string;
+    displayDate: string;
+}
+
+export interface StudentGradebookSubject {
+    id: number;
+    name: string;
+}
+
+export interface StudentGradebookResponse {
+    subjects: StudentGradebookSubject[];
+    columns: StudentGradebookColumn[];
+    grid: Record<number, Record<string, string>>;
+    comments?: Record<number, Record<string, string>>;
+    averages: Record<number, number>;
+}
+
+export const getStudentGradebook = async (
+    studentId: number,
+    startDate?: string,
+    endDate?: string
+): Promise<StudentGradebookResponse> => {
+    const params = new URLSearchParams({ studentId: String(studentId) });
+    if (startDate && endDate) {
+        params.set("startDate", startDate);
+        params.set("endDate", endDate);
+    }
+    const res = await api.get<StudentGradebookResponse>(
+        `/grades/student-gradebook?${params.toString()}`
+    );
+    return res.data;
+};

@@ -36,11 +36,11 @@ let UsersController = class UsersController {
     findOne(id) {
         return this.usersService.findOne(+id);
     }
-    getHomework(id, req) {
+    getHomework(id, req, startDate, endDate) {
         if (req.user.role === client_1.Role.student && req.user.userId !== +id) {
             throw new common_1.ForbiddenException('You can only view your own homework.');
         }
-        return this.usersService.getHomeworkForStudent(+id);
+        return this.usersService.getHomeworkForStudent(+id, startDate, endDate);
     }
     getGrades(id, req) {
         if (req.user.role === client_1.Role.student && req.user.userId !== +id) {
@@ -100,8 +100,10 @@ __decorate([
     (0, common_1.UseGuards)(is_parent_of_student_guard_1.IsParentOfStudentGuard),
     __param(0, (0, common_1.Param)('id')),
     __param(1, (0, common_1.Request)()),
+    __param(2, (0, common_1.Query)('startDate')),
+    __param(3, (0, common_1.Query)('endDate')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:paramtypes", [String, Object, String, String]),
     __metadata("design:returntype", void 0)
 ], UsersController.prototype, "getHomework", null);
 __decorate([

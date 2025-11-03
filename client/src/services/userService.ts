@@ -43,7 +43,16 @@ export const getStudentAttendance = async (studentId: number): Promise<Attendanc
   return response.data;
 };
 
-export const getHomeworkForStudent = async (studentId: number): Promise<Homework[]> => {
-  const response = await api.get<Homework[]>(`/users/${studentId}/homework`);
+export const getHomeworkForStudent = async (
+  studentId: number,
+  startDate?: string,
+  endDate?: string
+): Promise<Homework[]> => {
+  const params = new URLSearchParams();
+  if (startDate) params.set('startDate', startDate);
+  if (endDate) params.set('endDate', endDate);
+  
+  const url = `/users/${studentId}/homework${params.toString() ? `?${params.toString()}` : ''}`;
+  const response = await api.get<Homework[]>(url);
   return response.data;
 };

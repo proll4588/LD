@@ -84,10 +84,12 @@ const StudentHomeworkSubmissionDialog: React.FC<
                     </Alert>
                 )}
 
-                <Typography variant="subtitle1" sx={{ mb: 2 }}>
-                    Срок сдачи:{" "}
-                    {new Date(homework.due_date).toLocaleDateString("ru-RU")}
-                </Typography>
+                {homework.next_lesson_schedule?.lesson_date && (
+                    <Typography variant="subtitle1" sx={{ mb: 2 }}>
+                        Срок сдачи:{" "}
+                        {new Date(homework.next_lesson_schedule.lesson_date).toLocaleDateString("ru-RU")}
+                    </Typography>
+                )}
 
                 <TextField
                     autoFocus

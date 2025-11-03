@@ -55,6 +55,16 @@ export class GradesController {
     return this.gradesService.getPeriods(+classId);
   }
 
+  @Get('student-gradebook')
+  @Roles('student', 'parent')
+  getStudentGradebook(
+    @Query('studentId') studentId: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ) {
+    return this.gradesService.getStudentGradebook(+studentId, startDate, endDate);
+  }
+
   @Get(':id')
   findOne(@Param('id') id: string) {
     return this.gradesService.findOne(+id);

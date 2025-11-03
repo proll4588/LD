@@ -82,7 +82,7 @@ export declare class UsersService {
         updated_at: Date;
         id: number;
     }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
-    getHomeworkForStudent(studentId: number): import("@prisma/client").Prisma.PrismaPromise<({
+    getHomeworkForStudent(studentId: number, startDate?: string, endDate?: string): import("@prisma/client").Prisma.PrismaPromise<({
         schedule: {
             assignment: {
                 subject: {
@@ -103,12 +103,32 @@ export declare class UsersService {
             room_number: string | null;
             lesson_topic: string | null;
         };
+        next_lesson_schedule: ({
+            assignment: {
+                subject: {
+                    id: number;
+                    name: string;
+                };
+            } & {
+                id: number;
+                teacher_id: number;
+                class_id: number;
+                subject_id: number;
+            };
+        } & {
+            id: number;
+            assignment_id: number;
+            lesson_date: Date;
+            lesson_number: number;
+            room_number: string | null;
+            lesson_topic: string | null;
+        }) | null;
     } & {
         created_at: Date;
         id: number;
+        next_lesson_schedule_id: number | null;
         schedule_id: number;
         description: string;
-        next_lesson_schedule_id: number | null;
         attachment_url: string | null;
     })[]>;
     getGradesForStudent(studentId: number): import("@prisma/client").Prisma.PrismaPromise<({

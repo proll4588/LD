@@ -43,7 +43,7 @@ export declare class UsersController {
         updated_at: Date;
         id: number;
     } | null, null, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
-    getHomework(id: string, req: any): import("@prisma/client").Prisma.PrismaPromise<({
+    getHomework(id: string, req: any, startDate?: string, endDate?: string): import("@prisma/client").Prisma.PrismaPromise<({
         schedule: {
             assignment: {
                 subject: {
@@ -64,12 +64,32 @@ export declare class UsersController {
             room_number: string | null;
             lesson_topic: string | null;
         };
+        next_lesson_schedule: ({
+            assignment: {
+                subject: {
+                    id: number;
+                    name: string;
+                };
+            } & {
+                id: number;
+                teacher_id: number;
+                class_id: number;
+                subject_id: number;
+            };
+        } & {
+            id: number;
+            assignment_id: number;
+            lesson_date: Date;
+            lesson_number: number;
+            room_number: string | null;
+            lesson_topic: string | null;
+        }) | null;
     } & {
         created_at: Date;
         id: number;
+        next_lesson_schedule_id: number | null;
         schedule_id: number;
         description: string;
-        next_lesson_schedule_id: number | null;
         attachment_url: string | null;
     })[]>;
     getGrades(id: string, req: any): import("@prisma/client").Prisma.PrismaPromise<({

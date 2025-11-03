@@ -442,6 +442,133 @@ let GradesService = class GradesService {
     remove(id) {
         return this.prisma.grade.delete({ where: { id } });
     }
+    async getStudentGradebook(studentId, startDate, endDate) {
+        const enrollments = await this.prisma.studentClassEnrollment.findMany({
+            where: { student_id: studentId },
+            include: {
+                class: {
+                    include: {
+                        academic_year: true,
+                        teacher_assignments: {
+                            include: {
+                                subject: true,
+                            },
+                        },
+                    },
+                },
+            },
+        });
+        if (enrollments.length === 0) {
+            return { subjects: [], columns: [], grid: {}, averages: {} };
+        }
+        const subjectsMap = new Map();
+        enrollments.forEach((enrollment) => {
+            enrollment.class.teacher_assignments.forEach((assignment) => {
+                if (!subjectsMap.has(assignment.subject.id)) {
+                    subjectsMap.set(assignment.subject.id, {
+                        id: assignment.subject.id,
+                        name: assignment.subject.name,
+                    });
+                }
+            });
+        });
+        const subjects = Array.from(subjectsMap.values());
+        let start;
+        let end;
+        if (startDate && endDate) {
+            start = new Date(startDate);
+            end = new Date(endDate);
+        }
+        else {
+            const cls = enrollments[0].class;
+            if (cls.academic_year) {
+                start = cls.academic_year.start_date;
+                end = cls.academic_year.end_date;
+            }
+            else {
+                const now = new Date();
+                const baseYear = now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
+                start = new Date(baseYear, 8, 1);
+                end = new Date(baseYear + 1, 5, 30);
+            }
+        }
+        const grades = await this.prisma.grade.findMany({
+            where: {
+                student_id: studentId,
+                date: { gte: start, lte: end },
+            },
+            include: {
+                subject: true,
+            },
+            orderBy: { date: 'asc' },
+        });
+        const datesSet = new Set();
+        const dayKey = (d) => {
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        };
+        grades.forEach((g) => {
+            datesSet.add(dayKey(g.date));
+        });
+        const columns = Array.from(datesSet)
+            .sort()
+            .map((dateStr) => ({
+            date: dateStr,
+            displayDate: new Date(dateStr).toLocaleDateString('ru-RU', {
+                day: '2-digit',
+                month: '2-digit',
+            }),
+        }));
+        const grid = {};
+        const commentsMap = {};
+        subjects.forEach((subject) => {
+            grid[subject.id] = {};
+            commentsMap[subject.id] = {};
+        });
+        grades.forEach((g) => {
+            const dk = dayKey(g.date);
+            const subjectId = g.subject_id;
+            if (grid[subjectId][dk]) {
+                grid[subjectId][dk] += `/${g.grade}`;
+            }
+            else {
+                grid[subjectId][dk] = g.grade;
+            }
+            const gc = g.comment;
+            if (gc) {
+                if (commentsMap[subjectId][dk]) {
+                    commentsMap[subjectId][dk] += `; ${gc}`;
+                }
+                else {
+                    commentsMap[subjectId][dk] = gc;
+                }
+            }
+        });
+        const parseParts = (val) => {
+            return val
+                .split('/')
+                .map((p) => p.trim())
+                .map((p) => Number(p))
+                .filter((n) => Number.isFinite(n) && n > 0);
+        };
+        const averages = {};
+        subjects.forEach((subject) => {
+            const vals = [];
+            const row = grid[subject.id] || {};
+            Object.values(row).forEach((v) => {
+                vals.push(...parseParts(v));
+            });
+            if (vals.length) {
+                averages[subject.id] = Number((vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2));
+            }
+            else {
+                averages[subject.id] = 0;
+            }
+        });
+        return { subjects, columns, grid, comments: commentsMap, averages };
+    }
     async createOrUpdateHomeworkGrade(homeworkSubmissionId, teacherId, gradeValue, comment) {
         const submission = await this.prisma.homeworkSubmission.findUnique({
             where: { id: homeworkSubmissionId },

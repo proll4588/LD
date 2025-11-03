@@ -549,6 +549,163 @@ export class GradesService {
     return this.prisma.grade.delete({ where: { id } });
   }
 
+  async getStudentGradebook(
+    studentId: number,
+    startDate?: string,
+    endDate?: string,
+  ) {
+    // Получаем все предметы студента через его классы
+    const enrollments = await this.prisma.studentClassEnrollment.findMany({
+      where: { student_id: studentId },
+      include: {
+        class: {
+          include: {
+            academic_year: true,
+            teacher_assignments: {
+              include: {
+                subject: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (enrollments.length === 0) {
+      return { subjects: [], columns: [], grid: {}, averages: {} };
+    }
+
+    // Получаем уникальные предметы
+    const subjectsMap = new Map<number, { id: number; name: string }>();
+    enrollments.forEach((enrollment) => {
+      enrollment.class.teacher_assignments.forEach((assignment) => {
+        if (!subjectsMap.has(assignment.subject.id)) {
+          subjectsMap.set(assignment.subject.id, {
+            id: assignment.subject.id,
+            name: assignment.subject.name,
+          });
+        }
+      });
+    });
+    const subjects = Array.from(subjectsMap.values());
+
+    // Определяем диапазон дат
+    let start: Date;
+    let end: Date;
+
+    if (startDate && endDate) {
+      start = new Date(startDate);
+      end = new Date(endDate);
+    } else {
+      // По умолчанию берем текущий учебный год
+      const cls = enrollments[0].class;
+      if (cls.academic_year) {
+        start = cls.academic_year.start_date as unknown as Date;
+        end = cls.academic_year.end_date as unknown as Date;
+      } else {
+        // Fallback: текущий учебный год (сентябрь - июнь)
+        const now = new Date();
+        const baseYear =
+          now.getMonth() >= 8 ? now.getFullYear() : now.getFullYear() - 1;
+        start = new Date(baseYear, 8, 1); // 1 сентября
+        end = new Date(baseYear + 1, 5, 30); // 30 июня
+      }
+    }
+
+    // Получаем все оценки студента за период
+    const grades = await this.prisma.grade.findMany({
+      where: {
+        student_id: studentId,
+        date: { gte: start, lte: end },
+      },
+      include: {
+        subject: true,
+      },
+      orderBy: { date: 'asc' },
+    });
+
+    // Формируем уникальные даты (колонки)
+    const datesSet = new Set<string>();
+    const dayKey = (d: Date) => {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    };
+
+    grades.forEach((g) => {
+      datesSet.add(dayKey(g.date));
+    });
+
+    const columns = Array.from(datesSet)
+      .sort()
+      .map((dateStr) => ({
+        date: dateStr,
+        displayDate: new Date(dateStr).toLocaleDateString('ru-RU', {
+          day: '2-digit',
+          month: '2-digit',
+        }),
+      }));
+
+    // Формируем сетку: subject_id -> date -> grades
+    const grid: Record<number, Record<string, string>> = {};
+    const commentsMap: Record<number, Record<string, string>> = {};
+
+    subjects.forEach((subject) => {
+      grid[subject.id] = {};
+      commentsMap[subject.id] = {};
+    });
+
+    grades.forEach((g) => {
+      const dk = dayKey(g.date);
+      const subjectId = g.subject_id;
+
+      // Если в один день несколько оценок, объединяем их через /
+      if (grid[subjectId][dk]) {
+        grid[subjectId][dk] += `/${g.grade}`;
+      } else {
+        grid[subjectId][dk] = g.grade;
+      }
+
+      // Добавляем комментарий если есть
+      const gc = (g as unknown as { comment?: string }).comment;
+      if (gc) {
+        if (commentsMap[subjectId][dk]) {
+          commentsMap[subjectId][dk] += `; ${gc}`;
+        } else {
+          commentsMap[subjectId][dk] = gc;
+        }
+      }
+    });
+
+    // Вычисляем средние баллы по предметам
+    const parseParts = (val: string): number[] => {
+      return val
+        .split('/')
+        .map((p) => p.trim())
+        .map((p) => Number(p))
+        .filter((n) => Number.isFinite(n) && n > 0);
+    };
+
+    const averages: Record<number, number> = {};
+    subjects.forEach((subject) => {
+      const vals: number[] = [];
+      const row = grid[subject.id] || {};
+      Object.values(row).forEach((v) => {
+        vals.push(...parseParts(v));
+      });
+      if (vals.length) {
+        averages[subject.id] = Number(
+          (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2),
+        );
+      } else {
+        averages[subject.id] = 0;
+      }
+    });
+
+    return { subjects, columns, grid, comments: commentsMap, averages };
+  }
+
   async createOrUpdateHomeworkGrade(
     homeworkSubmissionId: number,
     teacherId: number,

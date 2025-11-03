@@ -7,10 +7,10 @@ export declare class AttendanceController {
     constructor(attendanceService: AttendanceService);
     create(createAttendanceDto: CreateAttendanceDto): import("@prisma/client").Prisma.Prisma__AttendanceClient<{
         id: number;
+        schedule_id: number;
         student_id: number;
         status: import("@prisma/client").$Enums.AttendanceStatus;
         reason: string | null;
-        schedule_id: number;
     }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     findAll(): import("@prisma/client").Prisma.PrismaPromise<({
         schedule: {
@@ -22,24 +22,24 @@ export declare class AttendanceController {
             lesson_topic: string | null;
         };
         student: {
-            id: number;
-            role: import("@prisma/client").$Enums.Role;
             login: string;
-            password_hash: string;
             first_name: string;
             last_name: string;
             middle_name: string | null;
             email: string;
             phone_number: string | null;
+            role: import("@prisma/client").$Enums.Role;
+            password_hash: string;
             created_at: Date;
             updated_at: Date;
+            id: number;
         };
     } & {
         id: number;
+        schedule_id: number;
         student_id: number;
         status: import("@prisma/client").$Enums.AttendanceStatus;
         reason: string | null;
-        schedule_id: number;
     })[]>;
     findOne(id: string): import("@prisma/client").Prisma.Prisma__AttendanceClient<({
         schedule: {
@@ -51,52 +51,52 @@ export declare class AttendanceController {
             lesson_topic: string | null;
         };
         student: {
-            id: number;
-            role: import("@prisma/client").$Enums.Role;
             login: string;
-            password_hash: string;
             first_name: string;
             last_name: string;
             middle_name: string | null;
             email: string;
             phone_number: string | null;
+            role: import("@prisma/client").$Enums.Role;
+            password_hash: string;
             created_at: Date;
             updated_at: Date;
+            id: number;
         };
     } & {
         id: number;
+        schedule_id: number;
         student_id: number;
         status: import("@prisma/client").$Enums.AttendanceStatus;
         reason: string | null;
-        schedule_id: number;
     }) | null, null, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     update(id: string, updateAttendanceDto: UpdateAttendanceDto): import("@prisma/client").Prisma.Prisma__AttendanceClient<{
         id: number;
+        schedule_id: number;
         student_id: number;
         status: import("@prisma/client").$Enums.AttendanceStatus;
         reason: string | null;
-        schedule_id: number;
     }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     remove(id: string): import("@prisma/client").Prisma.Prisma__AttendanceClient<{
         id: number;
+        schedule_id: number;
         student_id: number;
         status: import("@prisma/client").$Enums.AttendanceStatus;
         reason: string | null;
-        schedule_id: number;
     }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     getAttendanceForLesson(scheduleId: number): Promise<({
         student: {
-            id: number;
             first_name: string;
             last_name: string;
             middle_name: string | null;
+            id: number;
         };
     } & {
         id: number;
+        schedule_id: number;
         student_id: number;
         status: import("@prisma/client").$Enums.AttendanceStatus;
         reason: string | null;
-        schedule_id: number;
     })[]>;
     updateLessonAttendance(scheduleId: number, updateLessonAttendanceDto: UpdateLessonAttendanceDto): Promise<any[]>;
 }

@@ -80,9 +80,35 @@ let UsersService = class UsersService {
     remove(id) {
         return this.prisma.user.delete({ where: { id } });
     }
-    getHomeworkForStudent(studentId) {
+    getHomeworkForStudent(studentId, startDate, endDate) {
+        const dateFilter = {};
+        if (startDate && endDate) {
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            end.setDate(end.getDate() + 1);
+            dateFilter.OR = [
+                {
+                    next_lesson_schedule: {
+                        lesson_date: {
+                            gte: start,
+                            lt: end,
+                        },
+                    },
+                },
+                {
+                    next_lesson_schedule_id: null,
+                    schedule: {
+                        lesson_date: {
+                            gte: new Date(start.getTime() - 24 * 60 * 60 * 1000),
+                            lt: new Date(end.getTime() - 24 * 60 * 60 * 1000),
+                        },
+                    },
+                },
+            ];
+        }
         return this.prisma.homework.findMany({
             where: {
+                ...dateFilter,
                 schedule: {
                     assignment: {
                         class: {
@@ -97,6 +123,15 @@ let UsersService = class UsersService {
             },
             include: {
                 schedule: {
+                    include: {
+                        assignment: {
+                            include: {
+                                subject: true,
+                            },
+                        },
+                    },
+                },
+                next_lesson_schedule: {
                     include: {
                         assignment: {
                             include: {

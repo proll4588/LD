@@ -9,6 +9,7 @@ import {
   UseGuards,
   Request,
   ForbiddenException,
+  Query,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -44,11 +45,16 @@ export class UsersController {
   @Get(':id/homework')
   @Roles(Role.admin, Role.student, Role.parent)
   @UseGuards(IsParentOfStudentGuard)
-  getHomework(@Param('id') id: string, @Request() req: any) {
+  getHomework(
+    @Param('id') id: string,
+    @Request() req: any,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ) {
     if (req.user.role === Role.student && req.user.userId !== +id) {
       throw new ForbiddenException('You can only view your own homework.');
     }
-    return this.usersService.getHomeworkForStudent(+id);
+    return this.usersService.getHomeworkForStudent(+id, startDate, endDate);
   }
 
   // TODO: Move to a more appropriate controller or add specific guards

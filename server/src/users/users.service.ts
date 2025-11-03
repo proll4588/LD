@@ -46,9 +46,49 @@ export class UsersService {
     return this.prisma.user.delete({ where: { id } });
   }
 
-  getHomeworkForStudent(studentId: number) {
+  getHomeworkForStudent(
+    studentId: number,
+    startDate?: string,
+    endDate?: string,
+  ) {
+    // Формируем условие фильтрации по датам
+    const dateFilter: any = {};
+
+    if (startDate && endDate) {
+      // Фильтруем по дате урока или дате следующего урока
+      // Показываем задания, которые нужно сдать в указанный период
+      const start = new Date(startDate);
+      const end = new Date(endDate);
+      
+      // Добавляем день к концу периода для включения последнего дня
+      end.setDate(end.getDate() + 1);
+
+      dateFilter.OR = [
+        // Задания со следующим уроком в этом периоде
+        {
+          next_lesson_schedule: {
+            lesson_date: {
+              gte: start,
+              lt: end,
+            },
+          },
+        },
+        // Задания без следующего урока, но текущий урок в периоде (минус 1 день)
+        {
+          next_lesson_schedule_id: null,
+          schedule: {
+            lesson_date: {
+              gte: new Date(start.getTime() - 24 * 60 * 60 * 1000), // минус 1 день
+              lt: new Date(end.getTime() - 24 * 60 * 60 * 1000),
+            },
+          },
+        },
+      ];
+    }
+
     return this.prisma.homework.findMany({
       where: {
+        ...dateFilter,
         schedule: {
           assignment: {
             class: {
@@ -63,6 +103,15 @@ export class UsersService {
       },
       include: {
         schedule: {
+          include: {
+            assignment: {
+              include: {
+                subject: true,
+              },
+            },
+          },
+        },
+        next_lesson_schedule: {
           include: {
             assignment: {
               include: {
