@@ -1,0 +1,91 @@
+import { CreateAnnouncementDto } from './dto/create-announcement.dto';
+import { UpdateAnnouncementDto } from './dto/update-announcement.dto';
+import { PrismaService } from '../prisma/prisma.service';
+export declare class AnnouncementsService {
+    private prisma;
+    constructor(prisma: PrismaService);
+    create(createAnnouncementDto: CreateAnnouncementDto, authorId: number): import("@prisma/client").Prisma.Prisma__AnnouncementClient<{
+        id: number;
+        created_at: Date;
+        content: string;
+        author_id: number;
+        title: string;
+        target_class_id: number | null;
+    }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
+    findAll(): import("@prisma/client").Prisma.PrismaPromise<({
+        author: {
+            id: number;
+            login: string;
+            email: string;
+            role: import("@prisma/client").$Enums.Role;
+            password_hash: string;
+            first_name: string;
+            last_name: string;
+            middle_name: string | null;
+            phone_number: string | null;
+            created_at: Date;
+            updated_at: Date;
+        };
+        target_class: {
+            id: number;
+            name: string;
+            academic_year_id: number;
+            main_teacher_id: number;
+            max_lessons_per_day: number;
+            grading_mode: import("@prisma/client").$Enums.PeriodType | null;
+        } | null;
+    } & {
+        id: number;
+        created_at: Date;
+        content: string;
+        author_id: number;
+        title: string;
+        target_class_id: number | null;
+    })[]>;
+    findOne(id: number): import("@prisma/client").Prisma.Prisma__AnnouncementClient<({
+        author: {
+            id: number;
+            login: string;
+            email: string;
+            role: import("@prisma/client").$Enums.Role;
+            password_hash: string;
+            first_name: string;
+            last_name: string;
+            middle_name: string | null;
+            phone_number: string | null;
+            created_at: Date;
+            updated_at: Date;
+        };
+        target_class: {
+            id: number;
+            name: string;
+            academic_year_id: number;
+            main_teacher_id: number;
+            max_lessons_per_day: number;
+            grading_mode: import("@prisma/client").$Enums.PeriodType | null;
+        } | null;
+    } & {
+        id: number;
+        created_at: Date;
+        content: string;
+        author_id: number;
+        title: string;
+        target_class_id: number | null;
+    }) | null, null, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
+    update(id: number, updateAnnouncementDto: UpdateAnnouncementDto): import("@prisma/client").Prisma.Prisma__AnnouncementClient<{
+        id: number;
+        created_at: Date;
+        content: string;
+        author_id: number;
+        title: string;
+        target_class_id: number | null;
+    }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
+    remove(id: number): import("@prisma/client").Prisma.Prisma__AnnouncementClient<{
+        id: number;
+        created_at: Date;
+        content: string;
+        author_id: number;
+        title: string;
+        target_class_id: number | null;
+    }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
+}

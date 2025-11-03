@@ -37,6 +37,13 @@ const HomePage = () => {
             path: '/student/announcements',
             color: '#ed6c02',
         },
+        {
+            title: 'Домашние задания',
+            description: 'Задания и материалы',
+            icon: <AssignmentIcon sx={{ fontSize: 40 }} />,
+            path: '/student/homework',
+            color: '#9c27b0',
+        },
     ];
 
     const teacherQuickActions = [
@@ -46,6 +53,13 @@ const HomePage = () => {
             icon: <NotificationsIcon sx={{ fontSize: 40 }} />,
             path: '/teacher/announcements',
             color: '#1976d2',
+        },
+        {
+            title: 'Журнал',
+            description: 'Оценки и периоды',
+            icon: <AssessmentIcon sx={{ fontSize: 40 }} />,
+            path: '/teacher/gradebook',
+            color: '#2e7d32',
         },
     ];
 
@@ -63,6 +77,20 @@ const HomePage = () => {
             icon: <SchoolIcon sx={{ fontSize: 40 }} />,
             path: '/admin/classes',
             color: '#2e7d32',
+        },
+        {
+            title: 'Предметы',
+            description: 'Управление предметами',
+            icon: <SchoolIcon sx={{ fontSize: 40 }} />,
+            path: '/admin/subjects',
+            color: '#9c27b0',
+        },
+        {
+            title: 'Учебные годы',
+            description: 'Настройка учебных периодов',
+            icon: <EventIcon sx={{ fontSize: 40 }} />,
+            path: '/admin/academic-years',
+            color: '#009688',
         },
         {
             title: 'Расписание',

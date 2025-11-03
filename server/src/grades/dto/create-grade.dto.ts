@@ -30,4 +30,9 @@ export class CreateGradeDto {
   @IsString()
   @IsOptional()
   comment?: string;
+
+  @IsInt()
+  @IsOptional()
+  @Type(() => Number)
+  schedule_id?: number;
 }

@@ -19,8 +19,15 @@ export class GradesService {
   ) {}
 
   async create(createGradeDto: CreateGradeDto) {
-    const { date, student_id, subject_id, teacher_id, grade_type, ...rest } =
-      createGradeDto as any;
+    const {
+      date,
+      student_id,
+      subject_id,
+      teacher_id,
+      grade_type,
+      schedule_id,
+      ...rest
+    } = createGradeDto as any;
     const parsedDate = new Date(date);
     if (Number.isNaN(parsedDate.getTime())) {
       throw new BadRequestException('Invalid date');
@@ -155,6 +162,21 @@ export class GradesService {
       finalGradeValue = String(Math.round(avg));
     }
 
+    // If schedule_id is provided, validate ownership and sync date/subject/teacher if needed
+    let scheduleDate: Date | null = null;
+    if (schedule_id) {
+      const sched = await this.prisma.schedule.findUnique({
+        where: { id: schedule_id },
+        include: { assignment: true },
+      });
+      if (!sched) throw new BadRequestException('Schedule not found');
+      if (sched.assignment.teacher_id !== teacher_id)
+        throw new BadRequestException('Teacher does not own this lesson');
+      if (sched.assignment.subject_id !== subject_id)
+        throw new BadRequestException('Subject does not match lesson');
+      scheduleDate = sched.lesson_date as unknown as Date;
+    }
+
     return this.prisma.grade.create({
       data: {
         student_id,
@@ -166,12 +188,19 @@ export class GradesService {
             : rest.grade,
         grade_type,
         comment: rest.comment ?? null,
-        date: parsedDate,
+        date: scheduleDate ?? parsedDate,
+        schedule_id: schedule_id ?? null,
       },
     });
   }
 
-  async getGradebook(classId: number, startDate?: string, endDate?: string) {
+  async getGradebook(
+    classId: number,
+    startDate?: string,
+    endDate?: string,
+    subjectId?: number,
+    teacherId?: number,
+  ) {
     let start: Date;
     let end: Date;
 
@@ -206,20 +235,33 @@ export class GradesService {
     const realSchedules = await this.prisma.schedule.findMany({
       where: {
         lesson_date: { gte: start, lte: end },
-        assignment: { class_id: classId },
+        assignment: {
+          class_id: classId,
+          ...(subjectId ? { subject_id: subjectId } : {}),
+          ...(teacherId ? { teacher_id: teacherId } : {}),
+        },
       },
       select: {
         id: true,
         lesson_date: true,
         lesson_number: true,
         assignment_id: true,
-        assignment: { select: { subject_id: true } },
+        assignment: {
+          select: { subject_id: true, subject: { select: { name: true } } },
+        },
       },
       orderBy: [{ lesson_date: 'asc' }, { lesson_number: 'asc' }],
     });
 
     // Колонки из реального расписания (уникальные по дню/уроку/предмету)
-    const dayKey = (d: Date) => new Date(d).toISOString().slice(0, 10);
+    // Используем локальную дату (YYYY-MM-DD), чтобы избежать UTC-сдвигов и дублей
+    const dayKey = (d: Date) => {
+      const local = new Date(d);
+      const y = local.getFullYear();
+      const m = String(local.getMonth() + 1).padStart(2, '0');
+      const day = String(local.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
     const usedKeys = new Set<string>();
     const columns: {
       scheduleId: number;
@@ -227,6 +269,7 @@ export class GradesService {
       dateKey: string;
       lesson_number: number;
       subject_id: number;
+      subject_name?: string;
     }[] = [];
     for (const s of realSchedules) {
       const key = `${dayKey(s.lesson_date)}_${s.lesson_number}_${s.assignment.subject_id}`;
@@ -238,13 +281,22 @@ export class GradesService {
         dateKey: dayKey(s.lesson_date),
         lesson_number: s.lesson_number,
         subject_id: s.assignment.subject_id,
+        subject_name: s.assignment.subject?.name ?? undefined,
       });
     }
 
     // Добираем недостающие слоты по шаблонам расписания за учебный период
     const templates = await this.prisma.scheduleTemplate.findMany({
-      where: { class_id: classId },
-      include: { assignment: { select: { subject_id: true } } },
+      where: {
+        class_id: classId,
+        ...(subjectId ? { assignment: { subject_id: subjectId } } : {}),
+        ...(teacherId ? { assignment: { teacher_id: teacherId } } : {}),
+      },
+      include: {
+        assignment: {
+          select: { subject_id: true, subject: { select: { name: true } } },
+        },
+      },
       orderBy: [{ day_of_week: 'asc' }, { lesson_number: 'asc' }],
     });
 
@@ -283,6 +335,7 @@ export class GradesService {
             dateKey: dateStr,
             lesson_number: t.lesson_number,
             subject_id: t.assignment.subject_id,
+            subject_name: t.assignment.subject?.name ?? undefined,
           });
         }
         // +7 дней
@@ -336,6 +389,16 @@ export class GradesService {
       where: {
         student_id: { in: students.map((s) => s.id) },
         date: { gte: start, lte: end },
+        ...(subjectId ? { subject_id: subjectId } : {}),
+      },
+      include: {
+        schedule: {
+          select: {
+            id: true,
+            lesson_number: true,
+            lesson_date: true,
+          },
+        },
       },
       orderBy: { date: 'asc' },
     });
@@ -347,11 +410,23 @@ export class GradesService {
     students.forEach((st) => (grid[st.id] = {}));
     students.forEach((st) => (commentsMap[st.id] = {}));
     for (const g of grades) {
-      const dk = dayKey(g.date as Date);
-      grid[g.student_id][dk] = g.grade;
+      const dateObj = new Date(g.date as Date);
+      const dk = dayKey(dateObj);
+      const gradeWithSchedule = g as any;
+      let ln = gradeWithSchedule.schedule?.lesson_number as number | undefined;
+
+      if (!ln) {
+        // Legacy grade without schedule_id: попытка сопоставить по колонкам этого предмета и дня
+        const col = columns.find(
+          (c) => c.dateKey === dk && c.subject_id === g.subject_id,
+        );
+        ln = col?.lesson_number ?? 1;
+      }
+      const key = `${dk}_${ln}`;
+      grid[g.student_id][key] = g.grade;
       const gc = (g as unknown as { comment?: string }).comment;
       if (gc) {
-        commentsMap[g.student_id][dk] = gc;
+        commentsMap[g.student_id][key] = gc;
       }
     }
 

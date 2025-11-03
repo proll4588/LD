@@ -7,6 +7,7 @@ export interface GradebookColumn {
     dateKey: string;
     lesson_number: number;
     subject_id: number;
+    subject_name?: string;
 }
 
 export interface GradebookStudent {
@@ -49,17 +50,26 @@ export interface SaveGradePayload {
     grade_type: "classwork" | "homework" | "test" | "term" | "final";
     date: string; // ISO date string (YYYY-MM-DD)
     comment?: string;
+    schedule_id?: number;
 }
 
 export const getGradebook = async (
     classId: number,
     startDate?: string,
-    endDate?: string
+    endDate?: string,
+    subjectId?: number,
+    teacherId?: number
 ): Promise<GradebookResponse> => {
     const params = new URLSearchParams({ classId: String(classId) });
     if (startDate && endDate) {
         params.set("startDate", startDate);
         params.set("endDate", endDate);
+    }
+    if (subjectId) {
+        params.set("subjectId", String(subjectId));
+    }
+    if (teacherId) {
+        params.set("teacherId", String(teacherId));
     }
     const res = await api.get<GradebookResponse>(
         `/grades/gradebook?${params.toString()}`

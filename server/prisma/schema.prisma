@@ -170,6 +170,7 @@ model Schedule {
   homework                Homework[]               @relation("HomeworkForSchedule")
   homework_for_next_lesson Homework[]              @relation("HomeworkForNextLesson")
   attendance              Attendance[]
+  grades                  Grade[]
 
   @@map("schedule")
 }
@@ -213,10 +214,12 @@ model Grade {
   date       DateTime
   comment    String?
   created_at DateTime  @default(now())
+  schedule_id Int?
   
   student    User      @relation("StudentGrades", fields: [student_id], references: [id])
   subject    Subject   @relation(fields: [subject_id], references: [id])
   teacher    User      @relation("TeacherGrades", fields: [teacher_id], references: [id])
+  schedule   Schedule? @relation(fields: [schedule_id], references: [id])
 
   @@map("grades")
 }

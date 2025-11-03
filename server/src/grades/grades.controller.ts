@@ -45,8 +45,16 @@ export class GradesController {
     @Query('classId') classId: string,
     @Query('startDate') startDate?: string,
     @Query('endDate') endDate?: string,
+    @Query('subjectId') subjectId?: string,
+    @Query('teacherId') teacherId?: string,
   ) {
-    return this.gradesService.getGradebook(+classId, startDate, endDate);
+    return this.gradesService.getGradebook(
+      +classId,
+      startDate,
+      endDate,
+      subjectId ? parseInt(subjectId, 10) : undefined,
+      teacherId ? parseInt(teacherId, 10) : undefined,
+    );
   }
 
   @Get('periods')

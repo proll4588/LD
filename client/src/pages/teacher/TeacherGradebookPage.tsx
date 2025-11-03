@@ -49,6 +49,7 @@ const TeacherGradebookPage = () => {
     const [data, setData] = useState<GradebookResponse | null>(null);
     const [periods, setPeriods] = useState<PeriodsResponse | null>(null);
     const [currentPeriod, setCurrentPeriod] = useState<{ id: string; name: string; start: string; end: string; isYear?: boolean } | null>(null);
+    const [subjectId, setSubjectId] = useState<number | "">("");
     const [pending, setPending] = useState<
         Record<number, Record<string, string>>
     >({});
@@ -61,11 +62,22 @@ const TeacherGradebookPage = () => {
         studentId: number;
         dateKey: string;
         subjectId: number;
+        lessonNumber: number;
     } | null>(null);
 
     useEffect(() => {
         getClasses().then((list) => setClasses(list));
     }, []);
+
+    // Автовыбор первого доступного предмета при загрузке колонок
+    useEffect(() => {
+        if (!data) return;
+        if (subjectId) return;
+        const unique = Array.from(new Set((data.columns || []).map((c) => c.subject_id)));
+        if (unique.length > 0) {
+            setSubjectId(unique[0]);
+        }
+    }, [data, subjectId]);
 
     // Определение текущего периода
     useEffect(() => {
@@ -103,7 +115,16 @@ const TeacherGradebookPage = () => {
         setIsLoading(true);
         setError(null);
         try {
-            const resp = await getGradebook(Number(classId), currentPeriod.start, currentPeriod.end);
+            const resp = await getGradebook(
+                Number(classId),
+                currentPeriod.start,
+                currentPeriod.end,
+                subjectId ? Number(subjectId) : undefined,
+                user
+                    ? ((user as unknown as { userId?: number; id?: number }).userId ??
+                       (user as unknown as { userId?: number; id?: number }).id!)
+                    : undefined
+            );
             setData(resp);
             setPending({});
             setPendingComments({});
@@ -112,7 +133,7 @@ const TeacherGradebookPage = () => {
         } finally {
             setIsLoading(false);
         }
-    }, [classId, currentPeriod]);
+    }, [classId, currentPeriod, subjectId]);
 
     useEffect(() => {
         load();
@@ -122,6 +143,7 @@ const TeacherGradebookPage = () => {
         studentId: number,
         dateKey: string,
         _subjectId: number,
+        lessonNumber: number,
         grade: string
     ) => {
         if (!user || !classId) return;
@@ -130,7 +152,8 @@ const TeacherGradebookPage = () => {
         setPending((prev) => {
             const next = { ...prev };
             next[studentId] = { ...(next[studentId] || {}) };
-            next[studentId][dateKey] = grade;
+            const key = `${dateKey}_${lessonNumber}`;
+            next[studentId][key] = grade;
             return next;
         });
     };
@@ -138,22 +161,28 @@ const TeacherGradebookPage = () => {
     const onChangeComment = (
         studentId: number,
         dateKey: string,
+        lessonNumber: number,
         comment: string
     ) => {
         setPendingComments((prev) => {
             const next = { ...prev };
             next[studentId] = { ...(next[studentId] || {}) };
-            next[studentId][dateKey] = comment;
+            const key = `${dateKey}_${lessonNumber}`;
+            next[studentId][key] = comment;
             return next;
         });
     };
 
-    const mergedGrade = (studentId: number, dateKey: string) => {
-        return (
-            pending[studentId]?.[dateKey] ??
-            data?.grid?.[studentId]?.[dateKey] ??
-            ""
-        );
+    const mergedGrade = (
+        studentId: number,
+        dateKey: string,
+        subjectId: number,
+        lessonNumber: number
+    ) => {
+        // Базовое значение (сначала черновик, потом из сервера)
+        const composite = `${dateKey}_${lessonNumber}`;
+        const base = pending[studentId]?.[composite] ?? data?.grid?.[studentId]?.[composite] ?? "";
+        return base;
     };
 
     const computeAverage = (studentId: number): string => {
@@ -172,10 +201,8 @@ const TeacherGradebookPage = () => {
         };
         const vals: number[] = [];
         if (data) {
-            const baseRow = data.grid?.[studentId] || {};
             for (const c of data.columns) {
-                const dk = c.dateKey;
-                const v = pending[studentId]?.[dk] ?? baseRow[dk];
+                const v = mergedGrade(studentId, c.dateKey, c.subject_id, c.lesson_number);
                 if (v) vals.push(...parseParts(v));
             }
         }
@@ -187,9 +214,10 @@ const TeacherGradebookPage = () => {
     const openEditDialog = (
         studentId: number,
         dateKey: string,
-        subjectId: number
+        subjectId: number,
+        lessonNumber: number
     ) => {
-        setSelectedCell({ studentId, dateKey, subjectId });
+        setSelectedCell({ studentId, dateKey, subjectId, lessonNumber });
         setDialogOpen(true);
     };
 
@@ -199,9 +227,10 @@ const TeacherGradebookPage = () => {
             selectedCell.studentId,
             selectedCell.dateKey,
             selectedCell.subjectId,
+            selectedCell.lessonNumber,
             grade
         );
-        onChangeComment(selectedCell.studentId, selectedCell.dateKey, comment);
+        onChangeComment(selectedCell.studentId, selectedCell.dateKey, selectedCell.lessonNumber, comment);
         try {
             const teacherId =
                 (user as unknown as { userId?: number; id?: number }).userId ??
@@ -212,9 +241,13 @@ const TeacherGradebookPage = () => {
                 teacher_id: teacherId,
                 grade,
                 grade_type: "classwork",
-                date: new Date(
-                    `${selectedCell.dateKey}T00:00:00.000Z`
-                ).toISOString(),
+                date: new Date(`${selectedCell.dateKey}T00:00:00.000Z`).toISOString(),
+                schedule_id: data?.columns.find(
+                    (c) =>
+                        c.dateKey === selectedCell.dateKey &&
+                        c.subject_id === selectedCell.subjectId &&
+                        c.lesson_number === selectedCell.lessonNumber
+                )?.scheduleId,
                 comment: comment || undefined,
             });
             await load();
@@ -256,14 +289,14 @@ const TeacherGradebookPage = () => {
                 const avgNum = parseFloat(avg);
                 const roundedGrade = Math.round(avgNum);
                 
-                // Получаем subject_id из первой колонки (предполагаем, что все колонки одного предмета)
-                const subjectId = data.columns[0]?.subject_id;
-                if (!subjectId) return;
+                // Берём выбранный предмет из селектора
+                const sid = subjectId ? Number(subjectId) : data.columns[0]?.subject_id;
+                if (!sid) return;
                 
                 // Выставляем итоговую оценку за период на дату окончания периода
                 await saveGrade({
                     student_id: student.id,
-                    subject_id: subjectId,
+                    subject_id: sid,
                     teacher_id: teacherId,
                     grade: String(roundedGrade),
                     grade_type: "term",
@@ -284,7 +317,10 @@ const TeacherGradebookPage = () => {
 
     const todayDateKey = useMemo(() => {
         const today = new Date();
-        return today.toISOString().slice(0, 10);
+        const y = today.getFullYear();
+        const m = String(today.getMonth() + 1).padStart(2, "0");
+        const d = String(today.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
     }, []);
 
     const header = useMemo(() => {
@@ -379,6 +415,27 @@ const TeacherGradebookPage = () => {
                         ))}
                     </Select>
                 </FormControl>
+
+                <FormControl size="small" sx={{ minWidth: 220 }} disabled={!data}>
+                    <InputLabel>Предмет</InputLabel>
+                    <Select
+                        label="Предмет"
+                        value={subjectId}
+                        onChange={(e) => setSubjectId(e.target.value as number)}
+                    >
+                        {/* Список предметов строим из колонок текущего периода, показывая название из subject_name */}
+                        {Array.from(
+                            new Map(
+                                (data?.columns || [])
+                                    .map((c) => [c.subject_id, c.subject_name || `Предмет #${c.subject_id}`])
+                            ).entries()
+                        ).map(([sid, name]) => (
+                            <MenuItem key={sid} value={sid}>
+                                {name}
+                            </MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
                 
                 {currentPeriod && (
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
@@ -451,13 +508,15 @@ const TeacherGradebookPage = () => {
                                         {data.columns.map((c) => {
                                             const val = mergedGrade(
                                                 st.id,
-                                                c.dateKey
+                                                c.dateKey,
+                                                c.subject_id,
+                                                c.lesson_number
                                             );
                                             const isToday = c.dateKey === todayDateKey;
                                             const isFuture = c.dateKey > todayDateKey;
                                             return (
                                                 <TableCell
-                                                    key={`${st.id}-${c.dateKey}`}
+                                                    key={`${st.id}-${c.dateKey}-${c.lesson_number}-${c.subject_id}`}
                                                     align="center"
                                                     sx={{
                                                         minWidth: 50,
@@ -482,7 +541,8 @@ const TeacherGradebookPage = () => {
                                                             openEditDialog(
                                                                 st.id,
                                                                 c.dateKey,
-                                                                c.subject_id
+                                                                c.subject_id,
+                                                                c.lesson_number
                                                             );
                                                         }
                                                     }}
@@ -536,7 +596,9 @@ const TeacherGradebookPage = () => {
                     selectedCell
                         ? mergedGrade(
                               selectedCell.studentId,
-                              selectedCell.dateKey
+                              selectedCell.dateKey,
+                              selectedCell.subjectId,
+                              selectedCell.lessonNumber
                           )
                         : ""
                 }
