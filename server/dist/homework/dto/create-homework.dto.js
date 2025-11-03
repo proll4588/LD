@@ -15,7 +15,7 @@ const class_transformer_1 = require("class-transformer");
 class CreateHomeworkDto {
     schedule_id;
     description;
-    due_date;
+    next_lesson_schedule_id;
     attachment_url;
 }
 exports.CreateHomeworkDto = CreateHomeworkDto;
@@ -30,10 +30,11 @@ __decorate([
     __metadata("design:type", String)
 ], CreateHomeworkDto.prototype, "description", void 0);
 __decorate([
-    (0, class_validator_1.IsDateString)(),
-    (0, class_validator_1.IsNotEmpty)(),
-    __metadata("design:type", String)
-], CreateHomeworkDto.prototype, "due_date", void 0);
+    (0, class_validator_1.IsInt)(),
+    (0, class_transformer_1.Type)(() => Number),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Number)
+], CreateHomeworkDto.prototype, "next_lesson_schedule_id", void 0);
 __decorate([
     (0, class_validator_1.IsUrl)(),
     (0, class_validator_1.IsOptional)(),

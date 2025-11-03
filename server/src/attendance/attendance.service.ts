@@ -81,7 +81,7 @@ export class AttendanceService {
     const enrolledStudents =
       await this.classesService.getEnrolledStudents(classId);
     const enrolledStudentIds = new Set(
-      enrolledStudents.map((s) => s.student.id),
+      enrolledStudents.map((s) => s.id),
     );
 
     const transaction = updates

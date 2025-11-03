@@ -74,7 +74,7 @@ let AttendanceService = class AttendanceService {
         }
         const classId = schedule.assignment.class.id;
         const enrolledStudents = await this.classesService.getEnrolledStudents(classId);
-        const enrolledStudentIds = new Set(enrolledStudents.map((s) => s.student.id));
+        const enrolledStudentIds = new Set(enrolledStudents.map((s) => s.id));
         const transaction = updates
             .map((update) => {
             if (!enrolledStudentIds.has(update.studentId)) {

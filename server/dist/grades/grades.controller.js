@@ -37,6 +37,12 @@ let GradesController = class GradesController {
     findAll() {
         return this.gradesService.findAll();
     }
+    getGradebook(classId, startDate, endDate) {
+        return this.gradesService.getGradebook(+classId, startDate, endDate);
+    }
+    getPeriods(classId) {
+        return this.gradesService.getPeriods(+classId);
+    }
     findOne(id) {
         return this.gradesService.findOne(+id);
     }
@@ -71,6 +77,24 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", void 0)
 ], GradesController.prototype, "findAll", null);
+__decorate([
+    (0, common_1.Get)('gradebook'),
+    (0, roles_decorator_1.Roles)('teacher'),
+    __param(0, (0, common_1.Query)('classId')),
+    __param(1, (0, common_1.Query)('startDate')),
+    __param(2, (0, common_1.Query)('endDate')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, String, String]),
+    __metadata("design:returntype", void 0)
+], GradesController.prototype, "getGradebook", null);
+__decorate([
+    (0, common_1.Get)('periods'),
+    (0, roles_decorator_1.Roles)('teacher'),
+    __param(0, (0, common_1.Query)('classId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], GradesController.prototype, "getPeriods", null);
 __decorate([
     (0, common_1.Get)(':id'),
     __param(0, (0, common_1.Param)('id')),

@@ -1,10 +1,17 @@
 import api from './api';
-import type { Class, User, TeacherSubjectAssignment } from '../types/models';
+import type { Class, User, TeacherSubjectAssignment, PeriodType } from '../types/models';
 
 export interface CreateClassPayload {
   name: string;
   academic_year_id: number;
   main_teacher_id: number;
+  max_lessons_per_day?: number;
+  grading_mode?: PeriodType;
+  periods?: Array<{
+    period_type: PeriodType;
+    index: number;
+    start_date: string; // ISO date (YYYY-MM-DD)
+  }>;
 }
 
 export interface UpdateClassPayload extends Partial<CreateClassPayload> {}

@@ -5,6 +5,7 @@ import { Type } from 'class-transformer';
 
 export class AttendanceUpdateDto {
   @IsInt()
+  @Type(() => Number)
   studentId: number;
 
   @IsEnum(AttendanceStatus)
@@ -17,6 +18,7 @@ export class AttendanceUpdateDto {
 
 export class UpdateLessonAttendanceDto {
   @IsInt()
+  @Type(() => Number)
   scheduleId: number;
 
   @IsArray()

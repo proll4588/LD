@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntPipe, Request } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseIntPipe, Request, Query } from '@nestjs/common';
 import { GradesService } from './grades.service';
 import { CreateGradeDto } from './dto/create-grade.dto';
 import { UpdateGradeDto } from './dto/update-grade.dto';
@@ -37,6 +37,22 @@ export class GradesController {
   @Get()
   findAll() {
     return this.gradesService.findAll();
+  }
+
+  @Get('gradebook')
+  @Roles('teacher')
+  getGradebook(
+    @Query('classId') classId: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string,
+  ) {
+    return this.gradesService.getGradebook(+classId, startDate, endDate);
+  }
+
+  @Get('periods')
+  @Roles('teacher')
+  getPeriods(@Query('classId') classId: string) {
+    return this.gradesService.getPeriods(+classId);
   }
 
   @Get(':id')

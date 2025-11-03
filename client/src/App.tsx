@@ -24,6 +24,7 @@ import ParentChildGradesPage from './pages/parent/ParentChildGradesPage';
 import ParentChildAttendancePage from './pages/parent/ParentChildAttendancePage';
 import ParentChildAnnouncementsPage from './pages/parent/ParentChildAnnouncementsPage';
 import ParentChildHomeworkPage from './pages/parent/ParentChildHomeworkPage';
+import TeacherGradebookPage from './pages/teacher/TeacherGradebookPage';
 
 const router = createBrowserRouter([
   {
@@ -85,6 +86,10 @@ const router = createBrowserRouter([
           {
             path: 'teacher/announcements',
             element: <TeacherAnnouncementsPage />,
+          },
+          {
+            path: 'teacher/gradebook',
+            element: <TeacherGradebookPage />,
           },
           {
             path: 'student/grades',

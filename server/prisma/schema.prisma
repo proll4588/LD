@@ -68,6 +68,8 @@ model Class {
   name              String
   academic_year_id  Int
   main_teacher_id   Int
+  max_lessons_per_day Int                       @default(8)
+  grading_mode     PeriodType?
   
   academic_year     AcademicYear               @relation(fields: [academic_year_id], references: [id])
   main_teacher      User                       @relation("ClassMainTeacher", fields: [main_teacher_id], references: [id])
@@ -75,8 +77,29 @@ model Class {
   student_enrollments StudentClassEnrollment[]   @relation("ClassEnrollments")
   teacher_assignments TeacherSubjectAssignment[] @relation("ClassAssignments")
   announcements       Announcement[]             @relation("TargetClass")
+  schedule_templates ScheduleTemplate[]          @relation("ClassScheduleTemplates")
+  periods           ClassPeriod[]
 
   @@map("classes")
+}
+
+enum PeriodType {
+  quarter
+  semester
+}
+
+model ClassPeriod {
+  id          Int        @id @default(autoincrement())
+  class_id    Int
+  period_type PeriodType
+  index       Int
+  start_date  DateTime
+  end_date    DateTime
+
+  class       Class      @relation(fields: [class_id], references: [id])
+
+  @@unique([class_id, period_type, index])
+  @@map("class_periods")
 }
 
 model Subject {
@@ -110,13 +133,31 @@ model TeacherSubjectAssignment {
   class      Class      @relation("ClassAssignments", fields: [class_id], references: [id])
   subject    Subject    @relation(fields: [subject_id], references: [id])
   
-  schedule   Schedule[]
+  schedule        Schedule[]
+  schedule_templates ScheduleTemplate[]
 
   @@unique([teacher_id, class_id, subject_id])
   @@map("teacher_subject_assignment")
 }
 
 // Таблицы для ведения дневника
+// Шаблон недельного расписания для класса
+model ScheduleTemplate {
+  id            Int        @id @default(autoincrement())
+  class_id      Int
+  day_of_week   Int       // 1=Понедельник, 2=Вторник, ..., 7=Воскресенье
+  lesson_number Int       // Номер урока в дне (1, 2, 3...)
+  assignment_id Int
+  room_number   String?
+  
+  class         Class                      @relation("ClassScheduleTemplates", fields: [class_id], references: [id])
+  assignment    TeacherSubjectAssignment   @relation(fields: [assignment_id], references: [id])
+
+  @@unique([class_id, day_of_week, lesson_number])
+  @@map("schedule_templates")
+}
+
+// Историческое расписание (для обратной совместимости и особых случаев)
 model Schedule {
   id            Int          @id @default(autoincrement())
   assignment_id Int
@@ -125,24 +166,26 @@ model Schedule {
   room_number   String?
   lesson_topic  String?
   
-  assignment    TeacherSubjectAssignment @relation(fields: [assignment_id], references: [id])
-  homework      Homework[]
-  attendance    Attendance[]
+  assignment              TeacherSubjectAssignment @relation(fields: [assignment_id], references: [id])
+  homework                Homework[]               @relation("HomeworkForSchedule")
+  homework_for_next_lesson Homework[]              @relation("HomeworkForNextLesson")
+  attendance              Attendance[]
 
   @@map("schedule")
 }
 
 model Homework {
-  id             Int      @id @default(autoincrement())
-  schedule_id    Int
-  description    String
-  due_date       DateTime
-  attachment_url String?
-  created_at     DateTime @default(now())
+  id                   Int       @id @default(autoincrement())
+  schedule_id          Int
+  description          String
+  next_lesson_schedule_id Int?
+  attachment_url       String?
+  created_at           DateTime  @default(now())
   
-  schedule       Schedule @relation(fields: [schedule_id], references: [id])
-  submissions    HomeworkSubmission[]
-
+  schedule             Schedule  @relation("HomeworkForSchedule", fields: [schedule_id], references: [id])
+  next_lesson_schedule Schedule? @relation("HomeworkForNextLesson", fields: [next_lesson_schedule_id], references: [id])
+  submissions          HomeworkSubmission[]
+  
   @@map("homework")
 }
 

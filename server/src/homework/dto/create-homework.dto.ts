@@ -1,4 +1,10 @@
-import { IsDateString, IsInt, IsNotEmpty, IsOptional, IsString, IsUrl } from 'class-validator';
+import {
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUrl,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateHomeworkDto {
@@ -10,9 +16,10 @@ export class CreateHomeworkDto {
   @IsNotEmpty()
   description: string;
 
-  @IsDateString()
-  @IsNotEmpty()
-  due_date: string;
+  @IsInt()
+  @Type(() => Number)
+  @IsOptional()
+  next_lesson_schedule_id?: number;
 
   @IsUrl()
   @IsOptional()

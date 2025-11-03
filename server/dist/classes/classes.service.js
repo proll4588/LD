@@ -12,19 +12,55 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.ClassesService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma/prisma.service");
+const client_1 = require("@prisma/client");
 let ClassesService = class ClassesService {
     prisma;
     constructor(prisma) {
         this.prisma = prisma;
     }
-    create(createClassDto) {
-        return this.prisma.class.create({ data: createClassDto });
+    async create(createClassDto) {
+        const { periods, grading_mode, ...rest } = createClassDto;
+        return this.prisma.$transaction(async (tx) => {
+            const cls = await tx.class.create({ data: { ...rest, grading_mode } });
+            if (Array.isArray(periods) && periods.length > 0) {
+                const ay = await tx.academicYear.findUnique({
+                    where: { id: cls.academic_year_id },
+                });
+                const sorted = [...periods].sort((a, b) => a.index - b.index);
+                for (let i = 0; i < sorted.length; i++) {
+                    const p = sorted[i];
+                    const startDate = new Date(p.start_date);
+                    let endDate;
+                    if (i < sorted.length - 1) {
+                        const nextStart = new Date(sorted[i + 1].start_date);
+                        endDate = new Date(nextStart);
+                        endDate.setDate(endDate.getDate() - 1);
+                    }
+                    else {
+                        endDate = ay
+                            ? new Date(ay.end_date)
+                            : new Date(startDate);
+                    }
+                    await tx.classPeriod.create({
+                        data: {
+                            class_id: cls.id,
+                            period_type: p.period_type,
+                            index: p.index,
+                            start_date: startDate,
+                            end_date: endDate,
+                        },
+                    });
+                }
+            }
+            return cls;
+        });
     }
     findAll() {
         return this.prisma.class.findMany({
             include: {
                 main_teacher: true,
                 academic_year: true,
+                periods: true,
             },
         });
     }
@@ -34,25 +70,85 @@ let ClassesService = class ClassesService {
             include: {
                 main_teacher: true,
                 academic_year: true,
+                periods: true,
             },
         });
     }
-    update(id, updateClassDto) {
-        return this.prisma.class.update({
-            where: { id },
-            data: updateClassDto,
+    async update(id, updateClassDto) {
+        const { periods, grading_mode, ...rest } = updateClassDto;
+        return this.prisma.$transaction(async (tx) => {
+            const cls = await tx.class.update({
+                where: { id },
+                data: { ...rest, grading_mode },
+            });
+            if (Array.isArray(periods)) {
+                await tx.classPeriod.deleteMany({ where: { class_id: id } });
+                const ay = await tx.academicYear.findUnique({
+                    where: { id: cls.academic_year_id },
+                });
+                const sorted = [...periods].sort((a, b) => a.index - b.index);
+                for (let i = 0; i < sorted.length; i++) {
+                    const p = sorted[i];
+                    const startDate = new Date(p.start_date);
+                    let endDate;
+                    if (i < sorted.length - 1) {
+                        const nextStart = new Date(sorted[i + 1].start_date);
+                        endDate = new Date(nextStart);
+                        endDate.setDate(endDate.getDate() - 1);
+                    }
+                    else {
+                        endDate = ay
+                            ? new Date(ay.end_date)
+                            : new Date(startDate);
+                    }
+                    await tx.classPeriod.create({
+                        data: {
+                            class_id: id,
+                            period_type: p.period_type,
+                            index: p.index,
+                            start_date: startDate,
+                            end_date: endDate,
+                        },
+                    });
+                }
+            }
+            return cls;
         });
     }
     remove(id) {
         return this.prisma.class.delete({ where: { id } });
     }
-    enrollStudent(classId, studentId) {
-        return this.prisma.studentClassEnrollment.create({
-            data: {
-                class_id: classId,
-                student_id: studentId,
-            },
-        });
+    async enrollStudent(classId, studentId) {
+        const [classExists, student] = await Promise.all([
+            this.prisma.class.findUnique({ where: { id: classId } }),
+            this.prisma.user.findUnique({ where: { id: studentId } }),
+        ]);
+        if (!classExists) {
+            throw new common_1.NotFoundException('Class not found');
+        }
+        if (!student) {
+            throw new common_1.NotFoundException('Student not found');
+        }
+        if (student.role !== client_1.Role.student) {
+            throw new common_1.ConflictException('User is not a student');
+        }
+        try {
+            return await this.prisma.studentClassEnrollment.create({
+                data: {
+                    class_id: classId,
+                    student_id: studentId,
+                },
+            });
+        }
+        catch (error) {
+            if (error.code === 'P2002') {
+                throw new common_1.ConflictException('Student is already enrolled in this class');
+            }
+            if (error.code === 'P2003') {
+                throw new common_1.ConflictException('Invalid class or student reference');
+            }
+            throw error;
+        }
     }
     assignTeacher(classId, teacherId, subjectId) {
         return this.prisma.teacherSubjectAssignment.create({
@@ -63,11 +159,14 @@ let ClassesService = class ClassesService {
             },
         });
     }
-    getEnrolledStudents(classId) {
-        return this.prisma.studentClassEnrollment.findMany({
+    async getEnrolledStudents(classId) {
+        const enrollments = await this.prisma.studentClassEnrollment.findMany({
             where: { class_id: classId },
             include: { student: true },
         });
+        return enrollments
+            .map((enrollment) => enrollment.student)
+            .filter((student) => student !== null && student !== undefined);
     }
     unenrollStudent(classId, studentId) {
         return this.prisma.studentClassEnrollment.delete({
@@ -86,7 +185,9 @@ let ClassesService = class ClassesService {
         });
     }
     unassignTeacher(assignmentId) {
-        return this.prisma.teacherSubjectAssignment.delete({ where: { id: assignmentId } });
+        return this.prisma.teacherSubjectAssignment.delete({
+            where: { id: assignmentId },
+        });
     }
 };
 exports.ClassesService = ClassesService;

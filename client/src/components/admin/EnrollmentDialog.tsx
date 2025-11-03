@@ -12,6 +12,8 @@ import {
     Typography,
     CircularProgress,
     Box,
+    Alert,
+    Snackbar,
 } from "@mui/material";
 import Grid from "@mui/material/GridLegacy"; // Correct import for Grid v2
 import AddCircleIcon from "@mui/icons-material/AddCircle";
@@ -39,6 +41,8 @@ const EnrollmentDialog = ({ open, onClose, classItem }: Props) => {
     const [enrolled, setEnrolled] = useState<User[]>([]);
     const [allStudents, setAllStudents] = useState<User[]>([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [success, setSuccess] = useState<string | null>(null);
 
     const fetchStudents = async () => {
         if (!classItem) return;
@@ -48,10 +52,15 @@ const EnrollmentDialog = ({ open, onClose, classItem }: Props) => {
                 getEnrolledStudents(classItem.id),
                 getUsers(),
             ]);
-            setEnrolled(enrolledData);
+            // Ensure we have valid student objects
+            const validEnrolled = enrolledData.filter(
+                (s) => s && s.id && (s.first_name || s.last_name || s.login)
+            );
+            setEnrolled(validEnrolled);
             setAllStudents(usersData.filter((u) => u.role === "student"));
         } catch (error) {
             console.error("Failed to fetch students", error);
+            setError("Не удалось загрузить список учеников");
         } finally {
             setIsLoading(false);
         }
@@ -73,9 +82,14 @@ const EnrollmentDialog = ({ open, onClose, classItem }: Props) => {
         if (!classItem) return;
         try {
             await enrollStudent(classItem.id, studentId);
-            fetchStudents(); // Refresh lists
-        } catch (error) {
+            setSuccess("Ученик успешно добавлен в класс");
+            setError(null);
+            await fetchStudents(); // Refresh lists
+        } catch (error: any) {
             console.error("Failed to enroll student", error);
+            const errorMessage = error?.response?.data?.message || error?.message || "Не удалось добавить ученика";
+            setError(errorMessage);
+            setSuccess(null);
         }
     };
 
@@ -83,33 +97,53 @@ const EnrollmentDialog = ({ open, onClose, classItem }: Props) => {
         if (!classItem) return;
         try {
             await unenrollStudent(classItem.id, studentId);
-            fetchStudents(); // Refresh lists
-        } catch (error) {
+            setSuccess("Ученик успешно удален из класса");
+            setError(null);
+            await fetchStudents(); // Refresh lists
+        } catch (error: any) {
             console.error("Failed to unenroll student", error);
+            const errorMessage = error?.response?.data?.message || error?.message || "Не удалось удалить ученика";
+            setError(errorMessage);
+            setSuccess(null);
         }
     };
 
-    const renderStudentList = (students: User[], action: Action) => (
-        <List dense>
-            {students.map((student: User) => (
-                <ListItem
-                    key={student.id}
-                    secondaryAction={
-                        <IconButton
-                            edge="end"
-                            onClick={() => action.handler(student.id)}
-                        >
-                            {action.icon}
-                        </IconButton>
+    const renderStudentList = (students: User[], action: Action) => {
+        if (!students || students.length === 0) {
+            return (
+                <Typography variant="body2" color="text.secondary">
+                    Список пуст
+                </Typography>
+            );
+        }
+        return (
+            <List dense>
+                {students.map((student: User) => {
+                    if (!student || !student.id) {
+                        return null;
                     }
-                >
-                    <ListItemText
-                        primary={`${student.last_name} ${student.first_name}`}
-                    />
-                </ListItem>
-            ))}
-        </List>
-    );
+                    const fullName = student.last_name && student.first_name
+                        ? `${student.last_name} ${student.first_name}`
+                        : student.login || `ID: ${student.id}`;
+                    return (
+                        <ListItem
+                            key={student.id}
+                            secondaryAction={
+                                <IconButton
+                                    edge="end"
+                                    onClick={() => action.handler(student.id)}
+                                >
+                                    {action.icon}
+                                </IconButton>
+                            }
+                        >
+                            <ListItemText primary={fullName} />
+                        </ListItem>
+                    );
+                })}
+            </List>
+        );
+    };
 
     return (
         <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
@@ -153,6 +187,26 @@ const EnrollmentDialog = ({ open, onClose, classItem }: Props) => {
             <DialogActions>
                 <Button onClick={onClose}>Закрыть</Button>
             </DialogActions>
+            <Snackbar
+                open={!!error}
+                autoHideDuration={6000}
+                onClose={() => setError(null)}
+                anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+            >
+                <Alert onClose={() => setError(null)} severity="error" sx={{ width: "100%" }}>
+                    {error}
+                </Alert>
+            </Snackbar>
+            <Snackbar
+                open={!!success}
+                autoHideDuration={3000}
+                onClose={() => setSuccess(null)}
+                anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
+            >
+                <Alert onClose={() => setSuccess(null)} severity="success" sx={{ width: "100%" }}>
+                    {success}
+                </Alert>
+            </Snackbar>
         </Dialog>
     );
 };

@@ -132,13 +132,14 @@ const AttendanceMarkingDialog: React.FC<AttendanceMarkingDialogProps> = ({
         try {
             const updates: AttendanceUpdatePayload[] = studentAttendance.map(
                 (item) => ({
-                    student_id: item.student.id,
+                    studentId: item.student.id,
                     status: item.status,
                     reason: item.reason || undefined,
                 })
             );
             await updateLessonAttendance(scheduleId, updates);
-            onClose(); // Close on successful save
+            // По требованию: закрываем форму после сохранения
+            onClose();
         } catch (err) {
             console.error("Failed to save attendance", err);
             setError("Не удалось сохранить посещаемость.");

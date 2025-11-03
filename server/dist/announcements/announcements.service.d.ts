@@ -31,6 +31,8 @@ export declare class AnnouncementsService {
             name: string;
             academic_year_id: number;
             main_teacher_id: number;
+            max_lessons_per_day: number;
+            grading_mode: import("@prisma/client").$Enums.PeriodType | null;
         } | null;
     } & {
         created_at: Date;
@@ -59,6 +61,8 @@ export declare class AnnouncementsService {
             name: string;
             academic_year_id: number;
             main_teacher_id: number;
+            max_lessons_per_day: number;
+            grading_mode: import("@prisma/client").$Enums.PeriodType | null;
         } | null;
     } & {
         created_at: Date;

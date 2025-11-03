@@ -39,6 +39,20 @@ export interface Class {
     academic_year?: AcademicYear; // Add this
     main_teacher_id: number;
     main_teacher?: User; // Add this
+    max_lessons_per_day?: number;
+    grading_mode?: PeriodType;
+    periods?: ClassPeriod[];
+}
+
+export type PeriodType = 'quarter' | 'semester';
+
+export interface ClassPeriod {
+    id: number;
+    class_id: number;
+    period_type: PeriodType;
+    index: number; // 1..4 для четвертей, 1..2 для полугодий
+    start_date: string;
+    end_date: string;
 }
 
 export interface TeacherSubjectAssignment {
@@ -66,10 +80,11 @@ export interface Homework {
     id: number;
     schedule_id: number;
     description: string;
-    due_date: string;
+    next_lesson_schedule_id?: number | null;
     attachment_url?: string;
     created_at: string;
     schedule: Schedule;
+    next_lesson_schedule?: Schedule;
 }
 
 export interface Grade {

@@ -21,6 +21,7 @@ class AttendanceUpdateDto {
 exports.AttendanceUpdateDto = AttendanceUpdateDto;
 __decorate([
     (0, class_validator_1.IsInt)(),
+    (0, class_transformer_1.Type)(() => Number),
     __metadata("design:type", Number)
 ], AttendanceUpdateDto.prototype, "studentId", void 0);
 __decorate([
@@ -39,6 +40,7 @@ class UpdateLessonAttendanceDto {
 exports.UpdateLessonAttendanceDto = UpdateLessonAttendanceDto;
 __decorate([
     (0, class_validator_1.IsInt)(),
+    (0, class_transformer_1.Type)(() => Number),
     __metadata("design:type", Number)
 ], UpdateLessonAttendanceDto.prototype, "scheduleId", void 0);
 __decorate([

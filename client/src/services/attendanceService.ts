@@ -2,7 +2,7 @@ import api from "./api";
 import type { AttendanceStatus } from "../types/models";
 
 export interface AttendanceUpdatePayload {
-    student_id: number;
+    studentId: number;
     status: AttendanceStatus;
     reason?: string;
 }
@@ -25,6 +25,7 @@ export const updateLessonAttendance = async (
     updates: AttendanceUpdatePayload[]
 ): Promise<void> => {
     await api.patch(`/attendance/lesson/${scheduleId}`, {
+        scheduleId,
         updates,
     });
 };

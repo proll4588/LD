@@ -5,132 +5,177 @@ import { CreateHomeworkGradeDto } from './dto/create-homework-grade.dto';
 export declare class GradesController {
     private readonly gradesService;
     constructor(gradesService: GradesService);
-    create(createGradeDto: CreateGradeDto): import("@prisma/client").Prisma.Prisma__GradeClient<{
+    create(createGradeDto: CreateGradeDto): Promise<{
         grade: string;
-        created_at: Date;
-        id: number;
-        teacher_id: number;
-        subject_id: number;
-        student_id: number;
         grade_type: import("@prisma/client").$Enums.GradeType;
         date: Date;
         comment: string | null;
-    }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
+        created_at: Date;
+        id: number;
+        student_id: number;
+        subject_id: number;
+        teacher_id: number;
+    }>;
     createOrUpdateHomeworkGrade(createHomeworkGradeDto: CreateHomeworkGradeDto, req: any): Promise<{
         grade: string;
-        created_at: Date;
-        id: number;
-        teacher_id: number;
-        subject_id: number;
-        student_id: number;
         grade_type: import("@prisma/client").$Enums.GradeType;
         date: Date;
         comment: string | null;
+        created_at: Date;
+        id: number;
+        student_id: number;
+        subject_id: number;
+        teacher_id: number;
     }>;
     findAll(): import("@prisma/client").Prisma.PrismaPromise<({
+        student: {
+            created_at: Date;
+            id: number;
+            role: import("@prisma/client").$Enums.Role;
+            login: string;
+            password_hash: string;
+            first_name: string;
+            last_name: string;
+            middle_name: string | null;
+            email: string;
+            phone_number: string | null;
+            updated_at: Date;
+        };
         subject: {
             id: number;
             name: string;
         };
-        student: {
-            login: string;
-            first_name: string;
-            last_name: string;
-            middle_name: string | null;
-            email: string;
-            phone_number: string | null;
-            role: import("@prisma/client").$Enums.Role;
-            password_hash: string;
-            created_at: Date;
-            updated_at: Date;
-            id: number;
-        };
         teacher: {
+            created_at: Date;
+            id: number;
+            role: import("@prisma/client").$Enums.Role;
             login: string;
+            password_hash: string;
             first_name: string;
             last_name: string;
             middle_name: string | null;
             email: string;
             phone_number: string | null;
-            role: import("@prisma/client").$Enums.Role;
-            password_hash: string;
-            created_at: Date;
             updated_at: Date;
-            id: number;
         };
     } & {
         grade: string;
-        created_at: Date;
-        id: number;
-        teacher_id: number;
-        subject_id: number;
-        student_id: number;
         grade_type: import("@prisma/client").$Enums.GradeType;
         date: Date;
         comment: string | null;
+        created_at: Date;
+        id: number;
+        student_id: number;
+        subject_id: number;
+        teacher_id: number;
     })[]>;
+    getGradebook(classId: string, startDate?: string, endDate?: string): Promise<{
+        students: {
+            created_at: Date;
+            id: number;
+            role: import("@prisma/client").$Enums.Role;
+            login: string;
+            password_hash: string;
+            first_name: string;
+            last_name: string;
+            middle_name: string | null;
+            email: string;
+            phone_number: string | null;
+            updated_at: Date;
+        }[];
+        columns: {
+            scheduleId: number;
+            date: Date;
+            dateKey: string;
+            lesson_number: number;
+            subject_id: number;
+        }[];
+        grid: Record<number, Record<string, string>>;
+        comments: Record<number, Record<string, string>>;
+        averages: Record<number, number>;
+    }>;
+    getPeriods(classId: string): Promise<{
+        quarters: {
+            id: string;
+            name: string;
+            startDate: string;
+            endDate: string;
+        }[];
+        semesters: {
+            id: string;
+            name: string;
+            startDate: string;
+            endDate: string;
+        }[];
+        year: {
+            id: string;
+            name: string;
+            startDate: string;
+            endDate: string;
+        };
+    }>;
     findOne(id: string): import("@prisma/client").Prisma.Prisma__GradeClient<({
+        student: {
+            created_at: Date;
+            id: number;
+            role: import("@prisma/client").$Enums.Role;
+            login: string;
+            password_hash: string;
+            first_name: string;
+            last_name: string;
+            middle_name: string | null;
+            email: string;
+            phone_number: string | null;
+            updated_at: Date;
+        };
         subject: {
             id: number;
             name: string;
         };
-        student: {
-            login: string;
-            first_name: string;
-            last_name: string;
-            middle_name: string | null;
-            email: string;
-            phone_number: string | null;
-            role: import("@prisma/client").$Enums.Role;
-            password_hash: string;
-            created_at: Date;
-            updated_at: Date;
-            id: number;
-        };
         teacher: {
+            created_at: Date;
+            id: number;
+            role: import("@prisma/client").$Enums.Role;
             login: string;
+            password_hash: string;
             first_name: string;
             last_name: string;
             middle_name: string | null;
             email: string;
             phone_number: string | null;
-            role: import("@prisma/client").$Enums.Role;
-            password_hash: string;
-            created_at: Date;
             updated_at: Date;
-            id: number;
         };
     } & {
         grade: string;
-        created_at: Date;
-        id: number;
-        teacher_id: number;
-        subject_id: number;
-        student_id: number;
         grade_type: import("@prisma/client").$Enums.GradeType;
         date: Date;
         comment: string | null;
+        created_at: Date;
+        id: number;
+        student_id: number;
+        subject_id: number;
+        teacher_id: number;
     }) | null, null, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
-    update(id: string, updateGradeDto: UpdateGradeDto): import("@prisma/client").Prisma.Prisma__GradeClient<{
+    update(id: string, updateGradeDto: UpdateGradeDto): Promise<{
         grade: string;
-        created_at: Date;
-        id: number;
-        teacher_id: number;
-        subject_id: number;
-        student_id: number;
         grade_type: import("@prisma/client").$Enums.GradeType;
         date: Date;
         comment: string | null;
-    }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
+        created_at: Date;
+        id: number;
+        student_id: number;
+        subject_id: number;
+        teacher_id: number;
+    }>;
     remove(id: string): import("@prisma/client").Prisma.Prisma__GradeClient<{
         grade: string;
-        created_at: Date;
-        id: number;
-        teacher_id: number;
-        subject_id: number;
-        student_id: number;
         grade_type: import("@prisma/client").$Enums.GradeType;
         date: Date;
         comment: string | null;
+        created_at: Date;
+        id: number;
+        student_id: number;
+        subject_id: number;
+        teacher_id: number;
     }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
 }

@@ -16,7 +16,9 @@ import {
     updateHomework,
 } from "../services/homeworkService";
 import HomeworkGradingDialog from "./teacher/HomeworkGradingDialog";
-import type { Homework } from "../types/models";
+import type { Homework, Schedule } from "../types/models";
+import { format, parseISO } from "date-fns";
+import { ru } from "date-fns/locale";
 
 const HomeworkDialog = ({
     open,
@@ -25,36 +27,31 @@ const HomeworkDialog = ({
 }: {
     open: boolean;
     onClose: () => void;
-    scheduleItem: any;
+    scheduleItem: Schedule | null;
 }) => {
     const [homework, setHomework] = useState<Homework | null>(null);
     const [description, setDescription] = useState("");
-    const [dueDate, setDueDate] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [gradingDialogOpen, setGradingDialogOpen] = useState(false);
 
     useEffect(() => {
         if (open && scheduleItem) {
             setIsLoading(true);
-            getHomeworkForSchedule(scheduleItem.id)
+
+            // Загружаем домашнее задание
+            getHomeworkForSchedule(
+                typeof scheduleItem.id === "number"
+                    ? scheduleItem.id
+                    : parseInt(String(scheduleItem.id).split("_")[1]) || 0
+            )
                 .then((data) => {
                     if (data && data.length > 0) {
-                        // Assuming one homework per lesson for now
                         const hw = data[0];
                         setHomework(hw);
                         setDescription(hw.description || "");
-                        setDueDate(
-                            hw.due_date
-                                ? new Date(hw.due_date)
-                                      .toISOString()
-                                      .split("T")[0]
-                                : ""
-                        );
                     } else {
-                        // No existing homework, reset fields
                         setHomework(null);
                         setDescription("");
-                        setDueDate("");
                     }
                 })
                 .catch((e) => console.error("Failed to fetch homework", e))
@@ -63,27 +60,37 @@ const HomeworkDialog = ({
     }, [open, scheduleItem]);
 
     const handleSave = async () => {
-        if (!description || !dueDate) return;
+        if (!description || !scheduleItem) return;
+
+        // Если это виртуальный ID (из шаблона), нужно сначала создать реальную запись расписания
+        let scheduleId: number;
+        if (typeof scheduleItem.id === "number") {
+            scheduleId = scheduleItem.id;
+        } else {
+            // Это виртуальный ID из шаблона, нужно создать реальную запись
+            // Для этого вызываем ensureRealSchedule, но в этом компоненте мы просто передадим данные
+            // Пользователь должен выбрать реальный урок из расписания
+            console.error(
+                "Cannot create homework for template schedule. Please select a real lesson."
+            );
+            return;
+        }
 
         const data: {
-            schedule_id: any;
+            schedule_id: number;
             description: string;
-            due_date: string;
         } = {
-            schedule_id: scheduleItem.id,
+            schedule_id: scheduleId,
             description,
-            due_date: dueDate,
         };
 
         try {
             if (homework) {
-                // Editing existing homework
                 await updateHomework(homework.id, data);
             } else {
-                // Creating new homework
                 await createHomework(data);
             }
-            onClose(); // Close dialog on success
+            onClose();
         } catch (error) {
             console.error("Failed to save homework", error);
         }
@@ -103,9 +110,13 @@ const HomeworkDialog = ({
                 Домашнее задание для урока: <br />
                 <Typography variant="subtitle1">
                     {scheduleItem?.assignment.subject.name} -{" "}
-                    {new Date(scheduleItem?.lesson_date).toLocaleDateString(
-                        "ru-RU"
-                    )}
+                    {scheduleItem?.lesson_date
+                        ? format(
+                              parseISO(scheduleItem.lesson_date),
+                              "EEEE, dd MMMM yyyy",
+                              { locale: ru }
+                          )
+                        : ""}
                 </Typography>
             </DialogTitle>
             <DialogContent>
@@ -120,22 +131,18 @@ const HomeworkDialog = ({
                             fullWidth
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
-                        />
-                        <TextField
-                            label="Срок сдачи"
-                            type="date"
-                            fullWidth
-                            InputLabelProps={{ shrink: true }}
-                            sx={{ mt: 2 }}
-                            value={dueDate}
-                            onChange={(e) => setDueDate(e.target.value)}
+                            required
                         />
                     </Box>
                 )}
             </DialogContent>
             <DialogActions>
                 <Button onClick={onClose}>Отмена</Button>
-                <Button onClick={handleSave} variant="contained">
+                <Button
+                    onClick={handleSave}
+                    variant="contained"
+                    disabled={!description || isLoading}
+                >
                     Сохранить
                 </Button>
                 {homework && (

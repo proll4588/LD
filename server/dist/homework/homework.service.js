@@ -18,7 +18,7 @@ let HomeworkService = class HomeworkService {
         this.prisma = prisma;
     }
     async create(createHomeworkDto, userId) {
-        const { schedule_id, due_date, ...rest } = createHomeworkDto;
+        const { schedule_id, next_lesson_schedule_id, ...rest } = createHomeworkDto;
         const schedule = await this.prisma.schedule.findUnique({
             where: { id: schedule_id },
             include: { assignment: true },
@@ -26,18 +26,76 @@ let HomeworkService = class HomeworkService {
         if (!schedule || schedule.assignment.teacher_id !== userId) {
             throw new common_1.ForbiddenException('You are not allowed to create homework for this lesson.');
         }
+        if (next_lesson_schedule_id) {
+            const nextLesson = await this.prisma.schedule.findUnique({
+                where: { id: next_lesson_schedule_id },
+                include: { assignment: true },
+            });
+            if (!nextLesson || nextLesson.assignment.teacher_id !== userId) {
+                throw new common_1.ForbiddenException('You are not allowed to set next lesson for this homework.');
+            }
+            if (nextLesson.assignment.subject_id !== schedule.assignment.subject_id ||
+                nextLesson.assignment.class_id !== schedule.assignment.class_id) {
+                throw new common_1.ForbiddenException('Next lesson must be for the same subject and class.');
+            }
+        }
         return this.prisma.homework.create({
             data: {
                 ...rest,
                 schedule_id,
-                due_date: new Date(due_date),
+                next_lesson_schedule_id: next_lesson_schedule_id || null,
+            },
+            include: {
+                schedule: {
+                    include: {
+                        assignment: {
+                            include: {
+                                teacher: true,
+                                class: true,
+                                subject: true,
+                            },
+                        },
+                    },
+                },
+                next_lesson_schedule: {
+                    include: {
+                        assignment: {
+                            include: {
+                                teacher: true,
+                                class: true,
+                                subject: true,
+                            },
+                        },
+                    },
+                },
             },
         });
     }
     findAll() {
         return this.prisma.homework.findMany({
             include: {
-                schedule: true,
+                schedule: {
+                    include: {
+                        assignment: {
+                            include: {
+                                teacher: true,
+                                class: true,
+                                subject: true,
+                            },
+                        },
+                    },
+                },
+                next_lesson_schedule: {
+                    include: {
+                        assignment: {
+                            include: {
+                                teacher: true,
+                                class: true,
+                                subject: true,
+                            },
+                        },
+                    },
+                },
             },
         });
     }
@@ -45,7 +103,28 @@ let HomeworkService = class HomeworkService {
         return this.prisma.homework.findUnique({
             where: { id },
             include: {
-                schedule: true,
+                schedule: {
+                    include: {
+                        assignment: {
+                            include: {
+                                teacher: true,
+                                class: true,
+                                subject: true,
+                            },
+                        },
+                    },
+                },
+                next_lesson_schedule: {
+                    include: {
+                        assignment: {
+                            include: {
+                                teacher: true,
+                                class: true,
+                                subject: true,
+                            },
+                        },
+                    },
+                },
             },
         });
     }
@@ -57,14 +136,53 @@ let HomeworkService = class HomeworkService {
         if (!homework || homework.schedule.assignment.teacher_id !== userId) {
             throw new common_1.ForbiddenException('You are not allowed to update this homework.');
         }
-        const { due_date, ...rest } = updateHomeworkDto;
+        const { next_lesson_schedule_id, ...rest } = updateHomeworkDto;
         const dataToUpdate = { ...rest };
-        if (due_date) {
-            dataToUpdate.due_date = new Date(due_date);
+        if (next_lesson_schedule_id !== undefined) {
+            if (next_lesson_schedule_id) {
+                const nextLesson = await this.prisma.schedule.findUnique({
+                    where: { id: next_lesson_schedule_id },
+                    include: { assignment: true },
+                });
+                if (!nextLesson || nextLesson.assignment.teacher_id !== userId) {
+                    throw new common_1.ForbiddenException('You are not allowed to set next lesson for this homework.');
+                }
+                if (nextLesson.assignment.subject_id !==
+                    homework.schedule.assignment.subject_id ||
+                    nextLesson.assignment.class_id !==
+                        homework.schedule.assignment.class_id) {
+                    throw new common_1.ForbiddenException('Next lesson must be for the same subject and class.');
+                }
+            }
+            dataToUpdate.next_lesson_schedule_id = next_lesson_schedule_id || null;
         }
         return this.prisma.homework.update({
             where: { id },
             data: dataToUpdate,
+            include: {
+                schedule: {
+                    include: {
+                        assignment: {
+                            include: {
+                                teacher: true,
+                                class: true,
+                                subject: true,
+                            },
+                        },
+                    },
+                },
+                next_lesson_schedule: {
+                    include: {
+                        assignment: {
+                            include: {
+                                teacher: true,
+                                class: true,
+                                subject: true,
+                            },
+                        },
+                    },
+                },
+            },
         });
     }
     async remove(id, userId) {
@@ -80,6 +198,30 @@ let HomeworkService = class HomeworkService {
     findAllForSchedule(scheduleId) {
         return this.prisma.homework.findMany({
             where: { schedule_id: scheduleId },
+            include: {
+                schedule: {
+                    include: {
+                        assignment: {
+                            include: {
+                                teacher: true,
+                                class: true,
+                                subject: true,
+                            },
+                        },
+                    },
+                },
+                next_lesson_schedule: {
+                    include: {
+                        assignment: {
+                            include: {
+                                teacher: true,
+                                class: true,
+                                subject: true,
+                            },
+                        },
+                    },
+                },
+            },
         });
     }
 };

@@ -42,6 +42,7 @@ const getMenuItems = (role: string): MenuItem[] => {
     ],
     teacher: [
       { text: 'Объявления', path: '/teacher/announcements', icon: <NotificationsIcon /> },
+      { text: 'Журнал', path: '/teacher/gradebook', icon: <GradeIcon /> },
     ],
     parent: [
       { text: 'Мои дети', path: '/parent', icon: <PeopleIcon /> },

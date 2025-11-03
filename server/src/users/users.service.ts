@@ -73,7 +73,7 @@ export class UsersService {
         },
       },
       orderBy: {
-        due_date: 'asc',
+        created_at: 'desc',
       },
     });
   }

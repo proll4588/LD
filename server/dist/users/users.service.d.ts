@@ -108,7 +108,7 @@ export declare class UsersService {
         id: number;
         schedule_id: number;
         description: string;
-        due_date: Date;
+        next_lesson_schedule_id: number | null;
         attachment_url: string | null;
     })[]>;
     getGradesForStudent(studentId: number): import("@prisma/client").Prisma.PrismaPromise<({
@@ -147,6 +147,8 @@ export declare class UsersService {
                 name: string;
                 academic_year_id: number;
                 main_teacher_id: number;
+                max_lessons_per_day: number;
+                grading_mode: import("@prisma/client").$Enums.PeriodType | null;
             };
             subject: {
                 id: number;
@@ -187,6 +189,8 @@ export declare class UsersService {
                     name: string;
                     academic_year_id: number;
                     main_teacher_id: number;
+                    max_lessons_per_day: number;
+                    grading_mode: import("@prisma/client").$Enums.PeriodType | null;
                 };
                 subject: {
                     id: number;

@@ -22,6 +22,12 @@ let IsParentOfStudentGuard = class IsParentOfStudentGuard {
         const request = context.switchToHttp().getRequest();
         const user = request.user;
         const studentId = parseInt(request.params.id, 10);
+        if (user.role === client_1.Role.admin) {
+            return true;
+        }
+        if (user.role === client_1.Role.student) {
+            return true;
+        }
         if (user.role !== client_1.Role.parent) {
             return false;
         }

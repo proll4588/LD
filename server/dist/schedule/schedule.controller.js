@@ -17,6 +17,8 @@ const common_1 = require("@nestjs/common");
 const schedule_service_1 = require("./schedule.service");
 const create_schedule_dto_1 = require("./dto/create-schedule.dto");
 const update_schedule_dto_1 = require("./dto/update-schedule.dto");
+const create_schedule_template_dto_1 = require("./dto/create-schedule-template.dto");
+const update_schedule_template_dto_1 = require("./dto/update-schedule-template.dto");
 const jwt_auth_guard_1 = require("../auth/guards/jwt-auth.guard");
 const roles_guard_1 = require("../auth/guards/roles.guard");
 const roles_decorator_1 = require("../auth/decorators/roles.decorator");
@@ -26,11 +28,14 @@ let ScheduleController = class ScheduleController {
     constructor(scheduleService) {
         this.scheduleService = scheduleService;
     }
-    getMySchedule(user) {
-        return this.scheduleService.getMySchedule(user);
+    getMySchedule(user, startDate, endDate) {
+        return this.scheduleService.getMySchedule(user, startDate, endDate);
     }
     create(createScheduleDto) {
         return this.scheduleService.create(createScheduleDto);
+    }
+    ensure(createScheduleDto) {
+        return this.scheduleService.ensure(createScheduleDto);
     }
     findAll() {
         return this.scheduleService.findAll();
@@ -44,13 +49,27 @@ let ScheduleController = class ScheduleController {
     remove(id) {
         return this.scheduleService.remove(+id);
     }
+    getScheduleTemplate(classId) {
+        return this.scheduleService.getScheduleTemplate(+classId);
+    }
+    createScheduleTemplate(dto) {
+        return this.scheduleService.createScheduleTemplate(dto);
+    }
+    updateScheduleTemplate(id, dto) {
+        return this.scheduleService.updateScheduleTemplate(+id, dto);
+    }
+    deleteScheduleTemplate(id) {
+        return this.scheduleService.deleteScheduleTemplate(+id);
+    }
 };
 exports.ScheduleController = ScheduleController;
 __decorate([
     (0, common_1.Get)('my'),
     __param(0, (0, get_user_decorator_1.GetUser)()),
+    __param(1, (0, common_1.Query)('startDate')),
+    __param(2, (0, common_1.Query)('endDate')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object]),
+    __metadata("design:paramtypes", [Object, String, String]),
     __metadata("design:returntype", void 0)
 ], ScheduleController.prototype, "getMySchedule", null);
 __decorate([
@@ -61,6 +80,14 @@ __decorate([
     __metadata("design:paramtypes", [create_schedule_dto_1.CreateScheduleDto]),
     __metadata("design:returntype", void 0)
 ], ScheduleController.prototype, "create", null);
+__decorate([
+    (0, common_1.Post)('ensure'),
+    (0, roles_decorator_1.Roles)('admin', 'teacher'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_schedule_dto_1.CreateScheduleDto]),
+    __metadata("design:returntype", void 0)
+], ScheduleController.prototype, "ensure", null);
 __decorate([
     (0, common_1.Get)(),
     __metadata("design:type", Function),
@@ -91,6 +118,39 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
 ], ScheduleController.prototype, "remove", null);
+__decorate([
+    (0, common_1.Get)('templates/:classId'),
+    (0, roles_decorator_1.Roles)('admin', 'teacher'),
+    __param(0, (0, common_1.Param)('classId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], ScheduleController.prototype, "getScheduleTemplate", null);
+__decorate([
+    (0, common_1.Post)('templates'),
+    (0, roles_decorator_1.Roles)('admin'),
+    __param(0, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [create_schedule_template_dto_1.CreateScheduleTemplateDto]),
+    __metadata("design:returntype", void 0)
+], ScheduleController.prototype, "createScheduleTemplate", null);
+__decorate([
+    (0, common_1.Patch)('templates/:id'),
+    (0, roles_decorator_1.Roles)('admin'),
+    __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, update_schedule_template_dto_1.UpdateScheduleTemplateDto]),
+    __metadata("design:returntype", void 0)
+], ScheduleController.prototype, "updateScheduleTemplate", null);
+__decorate([
+    (0, common_1.Delete)('templates/:id'),
+    (0, roles_decorator_1.Roles)('admin'),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], ScheduleController.prototype, "deleteScheduleTemplate", null);
 exports.ScheduleController = ScheduleController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard, roles_guard_1.RolesGuard),
     (0, common_1.Controller)('schedule'),
