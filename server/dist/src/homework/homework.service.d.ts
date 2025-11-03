@@ -10,13 +10,13 @@ export declare class HomeworkService {
                 teacher: {
                     id: number;
                     login: string | null;
-                    email: string;
                     activation_token: string | null;
                     role: import("@prisma/client").$Enums.Role;
                     password_hash: string | null;
                     first_name: string;
                     last_name: string;
                     middle_name: string | null;
+                    email: string | null;
                     phone_number: string | null;
                     is_activated: boolean;
                     activation_token_expires_at: Date | null;
@@ -54,13 +54,13 @@ export declare class HomeworkService {
                 teacher: {
                     id: number;
                     login: string | null;
-                    email: string;
                     activation_token: string | null;
                     role: import("@prisma/client").$Enums.Role;
                     password_hash: string | null;
                     first_name: string;
                     last_name: string;
                     middle_name: string | null;
+                    email: string | null;
                     phone_number: string | null;
                     is_activated: boolean;
                     activation_token_expires_at: Date | null;
@@ -107,13 +107,13 @@ export declare class HomeworkService {
                 teacher: {
                     id: number;
                     login: string | null;
-                    email: string;
                     activation_token: string | null;
                     role: import("@prisma/client").$Enums.Role;
                     password_hash: string | null;
                     first_name: string;
                     last_name: string;
                     middle_name: string | null;
+                    email: string | null;
                     phone_number: string | null;
                     is_activated: boolean;
                     activation_token_expires_at: Date | null;
@@ -151,13 +151,13 @@ export declare class HomeworkService {
                 teacher: {
                     id: number;
                     login: string | null;
-                    email: string;
                     activation_token: string | null;
                     role: import("@prisma/client").$Enums.Role;
                     password_hash: string | null;
                     first_name: string;
                     last_name: string;
                     middle_name: string | null;
+                    email: string | null;
                     phone_number: string | null;
                     is_activated: boolean;
                     activation_token_expires_at: Date | null;
@@ -204,13 +204,13 @@ export declare class HomeworkService {
                 teacher: {
                     id: number;
                     login: string | null;
-                    email: string;
                     activation_token: string | null;
                     role: import("@prisma/client").$Enums.Role;
                     password_hash: string | null;
                     first_name: string;
                     last_name: string;
                     middle_name: string | null;
+                    email: string | null;
                     phone_number: string | null;
                     is_activated: boolean;
                     activation_token_expires_at: Date | null;
@@ -248,13 +248,13 @@ export declare class HomeworkService {
                 teacher: {
                     id: number;
                     login: string | null;
-                    email: string;
                     activation_token: string | null;
                     role: import("@prisma/client").$Enums.Role;
                     password_hash: string | null;
                     first_name: string;
                     last_name: string;
                     middle_name: string | null;
+                    email: string | null;
                     phone_number: string | null;
                     is_activated: boolean;
                     activation_token_expires_at: Date | null;
@@ -301,13 +301,13 @@ export declare class HomeworkService {
                 teacher: {
                     id: number;
                     login: string | null;
-                    email: string;
                     activation_token: string | null;
                     role: import("@prisma/client").$Enums.Role;
                     password_hash: string | null;
                     first_name: string;
                     last_name: string;
                     middle_name: string | null;
+                    email: string | null;
                     phone_number: string | null;
                     is_activated: boolean;
                     activation_token_expires_at: Date | null;
@@ -345,13 +345,13 @@ export declare class HomeworkService {
                 teacher: {
                     id: number;
                     login: string | null;
-                    email: string;
                     activation_token: string | null;
                     role: import("@prisma/client").$Enums.Role;
                     password_hash: string | null;
                     first_name: string;
                     last_name: string;
                     middle_name: string | null;
+                    email: string | null;
                     phone_number: string | null;
                     is_activated: boolean;
                     activation_token_expires_at: Date | null;
@@ -406,13 +406,13 @@ export declare class HomeworkService {
                 teacher: {
                     id: number;
                     login: string | null;
-                    email: string;
                     activation_token: string | null;
                     role: import("@prisma/client").$Enums.Role;
                     password_hash: string | null;
                     first_name: string;
                     last_name: string;
                     middle_name: string | null;
+                    email: string | null;
                     phone_number: string | null;
                     is_activated: boolean;
                     activation_token_expires_at: Date | null;
@@ -450,13 +450,13 @@ export declare class HomeworkService {
                 teacher: {
                     id: number;
                     login: string | null;
-                    email: string;
                     activation_token: string | null;
                     role: import("@prisma/client").$Enums.Role;
                     password_hash: string | null;
                     first_name: string;
                     last_name: string;
                     middle_name: string | null;
+                    email: string | null;
                     phone_number: string | null;
                     is_activated: boolean;
                     activation_token_expires_at: Date | null;

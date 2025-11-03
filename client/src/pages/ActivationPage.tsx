@@ -174,9 +174,11 @@ const ActivationPage = () => {
                                         <strong>ФИО:</strong> {userInfo.last_name} {userInfo.first_name}{" "}
                                         {userInfo.middle_name}
                                     </Typography>
-                                    <Typography variant="body1">
-                                        <strong>Email:</strong> {userInfo.email}
-                                    </Typography>
+                                    {userInfo.email && (
+                                        <Typography variant="body1">
+                                            <strong>Email:</strong> {userInfo.email}
+                                        </Typography>
+                                    )}
                                     <Typography variant="body1">
                                         <strong>Роль:</strong> {userInfo.role}
                                     </Typography>

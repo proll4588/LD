@@ -20,7 +20,7 @@ export interface User {
     first_name: string;
     last_name: string;
     middle_name?: string;
-    email: string;
+    email?: string | null;
     phone_number?: string;
     is_activated: boolean;
     activation_token?: string | null;

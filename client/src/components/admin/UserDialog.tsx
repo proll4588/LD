@@ -106,14 +106,14 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
     useEffect(() => {
         if (isEditMode && user) {
             setFormData({
-                login: user.login || "",
+                login: user.login ?? "",
                 password: "", // Password should not be pre-filled
-                first_name: user.first_name || "",
-                last_name: user.last_name || "",
-                middle_name: user.middle_name || "",
-                email: user.email || "",
-                phone_number: user.phone_number || "",
-                role: user.role || Role.student,
+                first_name: user.first_name ?? "",
+                last_name: user.last_name ?? "",
+                middle_name: user.middle_name ?? "",
+                email: user.email ?? "",
+                phone_number: user.phone_number ?? "",
+                role: user.role ?? Role.student,
             });
             setUseCustomCredentials(false);
         } else {
@@ -160,6 +160,19 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
             if (!dataToSave.login || dataToSave.login.trim() === '') {
                 delete dataToSave.login;
             }
+        }
+        
+        // Удаляем пустые опциональные поля
+        if (!dataToSave.email || dataToSave.email.trim() === '') {
+            delete dataToSave.email;
+        }
+        
+        if (!dataToSave.phone_number || dataToSave.phone_number.trim() === '') {
+            delete dataToSave.phone_number;
+        }
+        
+        if (!dataToSave.middle_name || dataToSave.middle_name.trim() === '') {
+            delete dataToSave.middle_name;
         }
         
         onSave(dataToSave as UpdateUserPayload);
@@ -270,9 +283,10 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                                 type="text"
                                 fullWidth
                                 variant="outlined"
-                                value={formData.login}
+                                value={formData.login || ""}
                                 onChange={handleChange}
                                 required={useCustomCredentials}
+                                placeholder="ivanov_ivan"
                                 helperText={
                                     isEditMode
                                         ? undefined
@@ -292,9 +306,10 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                                 type="password"
                                 fullWidth
                                 variant="outlined"
-                                value={formData.password}
+                                value={formData.password || ""}
                                 onChange={handleChange}
                                 required={useCustomCredentials && !isEditMode}
+                                placeholder="••••••••"
                                 helperText={
                                     isEditMode
                                         ? "Оставьте пустым, чтобы не менять"
@@ -330,9 +345,10 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                             type="text"
                             fullWidth
                             variant="outlined"
-                            value={formData.last_name}
+                            value={formData.last_name || ""}
                             onChange={handleChange}
                             required
+                            placeholder="Иванов"
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">
@@ -347,9 +363,10 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                             type="text"
                             fullWidth
                             variant="outlined"
-                            value={formData.first_name}
+                            value={formData.first_name || ""}
                             onChange={handleChange}
                             required
+                            placeholder="Иван"
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">
@@ -360,12 +377,13 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                         />
                         <TextField
                             name="middle_name"
-                            label="Отчество"
+                            label="Отчество (опционально)"
                             type="text"
                             fullWidth
                             variant="outlined"
-                            value={formData.middle_name}
+                            value={formData.middle_name || ""}
                             onChange={handleChange}
+                            placeholder="Иванович"
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">
@@ -391,12 +409,13 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                     <Stack spacing={2.5}>
                         <TextField
                             name="email"
-                            label="Email"
+                            label="Email (опционально)"
                             type="email"
                             fullWidth
                             variant="outlined"
-                            value={formData.email}
+                            value={formData.email || ""}
                             onChange={handleChange}
+                            placeholder="example@school.com"
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">
@@ -407,12 +426,13 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                         />
                         <TextField
                             name="phone_number"
-                            label="Номер телефона"
+                            label="Номер телефона (опционально)"
                             type="tel"
                             fullWidth
                             variant="outlined"
-                            value={formData.phone_number}
+                            value={formData.phone_number || ""}
                             onChange={handleChange}
+                            placeholder="+7 (999) 123-45-67"
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">

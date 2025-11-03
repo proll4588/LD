@@ -52,6 +52,7 @@ __decorate([
     __metadata("design:type", String)
 ], CreateUserDto.prototype, "middle_name", void 0);
 __decorate([
+    (0, class_validator_1.ValidateIf)((o) => o.email !== undefined && o.email !== null && o.email !== ''),
     (0, class_validator_1.IsEmail)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)

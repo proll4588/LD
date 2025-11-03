@@ -5,7 +5,7 @@ export declare class CreateUserDto {
     first_name: string;
     last_name: string;
     middle_name?: string;
-    email: string;
+    email?: string;
     phone_number?: string;
     role: Role;
 }

@@ -33,9 +33,10 @@ export class CreateUserDto {
   @IsOptional()
   middle_name?: string;
 
+  @ValidateIf((o) => o.email !== undefined && o.email !== null && o.email !== '')
   @IsEmail()
   @IsNotEmpty()
-  email: string;
+  email?: string;
 
   @IsString()
   @IsOptional()

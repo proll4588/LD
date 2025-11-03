@@ -19,7 +19,7 @@ model User {
   first_name               String
   last_name                String
   middle_name              String?
-  email                    String                     @unique
+  email                    String?
   phone_number             String?
   is_activated             Boolean                    @default(false)
   activation_token         String?                    @unique
