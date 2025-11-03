@@ -56,7 +56,7 @@ let AuthService = class AuthService {
     }
     async validateUser(login, pass) {
         const user = await this.usersService.findOneByLogin(login);
-        if (user && (await bcrypt.compare(pass, user.password_hash))) {
+        if (user && user.password_hash && (await bcrypt.compare(pass, user.password_hash))) {
             const { password_hash, ...result } = user;
             return result;
         }

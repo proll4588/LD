@@ -1,8 +1,18 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import * as bcrypt from 'bcrypt';
+import {
+  generateActivationCode,
+  getActivationTokenExpiryDate,
+  isActivationTokenExpired,
+} from '../utils/activation-code.utils';
 
 @Injectable()
 export class UsersService {
@@ -11,15 +21,51 @@ export class UsersService {
   async create(createUserDto: CreateUserDto) {
     const { password, ...userData } = createUserDto;
 
-    const saltRounds = 10;
-    const hashedPassword = await bcrypt.hash(password, saltRounds);
+    // Если пароль предоставлен (например, для админов), используем его
+    // Иначе создаем пользователя с инвайт-кодом для активации
+    if (password) {
+      const saltRounds = 10;
+      const hashedPassword = await bcrypt.hash(password, saltRounds);
 
-    return this.prisma.user.create({
-      data: {
-        ...userData,
-        password_hash: hashedPassword,
-      },
-    });
+      return this.prisma.user.create({
+        data: {
+          ...userData,
+          password_hash: hashedPassword,
+          is_activated: true,
+        },
+      });
+    } else {
+      // Генерируем уникальный инвайт-код
+      let activationToken: string = '';
+      let isUnique = false;
+
+      // Попытка генерации уникального кода (максимум 10 попыток)
+      for (let i = 0; i < 10; i++) {
+        activationToken = generateActivationCode();
+        const existing = await this.prisma.user.findUnique({
+          where: { activation_token: activationToken },
+        });
+        if (!existing) {
+          isUnique = true;
+          break;
+        }
+      }
+
+      if (!isUnique) {
+        throw new ConflictException(
+          'Не удалось сгенерировать уникальный код активации',
+        );
+      }
+
+      return this.prisma.user.create({
+        data: {
+          ...userData,
+          activation_token: activationToken,
+          activation_token_expires_at: getActivationTokenExpiryDate(30),
+          is_activated: false,
+        },
+      });
+    }
   }
 
   findAll() {
@@ -34,11 +80,26 @@ export class UsersService {
     return this.prisma.user.findUnique({ where: { login } });
   }
 
-  update(id: number, updateUserDto: UpdateUserDto) {
-    // Note: Password update logic should be handled separately and with care.
+  async update(id: number, updateUserDto: UpdateUserDto) {
+    const { password, ...userData } = updateUserDto;
+
+    // Если есть пароль, хешируем его
+    if (password) {
+      const saltRounds = 10;
+      const hashedPassword = await bcrypt.hash(password, saltRounds);
+      return this.prisma.user.update({
+        where: { id },
+        data: {
+          ...userData,
+          password_hash: hashedPassword,
+        },
+      });
+    }
+
+    // Иначе обновляем без пароля
     return this.prisma.user.update({
       where: { id },
-      data: updateUserDto,
+      data: userData,
     });
   }
 
@@ -216,5 +277,114 @@ export class UsersService {
     }
 
     return parent.children;
+  }
+
+  /**
+   * Проверяет инвайт-код и возвращает пользователя
+   */
+  async validateActivationToken(activationToken: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { activation_token: activationToken },
+    });
+
+    if (!user) {
+      throw new NotFoundException('Неверный код активации');
+    }
+
+    if (user.is_activated) {
+      throw new BadRequestException('Аккаунт уже активирован');
+    }
+
+    if (
+      user.activation_token_expires_at &&
+      isActivationTokenExpired(user.activation_token_expires_at)
+    ) {
+      throw new BadRequestException('Срок действия кода активации истек');
+    }
+
+    return user;
+  }
+
+  /**
+   * Активирует аккаунт пользователя с установкой логина и пароля
+   */
+  async activateUser(
+    activationToken: string,
+    login: string,
+    password: string,
+  ) {
+    // Проверяем токен
+    const user = await this.validateActivationToken(activationToken);
+
+    // Проверяем, не занят ли логин
+    const existingUser = await this.prisma.user.findUnique({
+      where: { login },
+    });
+
+    if (existingUser) {
+      throw new ConflictException('Логин уже занят');
+    }
+
+    // Хэшируем пароль
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(password, saltRounds);
+
+    // Обновляем пользователя
+    return this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        login,
+        password_hash: hashedPassword,
+        is_activated: true,
+        activation_token: null,
+        activation_token_expires_at: null,
+      },
+    });
+  }
+
+  /**
+   * Генерирует новый инвайт-код для пользователя
+   */
+  async regenerateActivationToken(userId: number) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new NotFoundException('Пользователь не найден');
+    }
+
+    if (user.is_activated) {
+      throw new BadRequestException('Аккаунт уже активирован');
+    }
+
+    // Генерируем новый уникальный код
+    let activationToken: string = '';
+    let isUnique = false;
+
+    for (let i = 0; i < 10; i++) {
+      activationToken = generateActivationCode();
+      const existing = await this.prisma.user.findUnique({
+        where: { activation_token: activationToken },
+      });
+      if (!existing) {
+        isUnique = true;
+        break;
+      }
+    }
+
+    if (!isUnique) {
+      throw new ConflictException(
+        'Не удалось сгенерировать уникальный код активации',
+      );
+    }
+
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        activation_token: activationToken,
+        activation_token_expires_at: getActivationTokenExpiryDate(30),
+      },
+    });
   }
 }

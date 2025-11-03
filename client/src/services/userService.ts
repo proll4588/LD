@@ -2,8 +2,8 @@ import api from './api';
 import type { User, Grade, Attendance, Homework } from '../types/models';
 
 export interface CreateUserPayload {
-  login: string;
-  password_hash: string; // Password will be sent to the backend and hashed there
+  login?: string;
+  password?: string; // Опционально - если не указан, генерируется инвайт-код
   role: 'student' | 'parent' | 'teacher' | 'admin';
   first_name: string;
   last_name: string;
@@ -13,6 +13,21 @@ export interface CreateUserPayload {
 }
 
 export interface UpdateUserPayload extends Partial<CreateUserPayload> {}
+
+export interface ValidateActivationResponse {
+  valid: boolean;
+  first_name: string;
+  last_name: string;
+  middle_name?: string;
+  email: string;
+  role: string;
+}
+
+export interface ActivateUserPayload {
+  activation_token: string;
+  login: string;
+  password: string;
+}
 
 export const getUsers = async (): Promise<User[]> => {
   const response = await api.get<User[]>('/users');
@@ -54,5 +69,22 @@ export const getHomeworkForStudent = async (
   
   const url = `/users/${studentId}/homework${params.toString() ? `?${params.toString()}` : ''}`;
   const response = await api.get<Homework[]>(url);
+  return response.data;
+};
+
+// Методы для активации аккаунта
+
+export const validateActivationToken = async (token: string): Promise<ValidateActivationResponse> => {
+  const response = await api.get<ValidateActivationResponse>(`/activation/validate/${token}`);
+  return response.data;
+};
+
+export const activateUser = async (payload: ActivateUserPayload): Promise<User> => {
+  const response = await api.post<User>('/activation/activate', payload);
+  return response.data;
+};
+
+export const regenerateActivationToken = async (userId: number): Promise<User> => {
+  const response = await api.post<User>(`/users/${userId}/regenerate-activation-token`);
   return response.data;
 };

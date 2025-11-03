@@ -10,12 +10,15 @@ export type Role = (typeof Role)[keyof typeof Role];
 export interface User {
     id: number;
     role: Role;
-    login: string;
+    login?: string | null;
     first_name: string;
     last_name: string;
     middle_name?: string;
     email: string;
     phone_number?: string;
+    is_activated: boolean;
+    activation_token?: string | null;
+    activation_token_expires_at?: string | null;
     created_at: string;
     updated_at: string;
 }

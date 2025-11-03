@@ -66,6 +66,9 @@ let UsersController = class UsersController {
         }
         return this.usersService.getChildrenForParent(+id);
     }
+    regenerateActivationToken(id) {
+        return this.usersService.regenerateActivationToken(+id);
+    }
     update(id, updateUserDto) {
         return this.usersService.update(+id, updateUserDto);
     }
@@ -145,6 +148,14 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], UsersController.prototype, "getChildren", null);
+__decorate([
+    (0, common_1.Post)(':id/regenerate-activation-token'),
+    (0, roles_decorator_1.Roles)(client_1.Role.admin),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], UsersController.prototype, "regenerateActivationToken", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id')),

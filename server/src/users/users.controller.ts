@@ -14,6 +14,7 @@ import {
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { ActivateUserDto } from './dto/activate-user.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -96,6 +97,12 @@ export class UsersController {
       throw new ForbiddenException('You can only view your own children.');
     }
     return this.usersService.getChildrenForParent(+id);
+  }
+
+  @Post(':id/regenerate-activation-token')
+  @Roles(Role.admin)
+  regenerateActivationToken(@Param('id') id: string) {
+    return this.usersService.regenerateActivationToken(+id);
   }
 
   @Patch(':id')

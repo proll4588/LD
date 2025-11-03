@@ -24,11 +24,13 @@ class CreateUserDto {
 }
 exports.CreateUserDto = CreateUserDto;
 __decorate([
+    (0, class_validator_1.ValidateIf)((o) => o.login !== undefined && o.login !== null && o.login !== ''),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
 ], CreateUserDto.prototype, "login", void 0);
 __decorate([
+    (0, class_validator_1.ValidateIf)((o) => o.password !== undefined && o.password !== null && o.password !== ''),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     (0, class_validator_1.MinLength)(8),

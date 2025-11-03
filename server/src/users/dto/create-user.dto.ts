@@ -5,18 +5,21 @@ import {
   IsOptional,
   IsString,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 import { Role } from '@prisma/client';
 
 export class CreateUserDto {
+  @ValidateIf((o) => o.login !== undefined && o.login !== null && o.login !== '')
   @IsString()
   @IsNotEmpty()
-  login: string;
+  login?: string;
 
+  @ValidateIf((o) => o.password !== undefined && o.password !== null && o.password !== '')
   @IsString()
   @IsNotEmpty()
   @MinLength(8)
-  password: string; // We'll receive a plain password and hash it in the service
+  password?: string; // Опционально - если не указан, генерируется инвайт-код
 
   @IsString()
   @IsNotEmpty()

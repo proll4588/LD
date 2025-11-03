@@ -7,13 +7,16 @@ import {
     Card,
     CardContent,
     Alert,
+    Divider,
+    Link,
 } from "@mui/material";
 import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link as RouterLink } from "react-router-dom";
 import { login as loginService } from "../services/authService";
 import { setCredentials } from "../store/slices/authSlice";
 import SchoolIcon from "@mui/icons-material/School";
+import VpnKeyIcon from "@mui/icons-material/VpnKey";
 
 const LoginPage = () => {
     const [login, setLogin] = useState("");
@@ -32,11 +35,12 @@ const LoginPage = () => {
             const { access_token, user } = await loginService(login, password);
             dispatch(setCredentials({ user, token: access_token }));
             navigate("/");
-        } catch (err: any) {
+        } catch (err: unknown) {
             console.error("Failed to login", err);
-            setError(
-                err.response?.data?.message || "Неверный логин или пароль"
-            );
+            const errorMessage =
+                (err as { response?: { data?: { message?: string } } }).response
+                    ?.data?.message || "Неверный логин или пароль";
+            setError(errorMessage);
         } finally {
             setLoading(false);
         }
@@ -135,6 +139,37 @@ const LoginPage = () => {
                             >
                                 {loading ? "Вход..." : "Войти"}
                             </Button>
+
+                            <Divider sx={{ my: 2 }}>или</Divider>
+
+                            <Box sx={{ textAlign: "center" }}>
+                                <Link
+                                    component={RouterLink}
+                                    to="/activate"
+                                    sx={{
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        gap: 1,
+                                        textDecoration: "none",
+                                        color: "primary.main",
+                                        fontSize: "1rem",
+                                        fontWeight: 500,
+                                        "&:hover": {
+                                            textDecoration: "underline",
+                                        },
+                                    }}
+                                >
+                                    <VpnKeyIcon />
+                                    Активировать аккаунт по коду
+                                </Link>
+                                <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                    sx={{ mt: 1 }}
+                                >
+                                    Есть код активации от школы?
+                                </Typography>
+                            </Box>
                         </Box>
                     </CardContent>
                 </Card>

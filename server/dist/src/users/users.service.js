@@ -46,6 +46,7 @@ exports.UsersService = void 0;
 const common_1 = require("@nestjs/common");
 const prisma_service_1 = require("../prisma/prisma.service");
 const bcrypt = __importStar(require("bcrypt"));
+const activation_code_utils_1 = require("../utils/activation-code.utils");
 let UsersService = class UsersService {
     prisma;
     constructor(prisma) {
@@ -53,14 +54,42 @@ let UsersService = class UsersService {
     }
     async create(createUserDto) {
         const { password, ...userData } = createUserDto;
-        const saltRounds = 10;
-        const hashedPassword = await bcrypt.hash(password, saltRounds);
-        return this.prisma.user.create({
-            data: {
-                ...userData,
-                password_hash: hashedPassword,
-            },
-        });
+        if (password) {
+            const saltRounds = 10;
+            const hashedPassword = await bcrypt.hash(password, saltRounds);
+            return this.prisma.user.create({
+                data: {
+                    ...userData,
+                    password_hash: hashedPassword,
+                    is_activated: true,
+                },
+            });
+        }
+        else {
+            let activationToken = '';
+            let isUnique = false;
+            for (let i = 0; i < 10; i++) {
+                activationToken = (0, activation_code_utils_1.generateActivationCode)();
+                const existing = await this.prisma.user.findUnique({
+                    where: { activation_token: activationToken },
+                });
+                if (!existing) {
+                    isUnique = true;
+                    break;
+                }
+            }
+            if (!isUnique) {
+                throw new common_1.ConflictException('Не удалось сгенерировать уникальный код активации');
+            }
+            return this.prisma.user.create({
+                data: {
+                    ...userData,
+                    activation_token: activationToken,
+                    activation_token_expires_at: (0, activation_code_utils_1.getActivationTokenExpiryDate)(30),
+                    is_activated: false,
+                },
+            });
+        }
     }
     findAll() {
         return this.prisma.user.findMany();
@@ -71,10 +100,22 @@ let UsersService = class UsersService {
     findOneByLogin(login) {
         return this.prisma.user.findUnique({ where: { login } });
     }
-    update(id, updateUserDto) {
+    async update(id, updateUserDto) {
+        const { password, ...userData } = updateUserDto;
+        if (password) {
+            const saltRounds = 10;
+            const hashedPassword = await bcrypt.hash(password, saltRounds);
+            return this.prisma.user.update({
+                where: { id },
+                data: {
+                    ...userData,
+                    password_hash: hashedPassword,
+                },
+            });
+        }
         return this.prisma.user.update({
             where: { id },
-            data: updateUserDto,
+            data: userData,
         });
     }
     remove(id) {
@@ -230,6 +271,76 @@ let UsersService = class UsersService {
             throw new common_1.NotFoundException(`Parent with ID ${parentId} not found.`);
         }
         return parent.children;
+    }
+    async validateActivationToken(activationToken) {
+        const user = await this.prisma.user.findUnique({
+            where: { activation_token: activationToken },
+        });
+        if (!user) {
+            throw new common_1.NotFoundException('Неверный код активации');
+        }
+        if (user.is_activated) {
+            throw new common_1.BadRequestException('Аккаунт уже активирован');
+        }
+        if (user.activation_token_expires_at &&
+            (0, activation_code_utils_1.isActivationTokenExpired)(user.activation_token_expires_at)) {
+            throw new common_1.BadRequestException('Срок действия кода активации истек');
+        }
+        return user;
+    }
+    async activateUser(activationToken, login, password) {
+        const user = await this.validateActivationToken(activationToken);
+        const existingUser = await this.prisma.user.findUnique({
+            where: { login },
+        });
+        if (existingUser) {
+            throw new common_1.ConflictException('Логин уже занят');
+        }
+        const saltRounds = 10;
+        const hashedPassword = await bcrypt.hash(password, saltRounds);
+        return this.prisma.user.update({
+            where: { id: user.id },
+            data: {
+                login,
+                password_hash: hashedPassword,
+                is_activated: true,
+                activation_token: null,
+                activation_token_expires_at: null,
+            },
+        });
+    }
+    async regenerateActivationToken(userId) {
+        const user = await this.prisma.user.findUnique({
+            where: { id: userId },
+        });
+        if (!user) {
+            throw new common_1.NotFoundException('Пользователь не найден');
+        }
+        if (user.is_activated) {
+            throw new common_1.BadRequestException('Аккаунт уже активирован');
+        }
+        let activationToken = '';
+        let isUnique = false;
+        for (let i = 0; i < 10; i++) {
+            activationToken = (0, activation_code_utils_1.generateActivationCode)();
+            const existing = await this.prisma.user.findUnique({
+                where: { activation_token: activationToken },
+            });
+            if (!existing) {
+                isUnique = true;
+                break;
+            }
+        }
+        if (!isUnique) {
+            throw new common_1.ConflictException('Не удалось сгенерировать уникальный код активации');
+        }
+        return this.prisma.user.update({
+            where: { id: userId },
+            data: {
+                activation_token: activationToken,
+                activation_token_expires_at: (0, activation_code_utils_1.getActivationTokenExpiryDate)(30),
+            },
+        });
     }
 };
 exports.UsersService = UsersService;

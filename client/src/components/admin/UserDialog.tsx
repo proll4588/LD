@@ -18,6 +18,8 @@ import {
     Avatar,
     Chip,
     Stack,
+    FormControlLabel,
+    Checkbox,
 } from "@mui/material";
 import PersonIcon from "@mui/icons-material/Person";
 import LockIcon from "@mui/icons-material/Lock";
@@ -96,6 +98,8 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
         phone_number: "",
         role: Role.student, // Default role
     });
+    
+    const [useCustomCredentials, setUseCustomCredentials] = useState(false);
 
     const isEditMode = user !== null;
 
@@ -111,6 +115,7 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                 phone_number: user.phone_number || "",
                 role: user.role || Role.student,
             });
+            setUseCustomCredentials(false);
         } else {
             // Reset form for new user
             setFormData({
@@ -123,6 +128,7 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                 phone_number: "",
                 role: Role.student,
             });
+            setUseCustomCredentials(false);
         }
     }, [user, open, isEditMode]);
 
@@ -138,10 +144,24 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
 
     const handleSave = () => {
         const dataToSave: Partial<UserFormData> = { ...formData };
-        if (isEditMode && !dataToSave.password) {
-            // Don't send empty password on edit
+        
+        // Если не используем кастомные учётные данные (не в режиме редактирования),
+        // удаляем логин и пароль для генерации инвайт-кода
+        if (!isEditMode && !useCustomCredentials) {
+            delete dataToSave.login;
             delete dataToSave.password;
+        } else {
+            // Если пароль пустой, не отправляем его
+            if (!dataToSave.password || dataToSave.password.trim() === '') {
+                delete dataToSave.password;
+            }
+            
+            // Если логин пустой, не отправляем его
+            if (!dataToSave.login || dataToSave.login.trim() === '') {
+                delete dataToSave.login;
+            }
         }
+        
         onSave(dataToSave as UpdateUserPayload);
     };
 
@@ -205,48 +225,91 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
                     >
                         Учетные данные
                     </Typography>
-                    <Stack spacing={2.5}>
-                        <TextField
-                            autoFocus
-                            name="login"
-                            label="Логин"
-                            type="text"
-                            fullWidth
-                            variant="outlined"
-                            value={formData.login}
-                            onChange={handleChange}
-                            required
-                            InputProps={{
-                                startAdornment: (
-                                    <InputAdornment position="start">
-                                        <PersonIcon color="primary" />
-                                    </InputAdornment>
-                                ),
-                            }}
-                        />
-                        <TextField
-                            name="password"
-                            label={isEditMode ? "Новый пароль" : "Пароль"}
-                            type="password"
-                            fullWidth
-                            variant="outlined"
-                            value={formData.password}
-                            onChange={handleChange}
-                            required={!isEditMode}
-                            helperText={
-                                isEditMode
-                                    ? "Оставьте пустым, чтобы не менять"
-                                    : undefined
-                            }
-                            InputProps={{
-                                startAdornment: (
-                                    <InputAdornment position="start">
-                                        <LockIcon color="primary" />
-                                    </InputAdornment>
-                                ),
-                            }}
-                        />
-                    </Stack>
+                    
+                    {!isEditMode && (
+                        <>
+                            <FormControlLabel
+                                control={
+                                    <Checkbox
+                                        checked={useCustomCredentials}
+                                        onChange={(e) =>
+                                            setUseCustomCredentials(e.target.checked)
+                                        }
+                                        color="primary"
+                                    />
+                                }
+                                label="Указать свои учётные данные (логин и пароль)"
+                                sx={{ mb: 2 }}
+                            />
+                            
+                            {!useCustomCredentials && (
+                                <Box
+                                    sx={{
+                                        p: 2,
+                                        borderRadius: 2,
+                                        bgcolor: "success.50",
+                                        border: "1px solid",
+                                        borderColor: "success.200",
+                                        mb: 2,
+                                    }}
+                                >
+                                    <Typography variant="body2" color="success.dark">
+                                        ✅ <strong>Будет создан инвайт-код</strong> для активации аккаунта. Пользователь сам создаст логин и пароль при активации.
+                                    </Typography>
+                                </Box>
+                            )}
+                        </>
+                    )}
+                    
+                    {(isEditMode || useCustomCredentials) && (
+                        <Stack spacing={2.5}>
+                            <TextField
+                                autoFocus={useCustomCredentials}
+                                name="login"
+                                label="Логин"
+                                type="text"
+                                fullWidth
+                                variant="outlined"
+                                value={formData.login}
+                                onChange={handleChange}
+                                required={useCustomCredentials}
+                                helperText={
+                                    isEditMode
+                                        ? undefined
+                                        : "Придумайте логин для пользователя"
+                                }
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <PersonIcon color="primary" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                            <TextField
+                                name="password"
+                                label={isEditMode ? "Новый пароль" : "Пароль"}
+                                type="password"
+                                fullWidth
+                                variant="outlined"
+                                value={formData.password}
+                                onChange={handleChange}
+                                required={useCustomCredentials && !isEditMode}
+                                helperText={
+                                    isEditMode
+                                        ? "Оставьте пустым, чтобы не менять"
+                                        : "Минимум 8 символов"
+                                }
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <LockIcon color="primary" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </Stack>
+                    )}
                 </Box>
 
                 <Divider sx={{ my: 3 }} />

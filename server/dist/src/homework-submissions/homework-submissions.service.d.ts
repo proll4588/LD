@@ -14,7 +14,7 @@ export declare class HomeworkSubmissionsService {
     getSubmissionsForHomework(homeworkId: number): Promise<({
         student: {
             id: number;
-            login: string;
+            login: string | null;
             first_name: string;
             last_name: string;
             middle_name: string | null;

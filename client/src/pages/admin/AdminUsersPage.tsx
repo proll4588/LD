@@ -1,15 +1,18 @@
 import { useState, useEffect, useCallback } from "react";
-import { Box, Typography, Button, IconButton, Card } from "@mui/material";
+import { Box, Typography, Button, IconButton, Card, Chip, Tooltip } from "@mui/material";
 import { DataGrid } from "@mui/x-data-grid";
 import type { GridColDef, GridRenderCellParams } from "@mui/x-data-grid";
 import EditIcon from "@mui/icons-material/Edit";
 import DeleteIcon from "@mui/icons-material/Delete";
 import FamilyRestroomIcon from "@mui/icons-material/FamilyRestroom";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import RefreshIcon from "@mui/icons-material/Refresh";
 import {
     getUsers,
     createUser,
     updateUser,
     deleteUser,
+    regenerateActivationToken,
 } from "../../services/userService";
 import type {
     CreateUserPayload,
@@ -95,16 +98,90 @@ const AdminUsersPage = () => {
         fetchUsers(); // Refresh users in case parent links affect display (e.g., parent count)
     };
 
+    const handleCopyActivationCode = (code: string) => {
+        navigator.clipboard.writeText(code);
+        alert(`Код активации ${code} скопирован!`);
+    };
+
+    const handleRegenerateCode = async (userId: number) => {
+        if (window.confirm("Сгенерировать новый код активации?")) {
+            try {
+                await regenerateActivationToken(userId);
+                fetchUsers(); // Refresh to show new code
+            } catch (error) {
+                console.error("Failed to regenerate code", error);
+                alert("Ошибка при генерации нового кода");
+            }
+        }
+    };
+
     const columns: GridColDef<User>[] = [
-        { field: "id", headerName: "ID", width: 90 },
-        { field: "login", headerName: "Логин", width: 150 },
-        { field: "last_name", headerName: "Фамилия", width: 150 },
-        { field: "first_name", headerName: "Имя", width: 150 },
-        { field: "role", headerName: "Роль", width: 110 },
+        { field: "id", headerName: "ID", width: 70 },
+        { field: "login", headerName: "Логин", width: 130 },
+        { field: "last_name", headerName: "Фамилия", width: 130 },
+        { field: "first_name", headerName: "Имя", width: 130 },
+        { field: "role", headerName: "Роль", width: 100 },
+        {
+            field: "is_activated",
+            headerName: "Статус",
+            width: 120,
+            renderCell: (params: GridRenderCellParams<User>) => (
+                <Chip
+                    label={params.row.is_activated ? "Активирован" : "Ожидает"}
+                    color={params.row.is_activated ? "success" : "warning"}
+                    size="small"
+                />
+            ),
+        },
+        {
+            field: "activation_token",
+            headerName: "Инвайт-код",
+            width: 180,
+            renderCell: (params: GridRenderCellParams<User>) => {
+                if (params.row.is_activated) {
+                    return <Typography variant="body2" color="text.secondary">—</Typography>;
+                }
+                if (!params.row.activation_token) {
+                    return <Typography variant="body2" color="text.secondary">—</Typography>;
+                }
+                return (
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        <Chip
+                            label={params.row.activation_token}
+                            size="small"
+                            color="primary"
+                            variant="outlined"
+                        />
+                        <Tooltip title="Копировать код">
+                            <IconButton
+                                size="small"
+                                onClick={() =>
+                                    handleCopyActivationCode(
+                                        params.row.activation_token!
+                                    )
+                                }
+                            >
+                                <ContentCopyIcon fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Создать новый код">
+                            <IconButton
+                                size="small"
+                                onClick={() =>
+                                    handleRegenerateCode(params.row.id)
+                                }
+                            >
+                                <RefreshIcon fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
+                    </Box>
+                );
+            },
+        },
         {
             field: "actions",
             headerName: "Действия",
-            width: 180,
+            width: 150,
             sortable: false,
             renderCell: (params: GridRenderCellParams<User>) => (
                 <>

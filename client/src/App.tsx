@@ -3,6 +3,7 @@ import CssBaseline from '@mui/material/CssBaseline';
 import theme from './theme';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
+import ActivationPage from './pages/ActivationPage';
 import HomePage from './pages/HomePage';
 import PrivateRoute from './components/PrivateRoute';
 import AdminLayout from './layouts/AdminLayout';
@@ -31,6 +32,10 @@ const router = createBrowserRouter([
   {
     path: '/login',
     element: <LoginPage />,
+  },
+  {
+    path: '/activate',
+    element: <ActivationPage />,
   },
   {
     path: '/admin',
