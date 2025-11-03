@@ -47,6 +47,7 @@ const ParentLinkDialog: React.FC<ParentLinkDialogProps> = ({
     const [searchResults, setSearchResults] = useState<User[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
+    const [hasSearched, setHasSearched] = useState<boolean>(false);
 
     const fetchLinkedParents = useCallback(async () => {
         if (!studentId) return;
@@ -70,14 +71,16 @@ const ParentLinkDialog: React.FC<ParentLinkDialogProps> = ({
     }, [open, studentId, fetchLinkedParents]);
 
     const handleSearch = useCallback(async () => {
-        if (!searchQuery) {
+        if (!searchQuery || searchQuery.trim().length < 2) {
             setSearchResults([]);
+            setHasSearched(false);
             return;
         }
         setLoading(true);
         setError(null);
+        setHasSearched(true);
         try {
-            const results = await searchParents(searchQuery);
+            const results = await searchParents(searchQuery.trim());
             // Filter out already linked parents and the student themselves
             const filteredResults = results.filter(
                 (user: User) =>
@@ -93,6 +96,20 @@ const ParentLinkDialog: React.FC<ParentLinkDialogProps> = ({
         }
     }, [searchQuery, linkedParents, studentId]);
 
+    // Автоматический поиск с debounce
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            if (searchQuery && searchQuery.trim().length >= 2) {
+                handleSearch();
+            } else {
+                setSearchResults([]);
+                setHasSearched(false);
+            }
+        }, 500); // 500ms задержка
+
+        return () => clearTimeout(timer);
+    }, [searchQuery, handleSearch]);
+
     const handleLinkParent = async (parentId: number) => {
         if (!studentId) return;
         setLoading(true);
@@ -102,6 +119,7 @@ const ParentLinkDialog: React.FC<ParentLinkDialogProps> = ({
             await fetchLinkedParents(); // Refresh linked parents
             setSearchQuery(""); // Clear search
             setSearchResults([]); // Clear search results
+            setHasSearched(false); // Reset search state
         } catch (err) {
             console.error("Failed to link parent", err);
             setError("Не удалось привязать родителя.");
@@ -125,9 +143,15 @@ const ParentLinkDialog: React.FC<ParentLinkDialogProps> = ({
         }
     };
 
-    const renderParentCard = (parent: User, onAction: () => void, actionIcon: React.ReactNode, actionLabel: string, actionColor: "success" | "error") => {
+    const renderParentCard = (
+        parent: User,
+        onAction: () => void,
+        actionIcon: React.ReactNode,
+        actionLabel: string,
+        actionColor: "success" | "error"
+    ) => {
         const fullName = `${parent.last_name} ${parent.first_name}`;
-        
+
         return (
             <Paper
                 key={parent.id}
@@ -184,24 +208,30 @@ const ParentLinkDialog: React.FC<ParentLinkDialogProps> = ({
     if (!studentId) return null;
 
     return (
-        <Dialog 
-            open={open} 
-            onClose={onClose} 
-            fullWidth 
+        <Dialog
+            open={open}
+            onClose={onClose}
+            fullWidth
             maxWidth="md"
             PaperProps={{
-                sx: { borderRadius: 2 }
+                sx: { borderRadius: 2 },
             }}
         >
             <DialogTitle>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                     <FamilyRestroomIcon color="primary" sx={{ fontSize: 32 }} />
                     <Box>
-                        <Typography variant="h5" component="div" fontWeight={600}>
+                        <Typography
+                            variant="h5"
+                            component="div"
+                            fontWeight={600}
+                        >
                             Управление родителями
                         </Typography>
                         <Typography variant="body2" color="text.secondary">
-                            {studentName ? `Ученик: ${studentName}` : `ID ученика: ${studentId}`}
+                            {studentName
+                                ? `Ученик: ${studentName}`
+                                : `ID ученика: ${studentId}`}
                         </Typography>
                     </Box>
                 </Box>
@@ -225,9 +255,25 @@ const ParentLinkDialog: React.FC<ParentLinkDialogProps> = ({
                             borderRadius: 2,
                         }}
                     >
-                        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2.5 }}>
-                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                                <FamilyRestroomIcon color="primary" fontSize="small" />
+                        <Box
+                            sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                mb: 2.5,
+                            }}
+                        >
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: 1,
+                                }}
+                            >
+                                <FamilyRestroomIcon
+                                    color="primary"
+                                    fontSize="small"
+                                />
                                 <Typography variant="h6" fontWeight={600}>
                                     Привязанные родители
                                 </Typography>
@@ -240,7 +286,13 @@ const ParentLinkDialog: React.FC<ParentLinkDialogProps> = ({
                         </Box>
 
                         {loading ? (
-                            <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+                            <Box
+                                sx={{
+                                    display: "flex",
+                                    justifyContent: "center",
+                                    py: 4,
+                                }}
+                            >
                                 <CircularProgress size={40} />
                             </Box>
                         ) : linkedParents.length === 0 ? (
@@ -258,7 +310,8 @@ const ParentLinkDialog: React.FC<ParentLinkDialogProps> = ({
                                     Нет привязанных родителей
                                 </Typography>
                                 <Typography variant="body2">
-                                    Используйте поиск ниже, чтобы добавить родителя
+                                    Используйте поиск ниже, чтобы добавить
+                                    родителя
                                 </Typography>
                             </Box>
                         ) : (
@@ -287,7 +340,14 @@ const ParentLinkDialog: React.FC<ParentLinkDialogProps> = ({
                             backgroundColor: "background.default",
                         }}
                     >
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2.5 }}>
+                        <Box
+                            sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                                mb: 2.5,
+                            }}
+                        >
                             <SearchIcon color="primary" fontSize="small" />
                             <Typography variant="h6" fontWeight={600}>
                                 Найти и привязать родителя
@@ -297,36 +357,37 @@ const ParentLinkDialog: React.FC<ParentLinkDialogProps> = ({
                         <TextField
                             fullWidth
                             label="Поиск по логину, имени или фамилии"
-                            placeholder="Начните вводить для поиска..."
+                            placeholder="Введите минимум 2 символа для поиска..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            onKeyPress={(e) => {
-                                if (e.key === "Enter") handleSearch();
-                            }}
                             InputProps={{
                                 startAdornment: (
                                     <InputAdornment position="start">
                                         <SearchIcon />
                                     </InputAdornment>
                                 ),
-                                endAdornment: (
+                                endAdornment: loading && (
                                     <InputAdornment position="end">
-                                        <Button
-                                            variant="contained"
-                                            onClick={handleSearch}
-                                            disabled={loading || !searchQuery}
-                                            sx={{ minWidth: 100 }}
-                                        >
-                                            Найти
-                                        </Button>
+                                        <CircularProgress size={20} />
                                     </InputAdornment>
                                 ),
                             }}
+                            helperText={
+                                searchQuery && searchQuery.trim().length < 2
+                                    ? "Введите минимум 2 символа"
+                                    : hasSearched && searchResults.length > 0
+                                    ? `Найдено: ${searchResults.length}`
+                                    : ""
+                            }
                         />
 
                         {searchResults.length > 0 && (
                             <Box sx={{ mt: 2.5 }}>
-                                <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
+                                <Typography
+                                    variant="subtitle2"
+                                    color="text.secondary"
+                                    sx={{ mb: 1.5 }}
+                                >
                                     Результаты поиска ({searchResults.length})
                                 </Typography>
                                 <Stack spacing={1.5}>
@@ -343,30 +404,31 @@ const ParentLinkDialog: React.FC<ParentLinkDialogProps> = ({
                             </Box>
                         )}
 
-                        {searchQuery && searchResults.length === 0 && !loading && (
-                            <Box
-                                sx={{
-                                    textAlign: "center",
-                                    py: 3,
-                                    mt: 2,
-                                    color: "text.secondary",
-                                }}
-                            >
-                                <Typography variant="body2">
-                                    Родители не найдены. Попробуйте изменить запрос.
-                                </Typography>
-                            </Box>
-                        )}
+                        {hasSearched &&
+                            searchResults.length === 0 &&
+                            !loading &&
+                            searchQuery.trim().length >= 2 && (
+                                <Box
+                                    sx={{
+                                        textAlign: "center",
+                                        py: 3,
+                                        mt: 2,
+                                        color: "text.secondary",
+                                    }}
+                                >
+                                    <Typography variant="body2">
+                                        Родители не найдены по запросу "
+                                        {searchQuery}". Попробуйте изменить
+                                        запрос.
+                                    </Typography>
+                                </Box>
+                            )}
                     </Paper>
                 </Stack>
             </DialogContent>
             <Divider />
             <DialogActions sx={{ px: 3, py: 2 }}>
-                <Button 
-                    onClick={onClose}
-                    variant="contained"
-                    size="large"
-                >
+                <Button onClick={onClose} variant="contained" size="large">
                     Закрыть
                 </Button>
             </DialogActions>

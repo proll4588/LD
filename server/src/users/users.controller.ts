@@ -33,8 +33,11 @@ export class UsersController {
   }
 
   @Get()
-  findAll() {
-    return this.usersService.findAll();
+  findAll(
+    @Query('role') role?: string,
+    @Query('search') search?: string,
+  ) {
+    return this.usersService.findAll(role, search);
   }
 
   @Get(':id')

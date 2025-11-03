@@ -91,8 +91,27 @@ let UsersService = class UsersService {
             });
         }
     }
-    findAll() {
-        return this.prisma.user.findMany();
+    findAll(role, search) {
+        const where = {};
+        if (role) {
+            where.role = role;
+        }
+        if (search && search.trim()) {
+            const searchTerm = search.trim();
+            where.OR = [
+                { login: { contains: searchTerm, mode: 'insensitive' } },
+                { first_name: { contains: searchTerm, mode: 'insensitive' } },
+                { last_name: { contains: searchTerm, mode: 'insensitive' } },
+                { email: { contains: searchTerm, mode: 'insensitive' } },
+            ];
+        }
+        return this.prisma.user.findMany({
+            where,
+            orderBy: [
+                { last_name: 'asc' },
+                { first_name: 'asc' },
+            ],
+        });
     }
     findOne(id) {
         return this.prisma.user.findUnique({
