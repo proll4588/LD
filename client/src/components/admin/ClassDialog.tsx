@@ -12,13 +12,13 @@ import {
     InputLabel,
     Typography,
     Divider,
+    Stack,
     type SelectChangeEvent,
 } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { ru } from "date-fns/locale";
-import Grid from "@mui/material/GridLegacy";
 import type { Class, AcademicYear, User, PeriodType } from "../../types/models";
 
 interface Props {
@@ -185,124 +185,126 @@ const ClassDialog = ({
                 </DialogTitle>
                 <Divider />
                 <DialogContent sx={{ pt: 3 }}>
-                    <Grid container spacing={2.5}>
-                        <Grid xs={12}>
-                            <TextField
-                                autoFocus
-                                name="name"
-                                label="Название класса"
-                                placeholder="Например, 9А"
-                                type="text"
-                                fullWidth
-                                variant="outlined"
-                                value={formData.name}
+                    <Stack spacing={2.5}>
+                        <TextField
+                            autoFocus
+                            name="name"
+                            label="Название класса"
+                            placeholder="Например, 9А"
+                            type="text"
+                            fullWidth
+                            variant="outlined"
+                            value={formData.name}
+                            onChange={handleChange}
+                        />
+
+                        <FormControl fullWidth>
+                            <InputLabel>Учебный год</InputLabel>
+                            <Select
+                                name="academic_year_id"
+                                value={formData.academic_year_id}
+                                label="Учебный год"
                                 onChange={handleChange}
-                            />
-                        </Grid>
-
-                        <Grid xs={12}>
-                            <FormControl fullWidth>
-                                <InputLabel>Учебный год</InputLabel>
-                                <Select
-                                    name="academic_year_id"
-                                    value={formData.academic_year_id}
-                                    label="Учебный год"
-                                    onChange={handleChange}
-                                >
-                                    {academicYears.map((year: AcademicYear) => (
-                                        <MenuItem key={year.id} value={year.id}>
-                                            {year.year_name}
-                                        </MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
-                        </Grid>
-
-                        <Grid xs={12}>
-                            <FormControl fullWidth>
-                                <InputLabel>Классный руководитель</InputLabel>
-                                <Select
-                                    name="main_teacher_id"
-                                    value={formData.main_teacher_id}
-                                    label="Классный руководитель"
-                                    onChange={handleChange}
-                                >
-                                    {teachers.map((teacher: User) => (
-                                        <MenuItem key={teacher.id} value={teacher.id}>
-                                            {`${teacher.last_name} ${teacher.first_name}`}
-                                        </MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
-                        </Grid>
-
-                        <Grid xs={12}>
-                            <FormControl fullWidth>
-                                <InputLabel>Режим оценивания</InputLabel>
-                                <Select
-                                    name="grading_mode"
-                                    value={(formData.grading_mode as any) || ""}
-                                    label="Режим оценивания"
-                                    onChange={handleChange as any}
-                                >
-                                    <MenuItem value="">— Не выбран —</MenuItem>
-                                    <MenuItem value={"quarter" as PeriodType}>
-                                        Четверти
+                            >
+                                {academicYears.map((year: AcademicYear) => (
+                                    <MenuItem key={year.id} value={year.id}>
+                                        {year.year_name}
                                     </MenuItem>
-                                    <MenuItem value={"semester" as PeriodType}>
-                                        Полугодия
+                                ))}
+                            </Select>
+                        </FormControl>
+
+                        <FormControl fullWidth>
+                            <InputLabel>Классный руководитель</InputLabel>
+                            <Select
+                                name="main_teacher_id"
+                                value={formData.main_teacher_id}
+                                label="Классный руководитель"
+                                onChange={handleChange}
+                            >
+                                {teachers.map((teacher: User) => (
+                                    <MenuItem key={teacher.id} value={teacher.id}>
+                                        {`${teacher.last_name} ${teacher.first_name}`}
                                     </MenuItem>
-                                </Select>
-                            </FormControl>
-                        </Grid>
+                                ))}
+                            </Select>
+                        </FormControl>
+
+                        <FormControl fullWidth>
+                            <InputLabel>Режим оценивания</InputLabel>
+                            <Select
+                                name="grading_mode"
+                                value={(formData.grading_mode as any) || ""}
+                                label="Режим оценивания"
+                                onChange={handleChange as any}
+                            >
+                                <MenuItem value="">— Не выбран —</MenuItem>
+                                <MenuItem value={"quarter" as PeriodType}>
+                                    Четверти
+                                </MenuItem>
+                                <MenuItem value={"semester" as PeriodType}>
+                                    Полугодия
+                                </MenuItem>
+                            </Select>
+                        </FormControl>
 
                         {formData.grading_mode && periodCount > 0 && (
                             <>
-                                <Grid xs={12}>
-                                    <Divider sx={{ my: 1 }} />
-                                </Grid>
-                                <Grid xs={12}>
-                                    <Typography variant="h6" sx={{ mb: 1 }}>
-                                        Настройка периодов
-                                    </Typography>
-                                    <Typography
-                                        variant="body2"
-                                        color="text.secondary"
-                                        sx={{ mb: 2 }}
-                                    >
-                                        Укажите даты окончания каждого периода. Первый
-                                        период начнётся с начала учебного года, остальные —
-                                        на следующий день после окончания предыдущего.
-                                    </Typography>
-                                </Grid>
-                                {periodEnds.map((val, idx) => (
-                                    <Grid xs={12} sm={6} key={idx}>
-                                        <DatePicker
-                                            label={
-                                                formData.grading_mode === "quarter"
-                                                    ? `${idx + 1} четверть`
-                                                    : `${idx + 1} полугодие`
-                                            }
-                                            value={val}
-                                            onChange={(newValue) => {
-                                                setPeriodEnds((prev) => {
-                                                    const next = [...prev];
-                                                    next[idx] = newValue;
-                                                    return next;
-                                                });
+                                <Divider sx={{ my: 1 }} />
+                                
+                                <Typography variant="h6" sx={{ mb: 1 }}>
+                                    Настройка периодов
+                                </Typography>
+                                <Typography
+                                    variant="body2"
+                                    color="text.secondary"
+                                    sx={{ mb: 2 }}
+                                >
+                                    Укажите даты окончания каждого периода. Первый
+                                    период начнётся с начала учебного года, остальные —
+                                    на следующий день после окончания предыдущего.
+                                </Typography>
+
+                                <Stack
+                                    direction={{ xs: "column", sm: "row" }}
+                                    spacing={2}
+                                    sx={{ flexWrap: "wrap" }}
+                                >
+                                    {periodEnds.map((val, idx) => (
+                                        <Stack
+                                            key={idx}
+                                            sx={{
+                                                flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)" },
+                                                minWidth: 0,
                                             }}
-                                            slotProps={{
-                                                textField: {
-                                                    fullWidth: true,
-                                                    variant: "outlined",
-                                                },
-                                            }}
-                                        />
-                                    </Grid>
-                                ))}
+                                        >
+                                            <DatePicker
+                                                label={
+                                                    formData.grading_mode === "quarter"
+                                                        ? `${idx + 1} четверть`
+                                                        : `${idx + 1} полугодие`
+                                                }
+                                                value={val}
+                                                onChange={(newValue) => {
+                                                    setPeriodEnds((prev) => {
+                                                        const next = [...prev];
+                                                        next[idx] = newValue;
+                                                        return next;
+                                                    });
+                                                }}
+                                                slotProps={{
+                                                    textField: {
+                                                        fullWidth: true,
+                                                        variant: "outlined",
+                                                    },
+                                                }}
+                                            />
+                                        </Stack>
+                                    ))}
+                                </Stack>
                             </>
                         )}
-                    </Grid>
+                    </Stack>
                 </DialogContent>
                 <Divider />
                 <DialogActions sx={{ px: 3, py: 2 }}>

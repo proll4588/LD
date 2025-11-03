@@ -15,7 +15,6 @@ import AdminClassesPage from './pages/admin/AdminClassesPage';
 import AdminSubjectsPage from './pages/admin/AdminSubjectsPage';
 import AdminAcademicYearsPage from './pages/admin/AdminAcademicYearsPage';
 import AdminSchedulePage from './pages/admin/AdminSchedulePage';
-import AdminReportsPage from './pages/admin/AdminReportsPage';
 import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import TeacherAnnouncementsPage from './pages/teacher/TeacherAnnouncementsPage';
 import StudentGradesPage from './pages/student/StudentGradesPage';
@@ -68,10 +67,6 @@ const router = createBrowserRouter([
           {
             path: 'schedule',
             element: <AdminSchedulePage />,
-          },
-          {
-            path: 'reports',
-            element: <AdminReportsPage />,
           },
         ],
       },

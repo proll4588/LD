@@ -99,13 +99,6 @@ const HomePage = () => {
             path: '/admin/schedule',
             color: '#ed6c02',
         },
-        {
-            title: 'Отчеты',
-            description: 'Генерация отчетов',
-            icon: <AssessmentIcon sx={{ fontSize: 40 }} />,
-            path: '/admin/reports',
-            color: '#9c27b0',
-        },
     ];
 
     const parentQuickActions = [

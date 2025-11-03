@@ -15,7 +15,6 @@ import SchoolIcon from '@mui/icons-material/School';
 import BookIcon from '@mui/icons-material/Book';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import EventIcon from '@mui/icons-material/Event';
-import AssessmentIcon from '@mui/icons-material/Assessment';
 import { logout } from '../store/slices/authSlice';
 
 const drawerWidth = 280;
@@ -52,7 +51,6 @@ const getMenuItems = (role: string): MenuItem[] => {
       { text: 'Классы', path: '/admin/classes', icon: <SchoolIcon /> },
       { text: 'Предметы', path: '/admin/subjects', icon: <BookIcon /> },
       { text: 'Расписание', path: '/admin/schedule', icon: <EventIcon /> },
-      { text: 'Отчеты', path: '/admin/reports', icon: <AssessmentIcon /> },
     ],
   };
 

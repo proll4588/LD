@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Box, Typography, Button, IconButton, Card } from '@mui/material';
+import { Box, Typography, Button, IconButton, Card, Tooltip } from '@mui/material';
 import { DataGrid } from '@mui/x-data-grid';
 import type { GridColDef, GridRenderCellParams } from '@mui/x-data-grid';
 import EditIcon from '@mui/icons-material/Edit';
@@ -135,18 +135,26 @@ const AdminClassesPage = () => {
       sortable: false,
       renderCell: (params: GridRenderCellParams<Class>) => (
         <>
-          <IconButton onClick={() => handleOpenEdit(params.row)}>
-            <EditIcon />
-          </IconButton>
-          <IconButton onClick={() => handleDelete(params.row.id)}>
-            <DeleteIcon />
-          </IconButton>
-          <IconButton onClick={() => handleOpenEnrollmentDialog(params.row)}>
-            <GroupAddIcon />
-          </IconButton>
-          <IconButton onClick={() => handleOpenTeacherAssignmentDialog(params.row)}>
-            <SchoolIcon />
-          </IconButton>
+          <Tooltip title="Редактировать класс" arrow>
+            <IconButton onClick={() => handleOpenEdit(params.row)} color="primary">
+              <EditIcon />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Удалить класс" arrow>
+            <IconButton onClick={() => handleDelete(params.row.id)} color="error">
+              <DeleteIcon />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Управление учениками" arrow>
+            <IconButton onClick={() => handleOpenEnrollmentDialog(params.row)} color="success">
+              <GroupAddIcon />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Назначить учителей" arrow>
+            <IconButton onClick={() => handleOpenTeacherAssignmentDialog(params.row)} color="secondary">
+              <SchoolIcon />
+            </IconButton>
+          </Tooltip>
         </>
       ),
     },

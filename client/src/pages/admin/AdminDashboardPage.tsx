@@ -1,11 +1,10 @@
-import { Box, Typography, Card, CardContent, Grid, Avatar, Chip } from '@mui/material';
+import { Box, Typography, Card, CardContent, Grid, Avatar } from '@mui/material';
 import { Link } from 'react-router-dom';
 import PeopleIcon from '@mui/icons-material/People';
 import SchoolIcon from '@mui/icons-material/School';
 import BookIcon from '@mui/icons-material/Book';
 import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import EventIcon from '@mui/icons-material/Event';
-import AssessmentIcon from '@mui/icons-material/Assessment';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../store';
 
@@ -50,13 +49,6 @@ const AdminDashboardPage = () => {
       icon: <CalendarMonthIcon sx={{ fontSize: 40 }} />,
       path: '/admin/academic-years',
       color: '#1976d2',
-    },
-    {
-      title: 'Отчеты',
-      description: 'Генерация отчетов',
-      icon: <AssessmentIcon sx={{ fontSize: 40 }} />,
-      path: '/admin/reports',
-      color: '#2e7d32',
     },
   ];
 
