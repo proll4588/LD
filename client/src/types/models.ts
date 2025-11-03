@@ -84,6 +84,7 @@ export interface Schedule {
     lesson_topic?: string;
     assignment: TeacherSubjectAssignment;
     homework: Homework[]; // Include homework for schedule view
+    attendance?: Attendance[]; // Attendance records for this lesson
 }
 
 export interface Homework {

@@ -14,11 +14,21 @@ import {
     Divider,
     Stack,
     type SelectChangeEvent,
+    Box,
+    Paper,
+    Avatar,
+    Autocomplete,
+    Chip,
 } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
 import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
 import { ru } from "date-fns/locale";
+import SchoolIcon from "@mui/icons-material/School";
+import CalendarMonthIcon from "@mui/icons-material/CalendarMonth";
+import PersonIcon from "@mui/icons-material/Person";
+import AssessmentIcon from "@mui/icons-material/Assessment";
+import EventIcon from "@mui/icons-material/Event";
 import type { Class, AcademicYear, User, PeriodType } from "../../types/models";
 
 interface Props {
@@ -46,6 +56,7 @@ const ClassDialog = ({
         periods: [],
     });
     const [periodEnds, setPeriodEnds] = useState<(Date | null)[]>([]);
+    const [selectedTeacher, setSelectedTeacher] = useState<User | null>(null);
 
     const isEditMode = item !== null;
 
@@ -58,6 +69,11 @@ const ClassDialog = ({
                 grading_mode: (item as any).grading_mode || undefined,
                 periods: (item as any).periods || [],
             });
+            
+            // Устанавливаем выбранного учителя
+            const teacher = teachers.find(t => t.id === item.main_teacher_id);
+            setSelectedTeacher(teacher || null);
+            
             if ((item as any).periods && (item as any).periods.length > 0) {
                 const ends = ((item as any).periods as any[])
                     .sort((a, b) => a.index - b.index)
@@ -77,9 +93,10 @@ const ClassDialog = ({
                 grading_mode: undefined,
                 periods: [],
             });
+            setSelectedTeacher(null);
             setPeriodEnds([]);
         }
-    }, [item, open, isEditMode]);
+    }, [item, open, isEditMode, teachers]);
 
     useEffect(() => {
         const count =
@@ -116,8 +133,14 @@ const ClassDialog = ({
         const mode: PeriodType | undefined = formData.grading_mode as any;
         const count = mode === "semester" ? 2 : mode === "quarter" ? 4 : 0;
 
+        // Обновляем main_teacher_id из selectedTeacher
+        const updatedFormData = {
+            ...formData,
+            main_teacher_id: selectedTeacher?.id || 0,
+        };
+
         if (!ay || !mode || count === 0) {
-            onSave({ ...formData, periods: [] });
+            onSave({ ...updatedFormData, periods: [] });
             return;
         }
 
@@ -167,7 +190,7 @@ const ClassDialog = ({
             start_date: iso(st),
         }));
 
-        onSave({ ...formData, periods: payloadPeriods });
+        onSave({ ...updatedFormData, periods: payloadPeriods });
     };
 
     const periodCount =
@@ -179,139 +202,232 @@ const ClassDialog = ({
 
     return (
         <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={ru}>
-            <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-                <DialogTitle sx={{ pb: 1 }}>
-                    {isEditMode ? "Редактировать класс" : "Создать класс"}
+            <Dialog 
+                open={open} 
+                onClose={onClose} 
+                maxWidth="md" 
+                fullWidth
+                PaperProps={{
+                    sx: { borderRadius: 2 }
+                }}
+            >
+                <DialogTitle>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                        <SchoolIcon color="primary" sx={{ fontSize: 32 }} />
+                        <Typography variant="h5" component="div" fontWeight={600}>
+                            {isEditMode ? "Редактировать класс" : "Создать класс"}
+                        </Typography>
+                    </Box>
                 </DialogTitle>
                 <Divider />
-                <DialogContent sx={{ pt: 3 }}>
-                    <Stack spacing={2.5}>
-                        <TextField
-                            autoFocus
-                            name="name"
-                            label="Название класса"
-                            placeholder="Например, 9А"
-                            type="text"
-                            fullWidth
-                            variant="outlined"
-                            value={formData.name}
-                            onChange={handleChange}
-                        />
-
-                        <FormControl fullWidth>
-                            <InputLabel>Учебный год</InputLabel>
-                            <Select
-                                name="academic_year_id"
-                                value={formData.academic_year_id}
-                                label="Учебный год"
-                                onChange={handleChange}
-                            >
-                                {academicYears.map((year: AcademicYear) => (
-                                    <MenuItem key={year.id} value={year.id}>
-                                        {year.year_name}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
-
-                        <FormControl fullWidth>
-                            <InputLabel>Классный руководитель</InputLabel>
-                            <Select
-                                name="main_teacher_id"
-                                value={formData.main_teacher_id}
-                                label="Классный руководитель"
-                                onChange={handleChange}
-                            >
-                                {teachers.map((teacher: User) => (
-                                    <MenuItem key={teacher.id} value={teacher.id}>
-                                        {`${teacher.last_name} ${teacher.first_name}`}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
-
-                        <FormControl fullWidth>
-                            <InputLabel>Режим оценивания</InputLabel>
-                            <Select
-                                name="grading_mode"
-                                value={(formData.grading_mode as any) || ""}
-                                label="Режим оценивания"
-                                onChange={handleChange as any}
-                            >
-                                <MenuItem value="">— Не выбран —</MenuItem>
-                                <MenuItem value={"quarter" as PeriodType}>
-                                    Четверти
-                                </MenuItem>
-                                <MenuItem value={"semester" as PeriodType}>
-                                    Полугодия
-                                </MenuItem>
-                            </Select>
-                        </FormControl>
-
-                        {formData.grading_mode && periodCount > 0 && (
-                            <>
-                                <Divider sx={{ my: 1 }} />
-                                
-                                <Typography variant="h6" sx={{ mb: 1 }}>
-                                    Настройка периодов
+                <DialogContent sx={{ p: 3 }}>
+                    <Stack spacing={3}>
+                        {/* Основная информация */}
+                        <Paper
+                            elevation={0}
+                            sx={{
+                                p: 2.5,
+                                border: "1px solid",
+                                borderColor: "divider",
+                                borderRadius: 2,
+                            }}
+                        >
+                            <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2.5 }}>
+                                <SchoolIcon color="primary" fontSize="small" />
+                                <Typography variant="h6" fontWeight={600}>
+                                    Основная информация
                                 </Typography>
+                            </Box>
+                            
+                            <Stack spacing={2.5}>
+                                <TextField
+                                    autoFocus
+                                    name="name"
+                                    label="Название класса"
+                                    placeholder="Например, 9А"
+                                    fullWidth
+                                    value={formData.name}
+                                    onChange={handleChange}
+                                    required
+                                />
+
+                                <FormControl fullWidth required>
+                                    <InputLabel>Учебный год</InputLabel>
+                                    <Select
+                                        name="academic_year_id"
+                                        value={formData.academic_year_id}
+                                        label="Учебный год"
+                                        onChange={handleChange}
+                                        startAdornment={
+                                            <Box sx={{ ml: 1, mr: -0.5, display: "flex" }}>
+                                                <CalendarMonthIcon fontSize="small" color="action" />
+                                            </Box>
+                                        }
+                                    >
+                                        {academicYears.map((year: AcademicYear) => (
+                                            <MenuItem key={year.id} value={year.id}>
+                                                {year.year_name}
+                                            </MenuItem>
+                                        ))}
+                                    </Select>
+                                </FormControl>
+
+                                <Autocomplete
+                                    value={selectedTeacher}
+                                    onChange={(_, newValue) => setSelectedTeacher(newValue)}
+                                    options={teachers}
+                                    getOptionLabel={(option) =>
+                                        `${option.last_name} ${option.first_name}`
+                                    }
+                                    renderInput={(params) => (
+                                        <TextField
+                                            {...params}
+                                            label="Классный руководитель"
+                                            placeholder="Выберите учителя..."
+                                            required
+                                        />
+                                    )}
+                                    renderOption={(props, option) => (
+                                        <Box component="li" {...props}>
+                                            <Avatar
+                                                sx={{
+                                                    width: 32,
+                                                    height: 32,
+                                                    mr: 1.5,
+                                                    bgcolor: "primary.main",
+                                                    fontSize: 14,
+                                                }}
+                                            >
+                                                {option.first_name[0]}
+                                                {option.last_name[0]}
+                                            </Avatar>
+                                            <Typography>
+                                                {option.last_name} {option.first_name}
+                                            </Typography>
+                                        </Box>
+                                    )}
+                                    noOptionsText="Учителя не найдены"
+                                />
+                            </Stack>
+                        </Paper>
+
+                        {/* Режим оценивания */}
+                        <Paper
+                            elevation={0}
+                            sx={{
+                                p: 2.5,
+                                border: "1px solid",
+                                borderColor: "divider",
+                                borderRadius: 2,
+                            }}
+                        >
+                            <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2.5 }}>
+                                <AssessmentIcon color="primary" fontSize="small" />
+                                <Typography variant="h6" fontWeight={600}>
+                                    Режим оценивания
+                                </Typography>
+                            </Box>
+
+                            <FormControl fullWidth required>
+                                <InputLabel>Режим оценивания</InputLabel>
+                                <Select
+                                    name="grading_mode"
+                                    value={(formData.grading_mode as any) || ""}
+                                    label="Режим оценивания"
+                                    onChange={handleChange as any}
+                                >
+                                    <MenuItem value="">— Не выбран —</MenuItem>
+                                    <MenuItem value={"quarter" as PeriodType}>
+                                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                            <Chip label="4" size="small" color="primary" />
+                                            <Typography>Четверти</Typography>
+                                        </Box>
+                                    </MenuItem>
+                                    <MenuItem value={"semester" as PeriodType}>
+                                        <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                            <Chip label="2" size="small" color="primary" />
+                                            <Typography>Полугодия</Typography>
+                                        </Box>
+                                    </MenuItem>
+                                </Select>
+                            </FormControl>
+                        </Paper>
+
+                        {/* Периоды */}
+                        {formData.grading_mode && periodCount > 0 && (
+                            <Paper
+                                elevation={0}
+                                sx={{
+                                    p: 2.5,
+                                    border: "1px solid",
+                                    borderColor: "divider",
+                                    borderRadius: 2,
+                                    backgroundColor: "background.default",
+                                }}
+                            >
+                                <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}>
+                                    <EventIcon color="primary" fontSize="small" />
+                                    <Typography variant="h6" fontWeight={600}>
+                                        Настройка периодов
+                                    </Typography>
+                                </Box>
+                                
                                 <Typography
                                     variant="body2"
                                     color="text.secondary"
-                                    sx={{ mb: 2 }}
+                                    sx={{ mb: 3 }}
                                 >
-                                    Укажите даты окончания каждого периода. Первый
-                                    период начнётся с начала учебного года, остальные —
-                                    на следующий день после окончания предыдущего.
+                                    Укажите даты окончания каждого периода. Первый период начнётся с начала учебного года, остальные — на следующий день после окончания предыдущего.
                                 </Typography>
 
-                                <Stack
-                                    direction={{ xs: "column", sm: "row" }}
-                                    spacing={2}
-                                    sx={{ flexWrap: "wrap" }}
+                                <Box
+                                    sx={{
+                                        display: "grid",
+                                        gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" },
+                                        gap: 2,
+                                    }}
                                 >
                                     {periodEnds.map((val, idx) => (
-                                        <Stack
+                                        <DatePicker
                                             key={idx}
-                                            sx={{
-                                                flex: { xs: "1 1 100%", sm: "1 1 calc(50% - 8px)" },
-                                                minWidth: 0,
+                                            label={
+                                                formData.grading_mode === "quarter"
+                                                    ? `${idx + 1} четверть - окончание`
+                                                    : `${idx + 1} полугодие - окончание`
+                                            }
+                                            value={val}
+                                            onChange={(newValue) => {
+                                                setPeriodEnds((prev) => {
+                                                    const next = [...prev];
+                                                    next[idx] = newValue;
+                                                    return next;
+                                                });
                                             }}
-                                        >
-                                            <DatePicker
-                                                label={
-                                                    formData.grading_mode === "quarter"
-                                                        ? `${idx + 1} четверть`
-                                                        : `${idx + 1} полугодие`
-                                                }
-                                                value={val}
-                                                onChange={(newValue) => {
-                                                    setPeriodEnds((prev) => {
-                                                        const next = [...prev];
-                                                        next[idx] = newValue;
-                                                        return next;
-                                                    });
-                                                }}
-                                                slotProps={{
-                                                    textField: {
-                                                        fullWidth: true,
-                                                        variant: "outlined",
-                                                    },
-                                                }}
-                                            />
-                                        </Stack>
+                                            slotProps={{
+                                                textField: {
+                                                    fullWidth: true,
+                                                    variant: "outlined",
+                                                    required: true,
+                                                },
+                                            }}
+                                        />
                                     ))}
-                                </Stack>
-                            </>
+                                </Box>
+                            </Paper>
                         )}
                     </Stack>
                 </DialogContent>
                 <Divider />
                 <DialogActions sx={{ px: 3, py: 2 }}>
-                    <Button onClick={onClose} color="inherit">
+                    <Button onClick={onClose} color="inherit" size="large">
                         Отмена
                     </Button>
-                    <Button onClick={handleSave} variant="contained" disableElevation>
+                    <Button 
+                        onClick={handleSave} 
+                        variant="contained" 
+                        size="large"
+                        sx={{ minWidth: 120 }}
+                    >
                         Сохранить
                     </Button>
                 </DialogActions>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import {
     Dialog,
     DialogTitle,
@@ -7,16 +7,22 @@ import {
     Button,
     CircularProgress,
     Alert,
-    List,
-    ListItem,
-    ListItemText,
-    FormControl,
-    InputLabel,
-    Select,
-    MenuItem,
     TextField,
     Box,
+    Typography,
+    Paper,
+    Avatar,
+    Divider,
+    Stack,
+    Chip,
+    ToggleButtonGroup,
+    ToggleButton,
 } from "@mui/material";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import CancelIcon from "@mui/icons-material/Cancel";
+import AccessTimeIcon from "@mui/icons-material/AccessTime";
+import FactCheckIcon from "@mui/icons-material/FactCheck";
+import PersonIcon from "@mui/icons-material/Person";
 import {
     getAttendanceForLesson,
     updateLessonAttendance,
@@ -138,7 +144,6 @@ const AttendanceMarkingDialog: React.FC<AttendanceMarkingDialogProps> = ({
                 })
             );
             await updateLessonAttendance(scheduleId, updates);
-            // По требованию: закрываем форму после сохранения
             onClose();
         } catch (err) {
             console.error("Failed to save attendance", err);
@@ -148,90 +153,301 @@ const AttendanceMarkingDialog: React.FC<AttendanceMarkingDialogProps> = ({
         }
     };
 
-    if (!scheduleId || !classId) return null; // Should not happen if used correctly
+    // Статистика посещаемости
+    const stats = useMemo(() => {
+        const present = studentAttendance.filter(
+            (item) => item.status === AttendanceStatus.present
+        ).length;
+        const absent = studentAttendance.filter(
+            (item) => item.status === AttendanceStatus.absent
+        ).length;
+        const late = studentAttendance.filter(
+            (item) => item.status === AttendanceStatus.late
+        ).length;
+        return { present, absent, late, total: studentAttendance.length };
+    }, [studentAttendance]);
+
+    const getStatusColor = (status: AttendanceStatus) => {
+        switch (status) {
+            case AttendanceStatus.present:
+                return "success";
+            case AttendanceStatus.absent:
+                return "error";
+            case AttendanceStatus.late:
+                return "warning";
+            default:
+                return "default";
+        }
+    };
+
+    const getStatusLabel = (status: AttendanceStatus) => {
+        switch (status) {
+            case AttendanceStatus.present:
+                return "Присутствует";
+            case AttendanceStatus.absent:
+                return "Отсутствует";
+            case AttendanceStatus.late:
+                return "Опоздал";
+            default:
+                return status;
+        }
+    };
+
+    if (!scheduleId || !classId) return null;
 
     return (
-        <Dialog open={open} onClose={onClose} fullWidth maxWidth="md">
+        <Dialog 
+            open={open} 
+            onClose={onClose} 
+            fullWidth 
+            maxWidth="lg"
+            PaperProps={{
+                sx: { borderRadius: 2 }
+            }}
+        >
             <DialogTitle>
-                Отметить посещаемость для урока ID: {scheduleId}
-            </DialogTitle>
-            <DialogContent>
-                {loading && (
-                    <Box sx={{ display: "flex", justifyContent: "center" }}>
-                        <CircularProgress />
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                    <FactCheckIcon color="primary" sx={{ fontSize: 32 }} />
+                    <Box>
+                        <Typography variant="h5" component="div" fontWeight={600}>
+                            Отметить посещаемость
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            Урок ID: {scheduleId}
+                        </Typography>
                     </Box>
-                )}
+                </Box>
+            </DialogTitle>
+            <Divider />
+            <DialogContent sx={{ p: 3 }}>
                 {error && (
-                    <Alert severity="error" sx={{ mb: 2 }}>
+                    <Alert severity="error" sx={{ mb: 3 }}>
                         {error}
                     </Alert>
                 )}
 
-                <List>
-                    {studentAttendance.map((item) => (
-                        <ListItem key={item.student.id} divider>
-                            <ListItemText
-                                primary={`${item.student.last_name} ${item.student.first_name} (${item.student.login})`}
-                            />
-                            <FormControl
-                                sx={{ minWidth: 120, mr: 2 }}
-                                size="small"
+                {/* Статистика */}
+                <Paper
+                    elevation={0}
+                    sx={{
+                        p: 2.5,
+                        mb: 3,
+                        border: "1px solid",
+                        borderColor: "divider",
+                        borderRadius: 2,
+                        backgroundColor: "background.default",
+                    }}
+                >
+                    <Typography variant="h6" fontWeight={600} sx={{ mb: 2 }}>
+                        Статистика
+                    </Typography>
+                    <Box
+                        sx={{
+                            display: "grid",
+                            gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
+                            gap: 2,
+                        }}
+                    >
+                        <Box sx={{ textAlign: "center" }}>
+                            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mb: 0.5 }}>
+                                <PersonIcon fontSize="small" color="action" />
+                                <Typography variant="body2" color="text.secondary">
+                                    Всего
+                                </Typography>
+                            </Box>
+                            <Typography variant="h4" fontWeight={600}>
+                                {stats.total}
+                            </Typography>
+                        </Box>
+                        <Box sx={{ textAlign: "center" }}>
+                            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mb: 0.5 }}>
+                                <CheckCircleIcon fontSize="small" color="success" />
+                                <Typography variant="body2" color="text.secondary">
+                                    Присутствуют
+                                </Typography>
+                            </Box>
+                            <Typography variant="h4" fontWeight={600} color="success.main">
+                                {stats.present}
+                            </Typography>
+                        </Box>
+                        <Box sx={{ textAlign: "center" }}>
+                            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mb: 0.5 }}>
+                                <CancelIcon fontSize="small" color="error" />
+                                <Typography variant="body2" color="text.secondary">
+                                    Отсутствуют
+                                </Typography>
+                            </Box>
+                            <Typography variant="h4" fontWeight={600} color="error.main">
+                                {stats.absent}
+                            </Typography>
+                        </Box>
+                        <Box sx={{ textAlign: "center" }}>
+                            <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1, mb: 0.5 }}>
+                                <AccessTimeIcon fontSize="small" color="warning" />
+                                <Typography variant="body2" color="text.secondary">
+                                    Опоздали
+                                </Typography>
+                            </Box>
+                            <Typography variant="h4" fontWeight={600} color="warning.main">
+                                {stats.late}
+                            </Typography>
+                        </Box>
+                    </Box>
+                </Paper>
+
+                {/* Список студентов */}
+                {loading ? (
+                    <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
+                        <CircularProgress size={48} />
+                    </Box>
+                ) : (
+                    <Stack spacing={1.5}>
+                        {studentAttendance.map((item) => (
+                            <Paper
+                                key={item.student.id}
+                                elevation={0}
+                                sx={{
+                                    p: 2,
+                                    border: "1px solid",
+                                    borderColor: "divider",
+                                    borderRadius: 1.5,
+                                    transition: "all 0.2s",
+                                    "&:hover": {
+                                        borderColor: "primary.main",
+                                        backgroundColor: "action.hover",
+                                    },
+                                }}
                             >
-                                <InputLabel>Статус</InputLabel>
-                                <Select
-                                    value={item.status}
-                                    label="Статус"
-                                    onChange={(e) =>
-                                        handleStatusChange(
-                                            item.student.id,
-                                            e.target.value as AttendanceStatus
-                                        )
-                                    }
+                                <Box
+                                    sx={{
+                                        display: "flex",
+                                        alignItems: "flex-start",
+                                        gap: 2,
+                                        flexWrap: { xs: "wrap", md: "nowrap" },
+                                    }}
                                 >
-                                    {Object.values(AttendanceStatus).map(
-                                        (status) => (
-                                            <MenuItem
-                                                key={status}
-                                                value={status}
+                                    {/* Информация о студенте */}
+                                    <Box sx={{ display: "flex", alignItems: "center", gap: 2, minWidth: 250 }}>
+                                        <Avatar
+                                            sx={{
+                                                bgcolor: "primary.main",
+                                                width: 40,
+                                                height: 40,
+                                                fontSize: 14,
+                                                fontWeight: 600,
+                                            }}
+                                        >
+                                            {item.student.first_name?.[0] || "?"}
+                                            {item.student.last_name?.[0] || ""}
+                                        </Avatar>
+                                        <Box>
+                                            <Typography variant="body1" fontWeight={600}>
+                                                {item.student.last_name} {item.student.first_name}
+                                            </Typography>
+                                            <Typography variant="body2" color="text.secondary">
+                                                {item.student.login}
+                                            </Typography>
+                                        </Box>
+                                    </Box>
+
+                                    {/* Статус */}
+                                    <Box sx={{ flexGrow: 1 }}>
+                                        <ToggleButtonGroup
+                                            value={item.status}
+                                            exclusive
+                                            onChange={(_, newStatus) => {
+                                                if (newStatus !== null) {
+                                                    handleStatusChange(item.student.id, newStatus);
+                                                }
+                                            }}
+                                            size="small"
+                                            fullWidth
+                                            sx={{ maxWidth: 400 }}
+                                        >
+                                            <ToggleButton 
+                                                value={AttendanceStatus.present}
+                                                sx={{
+                                                    "&.Mui-selected": {
+                                                        bgcolor: "success.main",
+                                                        color: "white",
+                                                        "&:hover": {
+                                                            bgcolor: "success.dark",
+                                                        },
+                                                    },
+                                                }}
                                             >
-                                                {status ===
-                                                AttendanceStatus.present
-                                                    ? "Присутствует"
-                                                    : status ===
-                                                      AttendanceStatus.absent
-                                                    ? "Отсутствует"
-                                                    : "Опоздал"}
-                                            </MenuItem>
-                                        )
-                                    )}
-                                </Select>
-                            </FormControl>
-                            {(item.status === AttendanceStatus.absent ||
-                                item.status === AttendanceStatus.late) && (
-                                <TextField
-                                    label="Причина"
-                                    variant="outlined"
-                                    size="small"
-                                    value={item.reason}
-                                    onChange={(e) =>
-                                        handleReasonChange(
-                                            item.student.id,
-                                            e.target.value
-                                        )
-                                    }
-                                    sx={{ width: 200 }}
-                                />
-                            )}
-                        </ListItem>
-                    ))}
-                </List>
+                                                <CheckCircleIcon sx={{ mr: 0.5, fontSize: 18 }} />
+                                                Присутствует
+                                            </ToggleButton>
+                                            <ToggleButton 
+                                                value={AttendanceStatus.late}
+                                                sx={{
+                                                    "&.Mui-selected": {
+                                                        bgcolor: "warning.main",
+                                                        color: "white",
+                                                        "&:hover": {
+                                                            bgcolor: "warning.dark",
+                                                        },
+                                                    },
+                                                }}
+                                            >
+                                                <AccessTimeIcon sx={{ mr: 0.5, fontSize: 18 }} />
+                                                Опоздал
+                                            </ToggleButton>
+                                            <ToggleButton 
+                                                value={AttendanceStatus.absent}
+                                                sx={{
+                                                    "&.Mui-selected": {
+                                                        bgcolor: "error.main",
+                                                        color: "white",
+                                                        "&:hover": {
+                                                            bgcolor: "error.dark",
+                                                        },
+                                                    },
+                                                }}
+                                            >
+                                                <CancelIcon sx={{ mr: 0.5, fontSize: 18 }} />
+                                                Отсутствует
+                                            </ToggleButton>
+                                        </ToggleButtonGroup>
+                                    </Box>
+                                </Box>
+
+                                {/* Поле для причины */}
+                                {(item.status === AttendanceStatus.absent ||
+                                    item.status === AttendanceStatus.late) && (
+                                    <Box sx={{ mt: 2 }}>
+                                        <TextField
+                                            label="Причина"
+                                            placeholder="Укажите причину..."
+                                            fullWidth
+                                            size="small"
+                                            value={item.reason || ""}
+                                            onChange={(e) =>
+                                                handleReasonChange(
+                                                    item.student.id,
+                                                    e.target.value
+                                                )
+                                            }
+                                        />
+                                    </Box>
+                                )}
+                            </Paper>
+                        ))}
+                    </Stack>
+                )}
             </DialogContent>
-            <DialogActions>
-                <Button onClick={onClose}>Отмена</Button>
+            <Divider />
+            <DialogActions sx={{ px: 3, py: 2 }}>
+                <Button onClick={onClose} color="inherit" size="large">
+                    Отмена
+                </Button>
                 <Button
                     onClick={handleSave}
                     variant="contained"
                     disabled={loading}
+                    size="large"
+                    sx={{ minWidth: 120 }}
                 >
                     Сохранить
                 </Button>

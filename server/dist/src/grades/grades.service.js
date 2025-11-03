@@ -30,6 +30,37 @@ let GradesService = class GradesService {
         if (Number.isNaN(parsedDate.getTime())) {
             throw new common_1.BadRequestException('Invalid date');
         }
+        const existingGradeWhere = {
+            student_id,
+            subject_id,
+            grade_type,
+        };
+        if (schedule_id) {
+            existingGradeWhere.schedule_id = schedule_id;
+        }
+        else {
+            const startOfDay = new Date(parsedDate);
+            startOfDay.setHours(0, 0, 0, 0);
+            const endOfDay = new Date(parsedDate);
+            endOfDay.setHours(23, 59, 59, 999);
+            existingGradeWhere.date = {
+                gte: startOfDay,
+                lte: endOfDay,
+            };
+        }
+        const existingGrade = await this.prisma.grade.findFirst({
+            where: existingGradeWhere,
+        });
+        if (existingGrade) {
+            return this.prisma.grade.update({
+                where: { id: existingGrade.id },
+                data: {
+                    grade: rest.grade,
+                    comment: rest.comment ?? null,
+                    teacher_id,
+                },
+            });
+        }
         const studentEnrollments = await this.prisma.studentClassEnrollment.findMany({
             where: { student_id },
         });

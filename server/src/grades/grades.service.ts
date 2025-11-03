@@ -33,6 +33,44 @@ export class GradesService {
       throw new BadRequestException('Invalid date');
     }
 
+    // Check if grade already exists for this student, subject, date and schedule
+    // If it exists, update it instead of creating a new one
+    const existingGradeWhere: any = {
+      student_id,
+      subject_id,
+      grade_type,
+    };
+    
+    if (schedule_id) {
+      existingGradeWhere.schedule_id = schedule_id;
+    } else {
+      // If no schedule_id, match by date (normalize to day)
+      const startOfDay = new Date(parsedDate);
+      startOfDay.setHours(0, 0, 0, 0);
+      const endOfDay = new Date(parsedDate);
+      endOfDay.setHours(23, 59, 59, 999);
+      existingGradeWhere.date = {
+        gte: startOfDay,
+        lte: endOfDay,
+      };
+    }
+
+    const existingGrade = await this.prisma.grade.findFirst({
+      where: existingGradeWhere,
+    });
+
+    if (existingGrade) {
+      // Update existing grade
+      return this.prisma.grade.update({
+        where: { id: existingGrade.id },
+        data: {
+          grade: rest.grade,
+          comment: rest.comment ?? null,
+          teacher_id,
+        },
+      });
+    }
+
     // Resolve class via teacher assignment and student enrollment
     const studentEnrollments =
       await this.prisma.studentClassEnrollment.findMany({

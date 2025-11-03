@@ -6,35 +6,41 @@ import {
     DialogActions,
     Button,
     TextField,
-    List,
-    ListItem,
-    ListItemText,
-    IconButton,
     Typography,
     Box,
     CircularProgress,
     Alert,
+    Paper,
+    Avatar,
+    Divider,
+    Stack,
+    Chip,
+    InputAdornment,
 } from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
-import AddIcon from "@mui/icons-material/Add";
+import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import FamilyRestroomIcon from "@mui/icons-material/FamilyRestroom";
+import SearchIcon from "@mui/icons-material/Search";
 import {
     getParentsOfStudent,
     linkParentToStudent,
     unlinkParentFromStudent,
     searchParents,
 } from "../../services/parentStudentLinkService";
-import type { User } from "../../types/models"; // Assuming you have a User type defined
+import type { User } from "../../types/models";
 
 interface ParentLinkDialogProps {
     open: boolean;
     onClose: () => void;
     studentId: number | null;
+    studentName?: string;
 }
 
 const ParentLinkDialog: React.FC<ParentLinkDialogProps> = ({
     open,
     onClose,
     studentId,
+    studentName,
 }) => {
     const [linkedParents, setLinkedParents] = useState<User[]>([]);
     const [searchQuery, setSearchQuery] = useState<string>("");
@@ -119,95 +125,250 @@ const ParentLinkDialog: React.FC<ParentLinkDialogProps> = ({
         }
     };
 
-    if (!studentId) return null; // Should not happen if used correctly
+    const renderParentCard = (parent: User, onAction: () => void, actionIcon: React.ReactNode, actionLabel: string, actionColor: "success" | "error") => {
+        const fullName = `${parent.last_name} ${parent.first_name}`;
+        
+        return (
+            <Paper
+                key={parent.id}
+                elevation={0}
+                sx={{
+                    p: 2,
+                    border: "1px solid",
+                    borderColor: "divider",
+                    borderRadius: 1.5,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 2,
+                    transition: "all 0.2s",
+                    "&:hover": {
+                        borderColor: "primary.main",
+                        backgroundColor: "action.hover",
+                    },
+                }}
+            >
+                <Avatar
+                    sx={{
+                        bgcolor: "secondary.main",
+                        width: 40,
+                        height: 40,
+                        fontSize: 14,
+                        fontWeight: 600,
+                    }}
+                >
+                    {parent.first_name?.[0] || "?"}
+                    {parent.last_name?.[0] || ""}
+                </Avatar>
+                <Box sx={{ flexGrow: 1 }}>
+                    <Typography variant="body1" fontWeight={600}>
+                        {fullName}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        {parent.login}
+                    </Typography>
+                </Box>
+                <Button
+                    variant="outlined"
+                    color={actionColor}
+                    size="small"
+                    startIcon={actionIcon}
+                    onClick={onAction}
+                    sx={{ minWidth: 110 }}
+                >
+                    {actionLabel}
+                </Button>
+            </Paper>
+        );
+    };
+
+    if (!studentId) return null;
 
     return (
-        <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+        <Dialog 
+            open={open} 
+            onClose={onClose} 
+            fullWidth 
+            maxWidth="md"
+            PaperProps={{
+                sx: { borderRadius: 2 }
+            }}
+        >
             <DialogTitle>
-                Управление родителями для ученика ID: {studentId}
-            </DialogTitle>
-            <DialogContent>
-                {loading && (
-                    <Box sx={{ display: "flex", justifyContent: "center" }}>
-                        <CircularProgress />
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                    <FamilyRestroomIcon color="primary" sx={{ fontSize: 32 }} />
+                    <Box>
+                        <Typography variant="h5" component="div" fontWeight={600}>
+                            Управление родителями
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            {studentName ? `Ученик: ${studentName}` : `ID ученика: ${studentId}`}
+                        </Typography>
                     </Box>
-                )}
-                {error && <Alert severity="error">{error}</Alert>}
-
-                <Typography variant="h6" sx={{ mt: 2 }}>
-                    Привязанные родители:
-                </Typography>
-                {linkedParents.length === 0 && !loading && (
-                    <Typography>Нет привязанных родителей.</Typography>
-                )}
-                <List>
-                    {linkedParents.map((parent) => (
-                        <ListItem
-                            key={parent.id}
-                            secondaryAction={
-                                <IconButton
-                                    edge="end"
-                                    aria-label="delete"
-                                    onClick={() =>
-                                        handleUnlinkParent(parent.id)
-                                    }
-                                >
-                                    <DeleteIcon />
-                                </IconButton>
-                            }
-                        >
-                            <ListItemText
-                                primary={`${parent.last_name} ${parent.first_name} (${parent.login})`}
-                            />
-                        </ListItem>
-                    ))}
-                </List>
-
-                <Typography variant="h6" sx={{ mt: 3 }}>
-                    Найти и привязать родителя:
-                </Typography>
-                <Box sx={{ display: "flex", gap: 1, mt: 1 }}>
-                    <TextField
-                        fullWidth
-                        label="Поиск по логину, имени или фамилии"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        onKeyPress={(e) => {
-                            if (e.key === "Enter") handleSearch();
-                        }}
-                    />
-                    <Button
-                        variant="contained"
-                        onClick={handleSearch}
-                        disabled={loading}
-                    >
-                        Найти
-                    </Button>
                 </Box>
+            </DialogTitle>
+            <Divider />
+            <DialogContent sx={{ p: 3 }}>
+                {error && (
+                    <Alert severity="error" sx={{ mb: 3 }}>
+                        {error}
+                    </Alert>
+                )}
 
-                <List sx={{ mt: 2 }}>
-                    {searchResults.map((parent) => (
-                        <ListItem
-                            key={parent.id}
-                            secondaryAction={
-                                <IconButton
-                                    edge="end"
-                                    aria-label="add"
-                                    onClick={() => handleLinkParent(parent.id)}
-                                >
-                                    <AddIcon />
-                                </IconButton>
-                            }
-                        >
-                            <ListItemText
-                                primary={`${parent.last_name} ${parent.first_name} (${parent.login})`}
+                <Stack spacing={3}>
+                    {/* Привязанные родители */}
+                    <Paper
+                        elevation={0}
+                        sx={{
+                            p: 2.5,
+                            border: "1px solid",
+                            borderColor: "divider",
+                            borderRadius: 2,
+                        }}
+                    >
+                        <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2.5 }}>
+                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                                <FamilyRestroomIcon color="primary" fontSize="small" />
+                                <Typography variant="h6" fontWeight={600}>
+                                    Привязанные родители
+                                </Typography>
+                            </Box>
+                            <Chip
+                                label={linkedParents.length}
+                                size="small"
+                                color="primary"
                             />
-                        </ListItem>
-                    ))}
-                </List>
+                        </Box>
+
+                        {loading ? (
+                            <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
+                                <CircularProgress size={40} />
+                            </Box>
+                        ) : linkedParents.length === 0 ? (
+                            <Box
+                                sx={{
+                                    textAlign: "center",
+                                    py: 4,
+                                    color: "text.secondary",
+                                }}
+                            >
+                                <FamilyRestroomIcon
+                                    sx={{ fontSize: 64, opacity: 0.3, mb: 2 }}
+                                />
+                                <Typography variant="body1">
+                                    Нет привязанных родителей
+                                </Typography>
+                                <Typography variant="body2">
+                                    Используйте поиск ниже, чтобы добавить родителя
+                                </Typography>
+                            </Box>
+                        ) : (
+                            <Stack spacing={1.5}>
+                                {linkedParents.map((parent) =>
+                                    renderParentCard(
+                                        parent,
+                                        () => handleUnlinkParent(parent.id),
+                                        <DeleteIcon />,
+                                        "Удалить",
+                                        "error"
+                                    )
+                                )}
+                            </Stack>
+                        )}
+                    </Paper>
+
+                    {/* Поиск и добавление родителя */}
+                    <Paper
+                        elevation={0}
+                        sx={{
+                            p: 2.5,
+                            border: "1px solid",
+                            borderColor: "divider",
+                            borderRadius: 2,
+                            backgroundColor: "background.default",
+                        }}
+                    >
+                        <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2.5 }}>
+                            <SearchIcon color="primary" fontSize="small" />
+                            <Typography variant="h6" fontWeight={600}>
+                                Найти и привязать родителя
+                            </Typography>
+                        </Box>
+
+                        <TextField
+                            fullWidth
+                            label="Поиск по логину, имени или фамилии"
+                            placeholder="Начните вводить для поиска..."
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            onKeyPress={(e) => {
+                                if (e.key === "Enter") handleSearch();
+                            }}
+                            InputProps={{
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <SearchIcon />
+                                    </InputAdornment>
+                                ),
+                                endAdornment: (
+                                    <InputAdornment position="end">
+                                        <Button
+                                            variant="contained"
+                                            onClick={handleSearch}
+                                            disabled={loading || !searchQuery}
+                                            sx={{ minWidth: 100 }}
+                                        >
+                                            Найти
+                                        </Button>
+                                    </InputAdornment>
+                                ),
+                            }}
+                        />
+
+                        {searchResults.length > 0 && (
+                            <Box sx={{ mt: 2.5 }}>
+                                <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 1.5 }}>
+                                    Результаты поиска ({searchResults.length})
+                                </Typography>
+                                <Stack spacing={1.5}>
+                                    {searchResults.map((parent) =>
+                                        renderParentCard(
+                                            parent,
+                                            () => handleLinkParent(parent.id),
+                                            <PersonAddIcon />,
+                                            "Привязать",
+                                            "success"
+                                        )
+                                    )}
+                                </Stack>
+                            </Box>
+                        )}
+
+                        {searchQuery && searchResults.length === 0 && !loading && (
+                            <Box
+                                sx={{
+                                    textAlign: "center",
+                                    py: 3,
+                                    mt: 2,
+                                    color: "text.secondary",
+                                }}
+                            >
+                                <Typography variant="body2">
+                                    Родители не найдены. Попробуйте изменить запрос.
+                                </Typography>
+                            </Box>
+                        )}
+                    </Paper>
+                </Stack>
             </DialogContent>
-            <DialogActions>
-                <Button onClick={onClose}>Закрыть</Button>
+            <Divider />
+            <DialogActions sx={{ px: 3, py: 2 }}>
+                <Button 
+                    onClick={onClose}
+                    variant="contained"
+                    size="large"
+                >
+                    Закрыть
+                </Button>
             </DialogActions>
         </Dialog>
     );

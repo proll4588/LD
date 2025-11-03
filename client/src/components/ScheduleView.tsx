@@ -29,6 +29,8 @@ import HomeworkDialog from "./HomeworkDialog";
 import AttendanceMarkingDialog from "./teacher/AttendanceMarkingDialog";
 import AssignmentIcon from "@mui/icons-material/Assignment";
 import EventAvailableIcon from "@mui/icons-material/EventAvailable";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import RadioButtonUncheckedIcon from "@mui/icons-material/RadioButtonUnchecked";
 import type { Schedule as ScheduleItem } from "../types/models";
 
 interface DaySchedule {
@@ -477,7 +479,14 @@ const ScheduleView = () => {
                                                                 }
                                                             </Typography>
                                                         )}
-                                                        <Box sx={{ mt: 1 }}>
+                                                        <Box 
+                                                            sx={{ 
+                                                                mt: 1,
+                                                                display: "flex",
+                                                                flexWrap: "wrap",
+                                                                gap: 0.5,
+                                                            }}
+                                                        >
                                                             {lesson.homework &&
                                                             lesson.homework
                                                                 .length > 0 ? (
@@ -560,6 +569,37 @@ const ScheduleView = () => {
                                                                     }}
                                                                 />
                                                             )}
+                                                            
+                                                            {/* Индикатор посещаемости для учителя */}
+                                                            {user?.role === "teacher" && (
+                                                                lesson.attendance && lesson.attendance.length > 0 ? (
+                                                                    <Tooltip title="Посещаемость отмечена">
+                                                                        <Chip
+                                                                            icon={<CheckCircleIcon />}
+                                                                            label="Посещ. ✓"
+                                                                            size="small"
+                                                                            color="success"
+                                                                            sx={{
+                                                                                fontSize: "0.65rem",
+                                                                            }}
+                                                                        />
+                                                                    </Tooltip>
+                                                                ) : (
+                                                                    <Tooltip title="Посещаемость не отмечена">
+                                                                        <Chip
+                                                                            icon={<RadioButtonUncheckedIcon />}
+                                                                            label="Посещ."
+                                                                            size="small"
+                                                                            variant="outlined"
+                                                                            color="default"
+                                                                            sx={{
+                                                                                fontSize: "0.65rem",
+                                                                                opacity: 0.6,
+                                                                            }}
+                                                                        />
+                                                                    </Tooltip>
+                                                                )
+                                                            )}
                                                         </Box>
                                                         {user?.role ===
                                                             "teacher" && (
@@ -571,38 +611,40 @@ const ScheduleView = () => {
                                                                     gap: 0.5,
                                                                 }}
                                                             >
-                                                                <IconButton
-                                                                    size="small"
-                                                                    onClick={() =>
-                                                                        handleOpenHomeworkDialog(
-                                                                            lesson
-                                                                        )
-                                                                    }
-                                                                    sx={{
-                                                                        p: 0.5,
-                                                                    }}
-                                                                    title="Домашнее задание"
-                                                                >
-                                                                    <AssignmentIcon fontSize="small" />
-                                                                </IconButton>
-                                                                {lesson
-                                                                    .assignment
-                                                                    ?.class
-                                                                    ?.id && (
+                                                                <Tooltip title="Управление домашним заданием" arrow>
                                                                     <IconButton
                                                                         size="small"
                                                                         onClick={() =>
-                                                                            handleOpenAttendanceMarkingDialog(
+                                                                            handleOpenHomeworkDialog(
                                                                                 lesson
                                                                             )
                                                                         }
                                                                         sx={{
                                                                             p: 0.5,
                                                                         }}
-                                                                        title="Посещаемость"
                                                                     >
-                                                                        <EventAvailableIcon fontSize="small" />
+                                                                        <AssignmentIcon fontSize="small" />
                                                                     </IconButton>
+                                                                </Tooltip>
+                                                                {lesson
+                                                                    .assignment
+                                                                    ?.class
+                                                                    ?.id && (
+                                                                    <Tooltip title="Отметить посещаемость" arrow>
+                                                                        <IconButton
+                                                                            size="small"
+                                                                            onClick={() =>
+                                                                                handleOpenAttendanceMarkingDialog(
+                                                                                    lesson
+                                                                                )
+                                                                            }
+                                                                            sx={{
+                                                                                p: 0.5,
+                                                                            }}
+                                                                        >
+                                                                            <EventAvailableIcon fontSize="small" />
+                                                                        </IconButton>
+                                                                    </Tooltip>
                                                                 )}
                                                             </Box>
                                                         )}

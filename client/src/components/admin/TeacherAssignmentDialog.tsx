@@ -5,21 +5,22 @@ import {
     DialogContent,
     DialogTitle,
     Button,
-    List,
-    ListItem,
-    ListItemText,
-    IconButton,
     Typography,
     CircularProgress,
     Box,
-    Select,
-    MenuItem,
-    FormControl,
-    InputLabel,
-    type SelectChangeEvent,
+    Autocomplete,
+    TextField,
+    Paper,
+    Chip,
+    Avatar,
+    Divider,
+    Stack,
+    Alert,
 } from "@mui/material";
-import Grid from "@mui/material/GridLegacy";
 import DeleteIcon from "@mui/icons-material/Delete";
+import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import SchoolIcon from "@mui/icons-material/School";
+import MenuBookIcon from "@mui/icons-material/MenuBook";
 import { getUsers } from "../../services/userService";
 import { getSubjects } from "../../services/subjectService";
 import {
@@ -46,11 +47,10 @@ const TeacherAssignmentDialog = ({ open, onClose, classItem }: Props) => {
     );
     const [allTeachers, setAllTeachers] = useState<User[]>([]);
     const [allSubjects, setAllSubjects] = useState<Subject[]>([]);
-    const [newAssignment, setNewAssignment] = useState({
-        teacher_id: 0,
-        subject_id: 0,
-    });
+    const [selectedTeacher, setSelectedTeacher] = useState<User | null>(null);
+    const [selectedSubject, setSelectedSubject] = useState<Subject | null>(null);
     const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState<string>("");
 
     const fetchData = async () => {
         if (!classItem) return;
@@ -79,135 +79,338 @@ const TeacherAssignmentDialog = ({ open, onClose, classItem }: Props) => {
     }, [open, classItem]);
 
     const handleAssign = async () => {
-        if (
-            !classItem ||
-            !newAssignment.teacher_id ||
-            !newAssignment.subject_id
-        )
+        if (!classItem || !selectedTeacher || !selectedSubject) return;
+        
+        // Проверка на дублирование
+        const isDuplicate = assignments.some(
+            (a) =>
+                a.teacher.id === selectedTeacher.id &&
+                a.subject.id === selectedSubject.id
+        );
+
+        if (isDuplicate) {
+            setError(
+                "Этот учитель уже назначен на данный предмет в этом классе"
+            );
             return;
+        }
+
         try {
+            setError("");
             await assignTeacher(
                 classItem.id,
-                newAssignment.teacher_id,
-                newAssignment.subject_id
+                selectedTeacher.id,
+                selectedSubject.id
             );
-            setNewAssignment({ teacher_id: 0, subject_id: 0 });
-            fetchData(); // Refresh list
+            setSelectedTeacher(null);
+            setSelectedSubject(null);
+            fetchData();
         } catch (error) {
             console.error("Failed to assign teacher", error);
+            setError("Не удалось назначить учителя");
         }
     };
 
     const handleUnassign = async (assignmentId: number) => {
         if (!classItem) return;
         try {
+            setError("");
             await unassignTeacher(classItem.id, assignmentId);
-            fetchData(); // Refresh list
+            fetchData();
         } catch (error) {
             console.error("Failed to unassign teacher", error);
+            setError("Не удалось удалить назначение");
         }
     };
 
-    const handleFormChange = (e: SelectChangeEvent<number>) => {
-        const { name, value } = e.target;
-        setNewAssignment((prev) => ({ ...prev, [name]: value as number }));
-    };
-
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+        <Dialog 
+            open={open} 
+            onClose={onClose} 
+            maxWidth="lg" 
+            fullWidth
+            PaperProps={{
+                sx: {
+                    borderRadius: 2,
+                }
+            }}
+        >
             <DialogTitle>
-                Управление учителями в классе "{classItem?.name}"
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                    <SchoolIcon color="primary" sx={{ fontSize: 32 }} />
+                    <Box>
+                        <Typography variant="h5" component="div" fontWeight={600}>
+                            Управление учителями
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            Класс: {classItem?.name}
+                        </Typography>
+                    </Box>
+                </Box>
             </DialogTitle>
-            <DialogContent>
+            <Divider />
+            <DialogContent sx={{ p: 3 }}>
                 {isLoading ? (
                     <Box
                         sx={{
                             display: "flex",
                             justifyContent: "center",
-                            my: 4,
+                            alignItems: "center",
+                            minHeight: 300,
                         }}
                     >
-                        <CircularProgress />
+                        <CircularProgress size={48} />
                     </Box>
                 ) : (
-                    <Grid container spacing={4} sx={{ mt: 1 }}>
-                        <Grid xs={12} md={6}>
-                            <Typography variant="h6">
-                                Новое назначение
-                            </Typography>
-                            <FormControl fullWidth sx={{ mt: 2 }}>
-                                <InputLabel>Учитель</InputLabel>
-                                <Select
-                                    name="teacher_id"
-                                    value={newAssignment.teacher_id}
-                                    label="Учитель"
-                                    onChange={handleFormChange}
-                                >
-                                    {allTeachers.map((t: User) => (
-                                        <MenuItem
-                                            key={t.id}
-                                            value={t.id}
-                                        >{`${t.last_name} ${t.first_name}`}</MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
-                            <FormControl fullWidth sx={{ mt: 2 }}>
-                                <InputLabel>Предмет</InputLabel>
-                                <Select
-                                    name="subject_id"
-                                    value={newAssignment.subject_id}
-                                    label="Предмет"
-                                    onChange={handleFormChange}
-                                >
-                                    {allSubjects.map((s: Subject) => (
-                                        <MenuItem key={s.id} value={s.id}>
-                                            {s.name}
-                                        </MenuItem>
-                                    ))}
-                                </Select>
-                            </FormControl>
-                            <Button
-                                variant="contained"
-                                sx={{ mt: 2 }}
-                                onClick={handleAssign}
+                    <Box
+                        sx={{
+                            display: "flex",
+                            flexDirection: { xs: "column", md: "row" },
+                            gap: 3,
+                        }}
+                    >
+                        {/* Форма добавления */}
+                        <Box sx={{ flex: { xs: "1 1 100%", md: "0 0 40%" } }}>
+                            <Paper
+                                elevation={0}
+                                sx={{
+                                    p: 3,
+                                    border: "1px solid",
+                                    borderColor: "divider",
+                                    borderRadius: 2,
+                                    backgroundColor: "background.default",
+                                    height: "100%",
+                                }}
                             >
-                                Назначить
-                            </Button>
-                        </Grid>
-                        <Grid xs={12} md={6}>
-                            <Typography variant="h6">
-                                Текущие назначения
-                            </Typography>
-                            <List dense>
-                                {assignments.map(
-                                    (ass: TeacherSubjectAssignment) => (
-                                        <ListItem
-                                            key={ass.id}
-                                            secondaryAction={
-                                                <IconButton
-                                                    edge="end"
-                                                    onClick={() =>
-                                                        handleUnassign(ass.id)
-                                                    }
-                                                >
-                                                    <DeleteIcon color="error" />
-                                                </IconButton>
-                                            }
-                                        >
-                                            <ListItemText
-                                                primary={`${ass.teacher.last_name} ${ass.teacher.first_name}`}
-                                                secondary={ass.subject.name}
-                                            />
-                                        </ListItem>
-                                    )
+                                <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 3 }}>
+                                    <PersonAddIcon color="primary" />
+                                    <Typography variant="h6" fontWeight={600}>
+                                        Назначить учителя
+                                    </Typography>
+                                </Box>
+                                
+                                {error && (
+                                    <Alert severity="error" sx={{ mb: 2 }}>
+                                        {error}
+                                    </Alert>
                                 )}
-                            </List>
-                        </Grid>
-                    </Grid>
+
+                                <Stack spacing={2.5}>
+                                    <Autocomplete
+                                        value={selectedTeacher}
+                                        onChange={(_, newValue) => {
+                                            setSelectedTeacher(newValue);
+                                            setError("");
+                                        }}
+                                        options={allTeachers}
+                                        getOptionLabel={(option) =>
+                                            `${option.last_name} ${option.first_name}`
+                                        }
+                                        renderInput={(params) => (
+                                            <TextField
+                                                {...params}
+                                                label="Выберите учителя"
+                                                placeholder="Начните вводить имя..."
+                                                required
+                                            />
+                                        )}
+                                        renderOption={(props, option) => (
+                                            <Box component="li" {...props}>
+                                                <Avatar
+                                                    sx={{
+                                                        width: 32,
+                                                        height: 32,
+                                                        mr: 1.5,
+                                                        bgcolor: "primary.main",
+                                                        fontSize: 14,
+                                                    }}
+                                                >
+                                                    {option.first_name[0]}
+                                                    {option.last_name[0]}
+                                                </Avatar>
+                                                <Typography>
+                                                    {option.last_name} {option.first_name}
+                                                </Typography>
+                                            </Box>
+                                        )}
+                                        noOptionsText="Учителя не найдены"
+                                    />
+
+                                    <Autocomplete
+                                        value={selectedSubject}
+                                        onChange={(_, newValue) => {
+                                            setSelectedSubject(newValue);
+                                            setError("");
+                                        }}
+                                        options={allSubjects}
+                                        getOptionLabel={(option) => option.name}
+                                        renderInput={(params) => (
+                                            <TextField
+                                                {...params}
+                                                label="Выберите предмет"
+                                                placeholder="Начните вводить название..."
+                                                required
+                                            />
+                                        )}
+                                        renderOption={(props, option) => (
+                                            <Box component="li" {...props}>
+                                                <MenuBookIcon
+                                                    sx={{ mr: 1.5, color: "text.secondary" }}
+                                                />
+                                                <Typography>{option.name}</Typography>
+                                            </Box>
+                                        )}
+                                        noOptionsText="Предметы не найдены"
+                                    />
+
+                                    <Button
+                                        variant="contained"
+                                        size="large"
+                                        onClick={handleAssign}
+                                        disabled={!selectedTeacher || !selectedSubject}
+                                        startIcon={<PersonAddIcon />}
+                                        sx={{ 
+                                            mt: 1,
+                                            py: 1.5,
+                                            fontWeight: 600,
+                                        }}
+                                    >
+                                        Назначить
+                                    </Button>
+                                </Stack>
+                            </Paper>
+                        </Box>
+
+                        {/* Список назначений */}
+                        <Box sx={{ flex: { xs: "1 1 100%", md: "1 1 60%" } }}>
+                            <Paper
+                                elevation={0}
+                                sx={{
+                                    p: 3,
+                                    border: "1px solid",
+                                    borderColor: "divider",
+                                    borderRadius: 2,
+                                    height: "100%",
+                                }}
+                            >
+                                <Typography variant="h6" fontWeight={600} sx={{ mb: 3 }}>
+                                    Текущие назначения
+                                    <Chip
+                                        label={assignments.length}
+                                        size="small"
+                                        color="primary"
+                                        sx={{ ml: 1.5 }}
+                                    />
+                                </Typography>
+
+                                {assignments.length === 0 ? (
+                                    <Box
+                                        sx={{
+                                            textAlign: "center",
+                                            py: 6,
+                                            color: "text.secondary",
+                                        }}
+                                    >
+                                        <SchoolIcon
+                                            sx={{ fontSize: 64, opacity: 0.3, mb: 2 }}
+                                        />
+                                        <Typography variant="body1">
+                                            Пока нет назначенных учителей
+                                        </Typography>
+                                        <Typography variant="body2">
+                                            Добавьте первого учителя для этого класса
+                                        </Typography>
+                                    </Box>
+                                ) : (
+                                    <Stack spacing={1.5}>
+                                        {assignments.map((ass: TeacherSubjectAssignment) => (
+                                            <Paper
+                                                key={ass.id}
+                                                elevation={0}
+                                                sx={{
+                                                    p: 2,
+                                                    border: "1px solid",
+                                                    borderColor: "divider",
+                                                    borderRadius: 1.5,
+                                                    display: "flex",
+                                                    alignItems: "center",
+                                                    gap: 2,
+                                                    transition: "all 0.2s",
+                                                    "&:hover": {
+                                                        borderColor: "primary.main",
+                                                        backgroundColor: "action.hover",
+                                                    },
+                                                }}
+                                            >
+                                                <Avatar
+                                                    sx={{
+                                                        bgcolor: "primary.main",
+                                                        width: 48,
+                                                        height: 48,
+                                                        fontWeight: 600,
+                                                    }}
+                                                >
+                                                    {ass.teacher.first_name[0]}
+                                                    {ass.teacher.last_name[0]}
+                                                </Avatar>
+                                                <Box sx={{ flexGrow: 1 }}>
+                                                    <Typography
+                                                        variant="body1"
+                                                        fontWeight={600}
+                                                    >
+                                                        {ass.teacher.last_name}{" "}
+                                                        {ass.teacher.first_name}
+                                                    </Typography>
+                                                    <Box
+                                                        sx={{
+                                                            display: "flex",
+                                                            alignItems: "center",
+                                                            gap: 0.5,
+                                                            mt: 0.5,
+                                                        }}
+                                                    >
+                                                        <MenuBookIcon
+                                                            sx={{
+                                                                fontSize: 16,
+                                                                color: "text.secondary",
+                                                            }}
+                                                        />
+                                                        <Typography
+                                                            variant="body2"
+                                                            color="text.secondary"
+                                                        >
+                                                            {ass.subject.name}
+                                                        </Typography>
+                                                    </Box>
+                                                </Box>
+                                                <Button
+                                                    variant="outlined"
+                                                    color="error"
+                                                    size="small"
+                                                    startIcon={<DeleteIcon />}
+                                                    onClick={() => handleUnassign(ass.id)}
+                                                    sx={{ minWidth: 120 }}
+                                                >
+                                                    Удалить
+                                                </Button>
+                                            </Paper>
+                                        ))}
+                                    </Stack>
+                                )}
+                            </Paper>
+                        </Box>
+                    </Box>
                 )}
             </DialogContent>
-            <DialogActions>
-                <Button onClick={onClose}>Закрыть</Button>
+            <Divider />
+            <DialogActions sx={{ px: 3, py: 2 }}>
+                <Button 
+                    onClick={onClose} 
+                    variant="contained"
+                    size="large"
+                >
+                    Закрыть
+                </Button>
             </DialogActions>
         </Dialog>
     );

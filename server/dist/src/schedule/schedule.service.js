@@ -121,6 +121,7 @@ let ScheduleService = class ScheduleService {
                         },
                     },
                 },
+                attendance: true,
             },
         });
         const toLocalDayKey = (d) => {

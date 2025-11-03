@@ -605,10 +605,10 @@ const TeacherGradebookPage = () => {
                 initialComment={
                     selectedCell
                         ? pendingComments[selectedCell.studentId]?.[
-                              selectedCell.dateKey
+                              `${selectedCell.dateKey}_${selectedCell.lessonNumber}`
                           ] ??
                           data?.comments?.[selectedCell.studentId]?.[
-                              selectedCell.dateKey
+                              `${selectedCell.dateKey}_${selectedCell.lessonNumber}`
                           ] ??
                           ""
                         : ""

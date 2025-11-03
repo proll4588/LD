@@ -1,23 +1,27 @@
-import { useEffect, useState, useMemo, type ReactNode } from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
     Dialog,
     DialogActions,
     DialogContent,
     DialogTitle,
     Button,
-    List,
-    ListItem,
-    ListItemText,
-    IconButton,
     Typography,
     CircularProgress,
     Box,
     Alert,
     Snackbar,
+    Paper,
+    Chip,
+    Avatar,
+    Divider,
+    Stack,
+    TextField,
+    InputAdornment,
 } from "@mui/material";
-import Grid from "@mui/material/GridLegacy"; // Correct import for Grid v2
-import AddCircleIcon from "@mui/icons-material/AddCircle";
-import RemoveCircleIcon from "@mui/icons-material/RemoveCircle";
+import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import PersonRemoveIcon from "@mui/icons-material/PersonRemove";
+import SchoolIcon from "@mui/icons-material/School";
+import SearchIcon from "@mui/icons-material/Search";
 import { getUsers } from "../../services/userService";
 import {
     getEnrolledStudents,
@@ -32,17 +36,14 @@ interface Props {
     classItem: Class | null;
 }
 
-interface Action {
-    handler: (studentId: number) => void;
-    icon: ReactNode;
-}
-
 const EnrollmentDialog = ({ open, onClose, classItem }: Props) => {
     const [enrolled, setEnrolled] = useState<User[]>([]);
     const [allStudents, setAllStudents] = useState<User[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [success, setSuccess] = useState<string | null>(null);
+    const [searchAvailable, setSearchAvailable] = useState("");
+    const [searchEnrolled, setSearchEnrolled] = useState("");
 
     const fetchStudents = async () => {
         if (!classItem) return;
@@ -75,8 +76,26 @@ const EnrollmentDialog = ({ open, onClose, classItem }: Props) => {
 
     const availableStudents = useMemo(() => {
         const enrolledIds = new Set(enrolled.map((s) => s.id));
-        return allStudents.filter((s) => !enrolledIds.has(s.id));
-    }, [allStudents, enrolled]);
+        const available = allStudents.filter((s) => !enrolledIds.has(s.id));
+        
+        if (!searchAvailable) return available;
+        
+        const searchLower = searchAvailable.toLowerCase();
+        return available.filter((s) => {
+            const fullName = `${s.last_name} ${s.first_name}`.toLowerCase();
+            return fullName.includes(searchLower) || s.login?.toLowerCase().includes(searchLower);
+        });
+    }, [allStudents, enrolled, searchAvailable]);
+
+    const filteredEnrolled = useMemo(() => {
+        if (!searchEnrolled) return enrolled;
+        
+        const searchLower = searchEnrolled.toLowerCase();
+        return enrolled.filter((s) => {
+            const fullName = `${s.last_name} ${s.first_name}`.toLowerCase();
+            return fullName.includes(searchLower) || s.login?.toLowerCase().includes(searchLower);
+        });
+    }, [enrolled, searchEnrolled]);
 
     const handleEnroll = async (studentId: number) => {
         if (!classItem) return;
@@ -108,84 +127,288 @@ const EnrollmentDialog = ({ open, onClose, classItem }: Props) => {
         }
     };
 
-    const renderStudentList = (students: User[], action: Action) => {
-        if (!students || students.length === 0) {
-            return (
-                <Typography variant="body2" color="text.secondary">
-                    Список пуст
-                </Typography>
-            );
-        }
+    const renderStudentCard = (student: User, onAction: () => void, actionIcon: React.ReactNode, actionLabel: string, actionColor: "success" | "error") => {
+        if (!student || !student.id) return null;
+        
+        const fullName = student.last_name && student.first_name
+            ? `${student.last_name} ${student.first_name}`
+            : student.login || `ID: ${student.id}`;
+        
         return (
-            <List dense>
-                {students.map((student: User) => {
-                    if (!student || !student.id) {
-                        return null;
-                    }
-                    const fullName = student.last_name && student.first_name
-                        ? `${student.last_name} ${student.first_name}`
-                        : student.login || `ID: ${student.id}`;
-                    return (
-                        <ListItem
-                            key={student.id}
-                            secondaryAction={
-                                <IconButton
-                                    edge="end"
-                                    onClick={() => action.handler(student.id)}
-                                >
-                                    {action.icon}
-                                </IconButton>
-                            }
-                        >
-                            <ListItemText primary={fullName} />
-                        </ListItem>
-                    );
-                })}
-            </List>
+            <Paper
+                key={student.id}
+                elevation={0}
+                sx={{
+                    p: 2,
+                    border: "1px solid",
+                    borderColor: "divider",
+                    borderRadius: 1.5,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 2,
+                    transition: "all 0.2s",
+                    "&:hover": {
+                        borderColor: "primary.main",
+                        backgroundColor: "action.hover",
+                    },
+                }}
+            >
+                <Avatar
+                    sx={{
+                        bgcolor: "primary.main",
+                        width: 40,
+                        height: 40,
+                        fontSize: 14,
+                        fontWeight: 600,
+                    }}
+                >
+                    {student.first_name?.[0] || student.login?.[0] || "?"}
+                    {student.last_name?.[0] || ""}
+                </Avatar>
+                <Box sx={{ flexGrow: 1 }}>
+                    <Typography variant="body1" fontWeight={600}>
+                        {fullName}
+                    </Typography>
+                    {student.login && (
+                        <Typography variant="body2" color="text.secondary">
+                            {student.login}
+                        </Typography>
+                    )}
+                </Box>
+                <Button
+                    variant="outlined"
+                    color={actionColor}
+                    size="small"
+                    startIcon={actionIcon}
+                    onClick={onAction}
+                    sx={{ minWidth: 110 }}
+                >
+                    {actionLabel}
+                </Button>
+            </Paper>
         );
     };
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="md" fullWidth>
+        <Dialog 
+            open={open} 
+            onClose={onClose} 
+            maxWidth="lg" 
+            fullWidth
+            PaperProps={{
+                sx: {
+                    borderRadius: 2,
+                }
+            }}
+        >
             <DialogTitle>
-                Управление учениками в классе "{classItem?.name}"
+                <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                    <SchoolIcon color="primary" sx={{ fontSize: 32 }} />
+                    <Box>
+                        <Typography variant="h5" component="div" fontWeight={600}>
+                            Управление учениками
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            Класс: {classItem?.name}
+                        </Typography>
+                    </Box>
+                </Box>
             </DialogTitle>
-            <DialogContent>
+            <Divider />
+            <DialogContent sx={{ p: 3 }}>
                 {isLoading ? (
                     <Box
                         sx={{
                             display: "flex",
                             justifyContent: "center",
-                            my: 4,
+                            alignItems: "center",
+                            minHeight: 400,
                         }}
                     >
-                        <CircularProgress />
+                        <CircularProgress size={48} />
                     </Box>
                 ) : (
-                    <Grid container spacing={2} sx={{ mt: 1 }}>
-                        <Grid xs={12} md={6}>
-                            <Typography variant="h6">
-                                Доступны для зачисления
-                            </Typography>
-                            {renderStudentList(availableStudents, {
-                                handler: handleEnroll,
-                                icon: <AddCircleIcon color="success" />,
-                            })}
-                        </Grid>
-                        <Grid xs={12} md={6}>
-                            <Typography variant="h6">
-                                Учатся в классе
-                            </Typography>
-                            {renderStudentList(enrolled, {
-                                handler: handleUnenroll,
-                                icon: <RemoveCircleIcon color="error" />,
-                            })}
-                        </Grid>
-                    </Grid>
+                    <Box
+                        sx={{
+                            display: "flex",
+                            flexDirection: { xs: "column", md: "row" },
+                            gap: 3,
+                        }}
+                    >
+                        {/* Доступные для зачисления */}
+                        <Box sx={{ flex: { xs: "1 1 100%", md: "1 1 50%" } }}>
+                            <Paper
+                                elevation={0}
+                                sx={{
+                                    p: 3,
+                                    border: "1px solid",
+                                    borderColor: "divider",
+                                    borderRadius: 2,
+                                    height: "100%",
+                                    backgroundColor: "background.default",
+                                }}
+                            >
+                                <Box sx={{ mb: 2 }}>
+                                    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
+                                        <Typography variant="h6" fontWeight={600}>
+                                            Доступны для зачисления
+                                        </Typography>
+                                        <Chip
+                                            label={availableStudents.length}
+                                            size="small"
+                                            color="default"
+                                        />
+                                    </Box>
+                                    <TextField
+                                        fullWidth
+                                        size="small"
+                                        placeholder="Поиск учеников..."
+                                        value={searchAvailable}
+                                        onChange={(e) => setSearchAvailable(e.target.value)}
+                                        InputProps={{
+                                            startAdornment: (
+                                                <InputAdornment position="start">
+                                                    <SearchIcon fontSize="small" />
+                                                </InputAdornment>
+                                            ),
+                                        }}
+                                    />
+                                </Box>
+                                
+                                <Box
+                                    sx={{
+                                        maxHeight: 500,
+                                        overflowY: "auto",
+                                        pr: 1,
+                                    }}
+                                >
+                                    {availableStudents.length === 0 ? (
+                                        <Box
+                                            sx={{
+                                                textAlign: "center",
+                                                py: 6,
+                                                color: "text.secondary",
+                                            }}
+                                        >
+                                            <SchoolIcon
+                                                sx={{ fontSize: 64, opacity: 0.3, mb: 2 }}
+                                            />
+                                            <Typography variant="body1">
+                                                {searchAvailable ? "Ученики не найдены" : "Нет доступных учеников"}
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                {searchAvailable ? "Попробуйте изменить поисковый запрос" : "Все ученики уже зачислены"}
+                                            </Typography>
+                                        </Box>
+                                    ) : (
+                                        <Stack spacing={1.5}>
+                                            {availableStudents.map((student) =>
+                                                renderStudentCard(
+                                                    student,
+                                                    () => handleEnroll(student.id),
+                                                    <PersonAddIcon />,
+                                                    "Добавить",
+                                                    "success"
+                                                )
+                                            )}
+                                        </Stack>
+                                    )}
+                                </Box>
+                            </Paper>
+                        </Box>
+
+                        {/* Зачисленные ученики */}
+                        <Box sx={{ flex: { xs: "1 1 100%", md: "1 1 50%" } }}>
+                            <Paper
+                                elevation={0}
+                                sx={{
+                                    p: 3,
+                                    border: "1px solid",
+                                    borderColor: "divider",
+                                    borderRadius: 2,
+                                    height: "100%",
+                                }}
+                            >
+                                <Box sx={{ mb: 2 }}>
+                                    <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
+                                        <Typography variant="h6" fontWeight={600}>
+                                            Учатся в классе
+                                        </Typography>
+                                        <Chip
+                                            label={enrolled.length}
+                                            size="small"
+                                            color="primary"
+                                        />
+                                    </Box>
+                                    <TextField
+                                        fullWidth
+                                        size="small"
+                                        placeholder="Поиск учеников..."
+                                        value={searchEnrolled}
+                                        onChange={(e) => setSearchEnrolled(e.target.value)}
+                                        InputProps={{
+                                            startAdornment: (
+                                                <InputAdornment position="start">
+                                                    <SearchIcon fontSize="small" />
+                                                </InputAdornment>
+                                            ),
+                                        }}
+                                    />
+                                </Box>
+                                
+                                <Box
+                                    sx={{
+                                        maxHeight: 500,
+                                        overflowY: "auto",
+                                        pr: 1,
+                                    }}
+                                >
+                                    {filteredEnrolled.length === 0 ? (
+                                        <Box
+                                            sx={{
+                                                textAlign: "center",
+                                                py: 6,
+                                                color: "text.secondary",
+                                            }}
+                                        >
+                                            <SchoolIcon
+                                                sx={{ fontSize: 64, opacity: 0.3, mb: 2 }}
+                                            />
+                                            <Typography variant="body1">
+                                                {searchEnrolled ? "Ученики не найдены" : "Нет зачисленных учеников"}
+                                            </Typography>
+                                            <Typography variant="body2">
+                                                {searchEnrolled ? "Попробуйте изменить поисковый запрос" : "Добавьте первого ученика в класс"}
+                                            </Typography>
+                                        </Box>
+                                    ) : (
+                                        <Stack spacing={1.5}>
+                                            {filteredEnrolled.map((student) =>
+                                                renderStudentCard(
+                                                    student,
+                                                    () => handleUnenroll(student.id),
+                                                    <PersonRemoveIcon />,
+                                                    "Удалить",
+                                                    "error"
+                                                )
+                                            )}
+                                        </Stack>
+                                    )}
+                                </Box>
+                            </Paper>
+                        </Box>
+                    </Box>
                 )}
             </DialogContent>
-            <DialogActions>
-                <Button onClick={onClose}>Закрыть</Button>
+            <Divider />
+            <DialogActions sx={{ px: 3, py: 2 }}>
+                <Button 
+                    onClick={onClose}
+                    variant="contained"
+                    size="large"
+                >
+                    Закрыть
+                </Button>
             </DialogActions>
             <Snackbar
                 open={!!error}
