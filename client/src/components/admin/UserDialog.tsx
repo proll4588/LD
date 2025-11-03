@@ -11,8 +11,24 @@ import {
     FormControl,
     InputLabel,
     type SelectChangeEvent,
+    Box,
+    Typography,
+    Divider,
+    InputAdornment,
+    Avatar,
+    Chip,
 } from "@mui/material";
 import Grid from "@mui/material/GridLegacy";
+import PersonIcon from "@mui/icons-material/Person";
+import LockIcon from "@mui/icons-material/Lock";
+import EmailIcon from "@mui/icons-material/Email";
+import PhoneIcon from "@mui/icons-material/Phone";
+import BadgeIcon from "@mui/icons-material/Badge";
+import SchoolIcon from "@mui/icons-material/School";
+import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import EditIcon from "@mui/icons-material/Edit";
+import AdminPanelSettingsIcon from "@mui/icons-material/AdminPanelSettings";
+import GroupIcon from "@mui/icons-material/Group";
 import { Role, type User } from "../../types/models"; // Import Role from models
 import type {
     CreateUserPayload,
@@ -36,6 +52,38 @@ interface Props {
     onSave: (data: CreateUserPayload | UpdateUserPayload) => void;
     user: User | null;
 }
+
+// Русские названия ролей
+const roleLabels: Record<Role, string> = {
+    [Role.student]: "Ученик",
+    [Role.teacher]: "Учитель",
+    [Role.parent]: "Родитель",
+    [Role.admin]: "Администратор",
+};
+
+// Цвета для ролей
+const roleColors: Record<Role, string> = {
+    [Role.student]: "#1976d2",
+    [Role.teacher]: "#2e7d32",
+    [Role.parent]: "#9c27b0",
+    [Role.admin]: "#d32f2f",
+};
+
+// Иконки для ролей
+const getRoleIcon = (role: Role) => {
+    switch (role) {
+        case Role.student:
+            return <SchoolIcon />;
+        case Role.teacher:
+            return <PersonIcon />;
+        case Role.parent:
+            return <GroupIcon />;
+        case Role.admin:
+            return <AdminPanelSettingsIcon />;
+        default:
+            return <PersonIcon />;
+    }
+};
 
 const UserDialog = ({ open, onClose, onSave, user }: Props) => {
     const [formData, setFormData] = useState<UserFormData>({
@@ -98,119 +146,336 @@ const UserDialog = ({ open, onClose, onSave, user }: Props) => {
     };
 
     return (
-        <Dialog open={open} onClose={onClose} maxWidth="sm" fullWidth>
-            <DialogTitle>
-                {isEditMode
-                    ? "Редактировать пользователя"
-                    : "Создать пользователя"}
-            </DialogTitle>
-            <DialogContent>
-                <Grid container spacing={2} sx={{ mt: 1 }}>
-                    <Grid xs={12} sm={6}>
-                        <TextField
-                            autoFocus
-                            name="login"
-                            label="Логин"
-                            type="text"
-                            fullWidth
-                            variant="outlined"
-                            value={formData.login}
-                            onChange={handleChange}
-                        />
+        <Dialog
+            open={open}
+            onClose={onClose}
+            maxWidth="md"
+            fullWidth
+            PaperProps={{
+                sx: {
+                    borderRadius: 3,
+                    overflow: "hidden",
+                },
+            }}
+        >
+            <Box
+                sx={{
+                    background:
+                        "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                    color: "white",
+                    p: 3,
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 2,
+                }}
+            >
+                <Avatar
+                    sx={{
+                        bgcolor: "rgba(255,255,255,0.2)",
+                        width: 56,
+                        height: 56,
+                    }}
+                >
+                    {isEditMode ? (
+                        <EditIcon sx={{ fontSize: 32 }} />
+                    ) : (
+                        <PersonAddIcon sx={{ fontSize: 32 }} />
+                    )}
+                </Avatar>
+                <Box>
+                    <Typography variant="h5" fontWeight={600}>
+                        {isEditMode
+                            ? "Редактировать пользователя"
+                            : "Создать пользователя"}
+                    </Typography>
+                    <Typography variant="body2" sx={{ opacity: 0.9, mt: 0.5 }}>
+                        {isEditMode
+                            ? "Измените данные пользователя"
+                            : "Заполните форму для создания нового пользователя"}
+                    </Typography>
+                </Box>
+            </Box>
+            <DialogContent sx={{ p: 3 }}>
+                {/* Учетные данные */}
+                <Box sx={{ mb: 3 }}>
+                    <Typography
+                        variant="subtitle1"
+                        fontWeight={600}
+                        sx={{ mb: 2, color: "primary.main" }}
+                    >
+                        Учетные данные
+                    </Typography>
+                    <Grid container spacing={2}>
+                        <Grid xs={12} sm={6}>
+                            <TextField
+                                autoFocus
+                                name="login"
+                                label="Логин"
+                                type="text"
+                                fullWidth
+                                variant="outlined"
+                                value={formData.login}
+                                onChange={handleChange}
+                                required
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <PersonIcon color="primary" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </Grid>
+                        <Grid xs={12} sm={6}>
+                            <TextField
+                                name="password"
+                                label={
+                                    isEditMode ? "Новый пароль" : "Пароль"
+                                }
+                                type="password"
+                                fullWidth
+                                variant="outlined"
+                                value={formData.password}
+                                onChange={handleChange}
+                                required={!isEditMode}
+                                helperText={
+                                    isEditMode
+                                        ? "Оставьте пустым, чтобы не менять"
+                                        : undefined
+                                }
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <LockIcon color="primary" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </Grid>
                     </Grid>
-                    <Grid xs={12} sm={6}>
-                        <TextField
-                            name="password"
-                            label={
-                                isEditMode
-                                    ? "Новый пароль (оставьте пустым чтобы не менять)"
-                                    : "Пароль"
-                            }
-                            type="password"
-                            fullWidth
-                            variant="outlined"
-                            value={formData.password}
-                            onChange={handleChange}
-                            required={!isEditMode}
-                        />
+                </Box>
+
+                <Divider sx={{ my: 3 }} />
+
+                {/* Личные данные */}
+                <Box sx={{ mb: 3 }}>
+                    <Typography
+                        variant="subtitle1"
+                        fontWeight={600}
+                        sx={{ mb: 2, color: "primary.main" }}
+                    >
+                        Личные данные
+                    </Typography>
+                    <Grid container spacing={2}>
+                        <Grid xs={12} sm={4}>
+                            <TextField
+                                name="last_name"
+                                label="Фамилия"
+                                type="text"
+                                fullWidth
+                                variant="outlined"
+                                value={formData.last_name}
+                                onChange={handleChange}
+                                required
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <BadgeIcon color="action" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </Grid>
+                        <Grid xs={12} sm={4}>
+                            <TextField
+                                name="first_name"
+                                label="Имя"
+                                type="text"
+                                fullWidth
+                                variant="outlined"
+                                value={formData.first_name}
+                                onChange={handleChange}
+                                required
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <BadgeIcon color="action" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </Grid>
+                        <Grid xs={12} sm={4}>
+                            <TextField
+                                name="middle_name"
+                                label="Отчество"
+                                type="text"
+                                fullWidth
+                                variant="outlined"
+                                value={formData.middle_name}
+                                onChange={handleChange}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <BadgeIcon color="action" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </Grid>
                     </Grid>
-                    <Grid xs={12} sm={6}>
-                        <TextField
-                            name="last_name"
-                            label="Фамилия"
-                            type="text"
-                            fullWidth
-                            variant="outlined"
-                            value={formData.last_name}
-                            onChange={handleChange}
-                        />
+                </Box>
+
+                <Divider sx={{ my: 3 }} />
+
+                {/* Контактная информация */}
+                <Box sx={{ mb: 3 }}>
+                    <Typography
+                        variant="subtitle1"
+                        fontWeight={600}
+                        sx={{ mb: 2, color: "primary.main" }}
+                    >
+                        Контактная информация
+                    </Typography>
+                    <Grid container spacing={2}>
+                        <Grid xs={12} sm={6}>
+                            <TextField
+                                name="email"
+                                label="Email"
+                                type="email"
+                                fullWidth
+                                variant="outlined"
+                                value={formData.email}
+                                onChange={handleChange}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <EmailIcon color="action" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </Grid>
+                        <Grid xs={12} sm={6}>
+                            <TextField
+                                name="phone_number"
+                                label="Номер телефона"
+                                type="tel"
+                                fullWidth
+                                variant="outlined"
+                                value={formData.phone_number}
+                                onChange={handleChange}
+                                InputProps={{
+                                    startAdornment: (
+                                        <InputAdornment position="start">
+                                            <PhoneIcon color="action" />
+                                        </InputAdornment>
+                                    ),
+                                }}
+                            />
+                        </Grid>
                     </Grid>
-                    <Grid xs={12} sm={6}>
-                        <TextField
-                            name="first_name"
-                            label="Имя"
-                            type="text"
-                            fullWidth
-                            variant="outlined"
-                            value={formData.first_name}
-                            onChange={handleChange}
-                        />
-                    </Grid>
-                    <Grid xs={12} sm={6}>
-                        <TextField
-                            name="middle_name"
-                            label="Отчество"
-                            type="text"
-                            fullWidth
-                            variant="outlined"
-                            value={formData.middle_name}
-                            onChange={handleChange}
-                        />
-                    </Grid>
-                    <Grid xs={12} sm={6}>
-                        <TextField
-                            name="email"
-                            label="Email"
-                            type="email"
-                            fullWidth
-                            variant="outlined"
-                            value={formData.email}
-                            onChange={handleChange}
-                        />
-                    </Grid>
-                    <Grid xs={12} sm={6}>
-                        <TextField
-                            name="phone_number"
-                            label="Номер телефона"
-                            type="tel"
-                            fullWidth
-                            variant="outlined"
-                            value={formData.phone_number}
-                            onChange={handleChange}
-                        />
-                    </Grid>
-                    <Grid xs={12} sm={6}>
-                        <FormControl fullWidth>
-                            <InputLabel>Роль</InputLabel>
-                            <Select
-                                name="role"
-                                value={formData.role}
-                                label="Роль"
-                                onChange={handleSelectChange}
-                            >
-                                {Object.values(Role).map((role) => (
-                                    <MenuItem key={role} value={role}>
-                                        {role}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
-                    </Grid>
-                </Grid>
+                </Box>
+
+                <Divider sx={{ my: 3 }} />
+
+                {/* Роль */}
+                <Box>
+                    <Typography
+                        variant="subtitle1"
+                        fontWeight={600}
+                        sx={{ mb: 2, color: "primary.main" }}
+                    >
+                        Роль в системе
+                    </Typography>
+                    <FormControl fullWidth>
+                        <InputLabel>Роль</InputLabel>
+                        <Select
+                            name="role"
+                            value={formData.role}
+                            label="Роль"
+                            onChange={handleSelectChange}
+                            renderValue={(selected) => (
+                                <Box
+                                    sx={{
+                                        display: "flex",
+                                        alignItems: "center",
+                                        gap: 1,
+                                    }}
+                                >
+                                    <Chip
+                                        icon={getRoleIcon(selected)}
+                                        label={roleLabels[selected]}
+                                        size="small"
+                                        sx={{
+                                            bgcolor: roleColors[selected],
+                                            color: "white",
+                                            "& .MuiChip-icon": {
+                                                color: "white",
+                                            },
+                                        }}
+                                    />
+                                </Box>
+                            )}
+                        >
+                            {Object.values(Role).map((role) => (
+                                <MenuItem key={role} value={role}>
+                                    <Box
+                                        sx={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            gap: 2,
+                                        }}
+                                    >
+                                        <Avatar
+                                            sx={{
+                                                width: 32,
+                                                height: 32,
+                                                bgcolor: roleColors[role],
+                                            }}
+                                        >
+                                            {getRoleIcon(role)}
+                                        </Avatar>
+                                        <Box>
+                                            <Typography fontWeight={500}>
+                                                {roleLabels[role]}
+                                            </Typography>
+                                            <Typography
+                                                variant="caption"
+                                                color="text.secondary"
+                                            >
+                                                {role}
+                                            </Typography>
+                                        </Box>
+                                    </Box>
+                                </MenuItem>
+                            ))}
+                        </Select>
+                    </FormControl>
+                </Box>
             </DialogContent>
-            <DialogActions>
-                <Button onClick={onClose}>Отмена</Button>
-                <Button onClick={handleSave} variant="contained">
+            <DialogActions sx={{ p: 3, pt: 0 }}>
+                <Button
+                    onClick={onClose}
+                    size="large"
+                    sx={{ minWidth: 100 }}
+                >
+                    Отмена
+                </Button>
+                <Button
+                    onClick={handleSave}
+                    variant="contained"
+                    size="large"
+                    sx={{
+                        minWidth: 120,
+                        background:
+                            "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                        "&:hover": {
+                            background:
+                                "linear-gradient(135deg, #5568d3 0%, #6a3f8f 100%)",
+                        },
+                    }}
+                >
                     Сохранить
                 </Button>
             </DialogActions>
