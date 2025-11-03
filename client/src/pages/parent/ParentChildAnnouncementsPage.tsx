@@ -6,8 +6,14 @@ import {
     Alert,
     Card,
     CardContent,
+    Stack,
+    Chip,
+    Divider,
 } from "@mui/material";
 import { useParams } from "react-router-dom";
+import PersonIcon from '@mui/icons-material/Person';
+import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
+import ClassIcon from '@mui/icons-material/Class';
 import { getAnnouncements } from "../../services/announcementService";
 import type { Announcement } from "../../types/models";
 
@@ -40,7 +46,11 @@ const ParentChildAnnouncementsPage = () => {
     }, [fetchAnnouncements]);
 
     if (loading) {
-        return <CircularProgress />;
+        return (
+            <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
+                <CircularProgress />
+            </Box>
+        );
     }
 
     if (error) {
@@ -48,46 +58,81 @@ const ParentChildAnnouncementsPage = () => {
     }
 
     return (
-        <Box sx={{ p: 3 }}>
-            <Typography variant="h4" gutterBottom>
-                Объявления для ребенка (ID: {studentId})
+        <Box>
+            <Typography variant="h5" fontWeight={600} sx={{ mb: 3 }}>
+                Объявления
             </Typography>
+
             {announcements.length === 0 ? (
-                <Typography>Нет доступных объявлений.</Typography>
+                <Card>
+                    <CardContent sx={{ textAlign: 'center', py: 6 }}>
+                        <Typography variant="body1" color="text.secondary">
+                            Нет доступных объявлений
+                        </Typography>
+                    </CardContent>
+                </Card>
             ) : (
-                <Box>
+                <Stack spacing={2}>
                     {announcements.map((announcement) => (
-                        <Card key={announcement.id} sx={{ mb: 2 }}>
+                        <Card key={announcement.id} variant="outlined" sx={{ 
+                            transition: 'transform 0.2s, box-shadow 0.2s',
+                            '&:hover': {
+                                transform: 'translateY(-2px)',
+                                boxShadow: 2,
+                            }
+                        }}>
                             <CardContent>
-                                <Typography variant="h5" component="div">
+                                <Typography variant="h6" component="div" fontWeight={600} sx={{ mb: 2 }}>
                                     {announcement.title}
                                 </Typography>
-                                <Typography
-                                    sx={{ mb: 1.5 }}
-                                    color="text.secondary"
+
+                                <Stack 
+                                    direction={{ xs: 'column', sm: 'row' }} 
+                                    spacing={2} 
+                                    divider={<Divider orientation="vertical" flexItem />}
+                                    sx={{ mb: 2 }}
                                 >
-                                    Автор: {announcement.author?.last_name}{" "}
-                                    {announcement.author?.first_name} | Дата:{" "}
-                                    {new Date(
-                                        announcement.created_at
-                                    ).toLocaleDateString("ru-RU")}
-                                </Typography>
-                                {announcement.target_class && (
-                                    <Typography
-                                        variant="body2"
-                                        color="text.secondary"
-                                    >
-                                        Для класса:{" "}
-                                        {announcement.target_class.name}
-                                    </Typography>
-                                )}
-                                <Typography variant="body1" sx={{ mt: 2 }}>
+                                    <Stack direction="row" spacing={1} alignItems="center">
+                                        <PersonIcon fontSize="small" color="action" />
+                                        <Typography variant="body2" color="text.secondary">
+                                            {announcement.author?.last_name}{" "}
+                                            {announcement.author?.first_name}
+                                        </Typography>
+                                    </Stack>
+
+                                    <Stack direction="row" spacing={1} alignItems="center">
+                                        <CalendarTodayIcon fontSize="small" color="action" />
+                                        <Typography variant="body2" color="text.secondary">
+                                            {new Date(announcement.created_at).toLocaleDateString("ru-RU", {
+                                                day: 'numeric',
+                                                month: 'long',
+                                                year: 'numeric'
+                                            })}
+                                        </Typography>
+                                    </Stack>
+
+                                    {announcement.target_class && (
+                                        <Stack direction="row" spacing={1} alignItems="center">
+                                            <ClassIcon fontSize="small" color="action" />
+                                            <Chip 
+                                                label={announcement.target_class.name}
+                                                size="small"
+                                                color="primary"
+                                                variant="outlined"
+                                            />
+                                        </Stack>
+                                    )}
+                                </Stack>
+
+                                <Divider sx={{ my: 2 }} />
+
+                                <Typography variant="body1" sx={{ whiteSpace: 'pre-wrap' }}>
                                     {announcement.content}
                                 </Typography>
                             </CardContent>
                         </Card>
                     ))}
-                </Box>
+                </Stack>
             )}
         </Box>
     );

@@ -7,6 +7,12 @@ export const Role = {
 
 export type Role = (typeof Role)[keyof typeof Role];
 
+export interface StudentClassEnrollment {
+    student_id: number;
+    class_id: number;
+    class?: Class;
+}
+
 export interface User {
     id: number;
     role: Role;
@@ -21,6 +27,7 @@ export interface User {
     activation_token_expires_at?: string | null;
     created_at: string;
     updated_at: string;
+    student_enrollments?: StudentClassEnrollment[]; // For students
 }
 
 export interface Subject {

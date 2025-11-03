@@ -33,7 +33,10 @@ let UsersController = class UsersController {
     findAll() {
         return this.usersService.findAll();
     }
-    findOne(id) {
+    async findOne(id, req) {
+        if (req.user.role === client_1.Role.student && req.user.userId !== +id) {
+            throw new common_1.ForbiddenException('You can only view your own information.');
+        }
         return this.usersService.findOne(+id);
     }
     getHomework(id, req, startDate, endDate) {
@@ -69,6 +72,9 @@ let UsersController = class UsersController {
     regenerateActivationToken(id) {
         return this.usersService.regenerateActivationToken(+id);
     }
+    resetPassword(id) {
+        return this.usersService.resetPassword(+id);
+    }
     update(id, updateUserDto) {
         return this.usersService.update(+id, updateUserDto);
     }
@@ -92,10 +98,13 @@ __decorate([
 ], UsersController.prototype, "findAll", null);
 __decorate([
     (0, common_1.Get)(':id'),
+    (0, roles_decorator_1.Roles)(client_1.Role.admin, client_1.Role.student, client_1.Role.parent),
+    (0, common_1.UseGuards)(is_parent_of_student_guard_1.IsParentOfStudentGuard),
     __param(0, (0, common_1.Param)('id')),
+    __param(1, (0, common_1.Request)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [String]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", Promise)
 ], UsersController.prototype, "findOne", null);
 __decorate([
     (0, common_1.Get)(':id/homework'),
@@ -156,6 +165,14 @@ __decorate([
     __metadata("design:paramtypes", [String]),
     __metadata("design:returntype", void 0)
 ], UsersController.prototype, "regenerateActivationToken", null);
+__decorate([
+    (0, common_1.Post)(':id/reset-password'),
+    (0, roles_decorator_1.Roles)(client_1.Role.admin),
+    __param(0, (0, common_1.Param)('id')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String]),
+    __metadata("design:returntype", void 0)
+], UsersController.prototype, "resetPassword", null);
 __decorate([
     (0, common_1.Patch)(':id'),
     __param(0, (0, common_1.Param)('id')),

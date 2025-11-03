@@ -167,7 +167,7 @@ const LoginPage = () => {
                                     color="text.secondary"
                                     sx={{ mt: 1 }}
                                 >
-                                    Есть код активации от школы?
+                                    Есть код активации или забыли пароль?
                                 </Typography>
                             </Box>
                         </Box>

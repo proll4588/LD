@@ -95,7 +95,16 @@ let UsersService = class UsersService {
         return this.prisma.user.findMany();
     }
     findOne(id) {
-        return this.prisma.user.findUnique({ where: { id } });
+        return this.prisma.user.findUnique({
+            where: { id },
+            include: {
+                student_enrollments: {
+                    include: {
+                        class: true,
+                    },
+                },
+            },
+        });
     }
     findOneByLogin(login) {
         return this.prisma.user.findUnique({ where: { login } });
@@ -256,13 +265,12 @@ let UsersService = class UsersService {
             where: { id: parentId, role: 'parent' },
             include: {
                 children: {
-                    select: {
-                        id: true,
-                        first_name: true,
-                        last_name: true,
-                        middle_name: true,
-                        login: true,
-                        role: true,
+                    include: {
+                        student_enrollments: {
+                            include: {
+                                class: true,
+                            },
+                        },
                     },
                 },
             },
@@ -337,6 +345,39 @@ let UsersService = class UsersService {
         return this.prisma.user.update({
             where: { id: userId },
             data: {
+                activation_token: activationToken,
+                activation_token_expires_at: (0, activation_code_utils_1.getActivationTokenExpiryDate)(30),
+            },
+        });
+    }
+    async resetPassword(userId) {
+        const user = await this.prisma.user.findUnique({
+            where: { id: userId },
+        });
+        if (!user) {
+            throw new common_1.NotFoundException('Пользователь не найден');
+        }
+        let activationToken = '';
+        let isUnique = false;
+        for (let i = 0; i < 10; i++) {
+            activationToken = (0, activation_code_utils_1.generateActivationCode)();
+            const existing = await this.prisma.user.findUnique({
+                where: { activation_token: activationToken },
+            });
+            if (!existing) {
+                isUnique = true;
+                break;
+            }
+        }
+        if (!isUnique) {
+            throw new common_1.ConflictException('Не удалось сгенерировать уникальный код активации');
+        }
+        return this.prisma.user.update({
+            where: { id: userId },
+            data: {
+                is_activated: false,
+                login: null,
+                password_hash: null,
                 activation_token: activationToken,
                 activation_token_expires_at: (0, activation_code_utils_1.getActivationTokenExpiryDate)(30),
             },

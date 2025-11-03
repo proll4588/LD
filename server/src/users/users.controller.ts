@@ -38,7 +38,17 @@ export class UsersController {
   }
 
   @Get(':id')
-  findOne(@Param('id') id: string) {
+  @Roles(Role.admin, Role.student, Role.parent)
+  @UseGuards(IsParentOfStudentGuard)
+  async findOne(@Param('id') id: string, @Request() req: any) {
+    // Студент может видеть только свою информацию
+    if (req.user.role === Role.student && req.user.userId !== +id) {
+      throw new ForbiddenException('You can only view your own information.');
+    }
+    
+    // Родитель может видеть только информацию о своих детях (проверяется в IsParentOfStudentGuard)
+    // Админ может видеть всё
+    
     return this.usersService.findOne(+id);
   }
 
@@ -103,6 +113,12 @@ export class UsersController {
   @Roles(Role.admin)
   regenerateActivationToken(@Param('id') id: string) {
     return this.usersService.regenerateActivationToken(+id);
+  }
+
+  @Post(':id/reset-password')
+  @Roles(Role.admin)
+  resetPassword(@Param('id') id: string) {
+    return this.usersService.resetPassword(+id);
   }
 
   @Patch(':id')

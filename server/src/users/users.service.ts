@@ -73,7 +73,16 @@ export class UsersService {
   }
 
   findOne(id: number) {
-    return this.prisma.user.findUnique({ where: { id } });
+    return this.prisma.user.findUnique({ 
+      where: { id },
+      include: {
+        student_enrollments: {
+          include: {
+            class: true,
+          },
+        },
+      },
+    });
   }
 
   findOneByLogin(login: string) {
@@ -260,13 +269,12 @@ export class UsersService {
       where: { id: parentId, role: 'parent' },
       include: {
         children: {
-          select: {
-            id: true,
-            first_name: true,
-            last_name: true,
-            middle_name: true,
-            login: true,
-            role: true,
+          include: {
+            student_enrollments: {
+              include: {
+                class: true,
+              },
+            },
           },
         },
       },
@@ -382,6 +390,53 @@ export class UsersService {
     return this.prisma.user.update({
       where: { id: userId },
       data: {
+        activation_token: activationToken,
+        activation_token_expires_at: getActivationTokenExpiryDate(30),
+      },
+    });
+  }
+
+  /**
+   * Сбрасывает пароль пользователя через генерацию нового инвайт-кода
+   * Деактивирует пользователя и генерирует новый код активации
+   */
+  async resetPassword(userId: number) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+    });
+
+    if (!user) {
+      throw new NotFoundException('Пользователь не найден');
+    }
+
+    // Генерируем новый уникальный код
+    let activationToken: string = '';
+    let isUnique = false;
+
+    for (let i = 0; i < 10; i++) {
+      activationToken = generateActivationCode();
+      const existing = await this.prisma.user.findUnique({
+        where: { activation_token: activationToken },
+      });
+      if (!existing) {
+        isUnique = true;
+        break;
+      }
+    }
+
+    if (!isUnique) {
+      throw new ConflictException(
+        'Не удалось сгенерировать уникальный код активации',
+      );
+    }
+
+    // Деактивируем пользователя, удаляем старые учётные данные и генерируем код
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        is_activated: false,
+        login: null,
+        password_hash: null,
         activation_token: activationToken,
         activation_token_expires_at: getActivationTokenExpiryDate(30),
       },

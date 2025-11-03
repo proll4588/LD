@@ -9,16 +9,16 @@ import {
     Button,
     Avatar,
     Grid,
+    Chip,
+    Stack,
+    Divider,
 } from "@mui/material";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store";
 import { getChildrenForParent } from "../../services/parentService";
 import type { User } from "../../types/models";
 import { Link } from "react-router-dom";
-import GradeIcon from '@mui/icons-material/Grade';
-import AssignmentIcon from '@mui/icons-material/Assignment';
-import NotificationsIcon from '@mui/icons-material/Notifications';
-import BookIcon from '@mui/icons-material/Book';
+import SchoolIcon from '@mui/icons-material/School';
 
 const ParentDashboardPage = () => {
     const { user } = useSelector((state: RootState) => state.auth);
@@ -50,7 +50,11 @@ const ParentDashboardPage = () => {
     }, [fetchChildren]);
 
     if (loading) {
-        return <CircularProgress />;
+        return (
+            <Box sx={{ display: "flex", justifyContent: "center", p: 4 }}>
+                <CircularProgress />
+            </Box>
+        );
     }
 
     if (error) {
@@ -59,82 +63,98 @@ const ParentDashboardPage = () => {
 
     return (
         <Box>
-            <Typography variant="h5" fontWeight={600} sx={{ mb: 3 }}>
-                Мои дети
-            </Typography>
+            <Box sx={{ mb: 3 }}>
+                <Typography variant="h4" sx={{ fontWeight: 600, mb: 1 }}>
+                    Мои дети
+                </Typography>
+                <Typography variant="body1" color="text.secondary">
+                    Отслеживайте успеваемость и активность ваших детей
+                </Typography>
+            </Box>
+
             {children.length === 0 ? (
                 <Card>
                     <CardContent sx={{ textAlign: 'center', py: 6 }}>
-                        <Typography variant="body1" color="text.secondary">
-                            У вас пока нет привязанных детей.
+                        <SchoolIcon sx={{ fontSize: 64, color: 'text.secondary', mb: 2 }} />
+                        <Typography variant="h6" color="text.secondary" gutterBottom>
+                            У вас пока нет привязанных детей
+                        </Typography>
+                        <Typography variant="body2" color="text.secondary">
+                            Обратитесь к администратору для добавления учеников
                         </Typography>
                     </CardContent>
                 </Card>
             ) : (
                 <Grid container spacing={3}>
                     {children.map((child) => (
-                        <Grid item xs={12} sm={6} md={4} key={child.id}>
-                            <Card sx={{ height: '100%' }}>
+                        <Grid item xs={12} sm={6} lg={4} key={child.id}>
+                            <Card 
+                                sx={{ 
+                                    height: '100%',
+                                    transition: 'transform 0.2s, box-shadow 0.2s',
+                                    '&:hover': {
+                                        transform: 'translateY(-4px)',
+                                        boxShadow: 4,
+                                    }
+                                }}
+                            >
                                 <CardContent>
-                                    <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-                                        <Avatar
-                                            sx={{
-                                                bgcolor: 'primary.main',
-                                                width: 56,
-                                                height: 56,
-                                                mr: 2,
-                                                fontSize: '1.5rem',
-                                            }}
-                                        >
-                                            {child.first_name[0]}{child.last_name[0]}
-                                        </Avatar>
-                                        <Box>
-                                            <Typography variant="h6" component="div" fontWeight={600}>
-                                                {child.last_name} {child.first_name}
-                                            </Typography>
-                                            <Typography variant="body2" color="text.secondary">
-                                                {child.login}
-                                            </Typography>
-                                        </Box>
-                                    </Box>
-                                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mt: 2 }}>
+                                    <Stack spacing={2}>
+                                        {/* Header with Avatar and Name */}
+                                        <Stack direction="row" alignItems="center" spacing={2}>
+                                            <Avatar
+                                                sx={{
+                                                    bgcolor: 'primary.main',
+                                                    width: 64,
+                                                    height: 64,
+                                                    fontSize: '1.75rem',
+                                                    fontWeight: 600,
+                                                }}
+                                            >
+                                                {child.first_name[0]}{child.last_name[0]}
+                                            </Avatar>
+                                            <Box sx={{ flex: 1 }}>
+                                                <Typography variant="h6" component="div" fontWeight={600}>
+                                                    {child.last_name} {child.first_name}
+                                                </Typography>
+                                                {child.middle_name && (
+                                                    <Typography variant="body2" color="text.secondary">
+                                                        {child.middle_name}
+                                                    </Typography>
+                                                )}
+                                                <Typography variant="caption" color="text.secondary">
+                                                    {child.login}
+                                                </Typography>
+                                            </Box>
+                                        </Stack>
+
+                                        {/* Class Info if available */}
+                                        {child.student_enrollments && child.student_enrollments.length > 0 && (
+                                            <Box>
+                                                <Chip 
+                                                    icon={<SchoolIcon />}
+                                                    label={child.student_enrollments[0].class?.name || 'Класс не указан'}
+                                                    size="small"
+                                                    color="primary"
+                                                    variant="outlined"
+                                                />
+                                            </Box>
+                                        )}
+
+                                        <Divider />
+
+                                        {/* Action Button */}
                                         <Button
                                             component={Link}
                                             to={`/parent/child/${child.id}/grades`}
-                                            variant="outlined"
+                                            variant="contained"
                                             fullWidth
-                                            startIcon={<GradeIcon />}
+                                            size="large"
+                                            sx={{ mt: 1 }}
                                         >
-                                            Оценки
+                                            Открыть
                                         </Button>
-                                        <Button
-                                            component={Link}
-                                            to={`/parent/child/${child.id}/attendance`}
-                                            variant="outlined"
-                                            fullWidth
-                                            startIcon={<AssignmentIcon />}
-                                        >
-                                            Посещаемость
-                                        </Button>
-                                        <Button
-                                            component={Link}
-                                            to={`/parent/child/${child.id}/announcements`}
-                                            variant="outlined"
-                                            fullWidth
-                                            startIcon={<NotificationsIcon />}
-                                        >
-                                            Объявления
-                                        </Button>
-                                        <Button
-                                            component={Link}
-                                            to={`/parent/child/${child.id}/homework`}
-                                            variant="outlined"
-                                            fullWidth
-                                            startIcon={<BookIcon />}
-                                        >
-                                            Домашние задания
-                                        </Button>
-                                    </Box>
+                                    </Stack>
                                 </CardContent>
                             </Card>
                         </Grid>

@@ -7,12 +7,14 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import FamilyRestroomIcon from "@mui/icons-material/FamilyRestroom";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import RefreshIcon from "@mui/icons-material/Refresh";
+import LockResetIcon from "@mui/icons-material/LockReset";
 import {
     getUsers,
     createUser,
     updateUser,
     deleteUser,
     regenerateActivationToken,
+    resetPassword,
 } from "../../services/userService";
 import type {
     CreateUserPayload,
@@ -115,6 +117,23 @@ const AdminUsersPage = () => {
         }
     };
 
+    const handleResetPassword = async (userId: number, userName: string) => {
+        if (
+            window.confirm(
+                `Сбросить пароль для пользователя ${userName}?\n\nАккаунт будет деактивирован, и пользователь получит новый инвайт-код для создания нового логина и пароля.`
+            )
+        ) {
+            try {
+                await resetPassword(userId);
+                fetchUsers(); // Refresh to show new status
+                alert("Пароль сброшен! Новый инвайт-код сгенерирован.");
+            } catch (error) {
+                console.error("Failed to reset password", error);
+                alert("Ошибка при сбросе пароля");
+            }
+        }
+    };
+
     const columns: GridColDef<User>[] = [
         { field: "id", headerName: "ID", width: 70 },
         { field: "login", headerName: "Логин", width: 130 },
@@ -181,27 +200,54 @@ const AdminUsersPage = () => {
         {
             field: "actions",
             headerName: "Действия",
-            width: 150,
+            width: 200,
             sortable: false,
             renderCell: (params: GridRenderCellParams<User>) => (
-                <>
-                    <IconButton onClick={() => handleOpenEdit(params.row)}>
-                        <EditIcon />
-                    </IconButton>
-                    <IconButton onClick={() => handleDeleteUser(params.row.id)}>
-                        <DeleteIcon />
-                    </IconButton>
-                    {params.row.role === "student" && (
+                <Box sx={{ display: "flex", gap: 0.5 }}>
+                    <Tooltip title="Редактировать">
                         <IconButton
-                            onClick={() =>
-                                handleOpenParentLinkDialog(params.row.id)
-                            }
-                            title="Управление родителями"
+                            size="small"
+                            onClick={() => handleOpenEdit(params.row)}
                         >
-                            <FamilyRestroomIcon />
+                            <EditIcon fontSize="small" />
                         </IconButton>
+                    </Tooltip>
+                    {params.row.is_activated && (
+                        <Tooltip title="Сбросить пароль">
+                            <IconButton
+                                size="small"
+                                onClick={() =>
+                                    handleResetPassword(
+                                        params.row.id,
+                                        `${params.row.first_name} ${params.row.last_name}`
+                                    )
+                                }
+                            >
+                                <LockResetIcon fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
                     )}
-                </>
+                    {params.row.role === "student" && (
+                        <Tooltip title="Управление родителями">
+                            <IconButton
+                                size="small"
+                                onClick={() =>
+                                    handleOpenParentLinkDialog(params.row.id)
+                                }
+                            >
+                                <FamilyRestroomIcon fontSize="small" />
+                            </IconButton>
+                        </Tooltip>
+                    )}
+                    <Tooltip title="Удалить">
+                        <IconButton
+                            size="small"
+                            onClick={() => handleDeleteUser(params.row.id)}
+                        >
+                            <DeleteIcon fontSize="small" />
+                        </IconButton>
+                    </Tooltip>
+                </Box>
             ),
         },
     ];

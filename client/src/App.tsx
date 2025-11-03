@@ -1,7 +1,7 @@
 import { ThemeProvider } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import theme from './theme';
-import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
 import LoginPage from './pages/LoginPage';
 import ActivationPage from './pages/ActivationPage';
 import HomePage from './pages/HomePage';
@@ -9,6 +9,7 @@ import PrivateRoute from './components/PrivateRoute';
 import AdminLayout from './layouts/AdminLayout';
 import AdminRoute from './components/AdminRoute';
 import MainLayout from './layouts/MainLayout';
+import ParentChildLayout from './layouts/ParentChildLayout';
 import AdminUsersPage from './pages/admin/AdminUsersPage';
 import AdminClassesPage from './pages/admin/AdminClassesPage';
 import AdminSubjectsPage from './pages/admin/AdminSubjectsPage';
@@ -117,20 +118,30 @@ const router = createBrowserRouter([
             path: 'parent',
             element: <ParentDashboardPage />,
           },
+        ],
+      },
+      {
+        path: 'parent/child/:childId',
+        element: <ParentChildLayout />,
+        children: [
           {
-            path: 'parent/child/:childId/grades',
+            index: true,
+            element: <Navigate to="grades" replace />,
+          },
+          {
+            path: 'grades',
             element: <ParentChildGradesPage />,
           },
           {
-            path: 'parent/child/:childId/attendance',
+            path: 'attendance',
             element: <ParentChildAttendancePage />,
           },
           {
-            path: 'parent/child/:childId/announcements',
+            path: 'announcements',
             element: <ParentChildAnnouncementsPage />,
           },
           {
-            path: 'parent/child/:childId/homework',
+            path: 'homework',
             element: <ParentChildHomeworkPage />,
           },
         ],

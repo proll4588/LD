@@ -88,3 +88,8 @@ export const regenerateActivationToken = async (userId: number): Promise<User> =
   const response = await api.post<User>(`/users/${userId}/regenerate-activation-token`);
   return response.data;
 };
+
+export const resetPassword = async (userId: number): Promise<User> => {
+  const response = await api.post<User>(`/users/${userId}/reset-password`);
+  return response.data;
+};
