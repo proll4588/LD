@@ -13,13 +13,16 @@
 | :--- | :--- | :--- |
 | `id` | `INT, PK, AI` | Уникальный идентификатор пользователя. |
 | `role` | `ENUM('student', 'parent', 'teacher', 'admin')` | Роль пользователя в системе. |
-| `login` | `VARCHAR(255), UNIQUE` | Логин для входа в систему. |
-| `password_hash` | `VARCHAR(255)` | Хеш пароля. |
+| `login` | `VARCHAR(255), UNIQUE` | Логин для входа в систему (опционально). |
+| `password_hash` | `VARCHAR(255)` | Хеш пароля (опционально). |
 | `first_name` | `VARCHAR(255)` | Имя. |
 | `last_name` | `VARCHAR(255)` | Фамилия. |
 | `middle_name` | `VARCHAR(255)` | Отчество (опционально). |
-| `email` | `VARCHAR(255), UNIQUE` | Электронная почта. |
+| `email` | `VARCHAR(255)` | Электронная почта (опционально). |
 | `phone_number` | `VARCHAR(50)` | Номер телефона (опционально). |
+| `is_activated` | `BOOLEAN` | Флаг активации аккаунта (по умолчанию false). |
+| `activation_token` | `VARCHAR(255), UNIQUE` | Токен для активации аккаунта (опционально). |
+| `activation_token_expires_at` | `TIMESTAMP` | Срок действия токена активации (опционально). |
 | `created_at` | `TIMESTAMP` | Дата и время создания записи. |
 | `updated_at` | `TIMESTAMP` | Дата и время последнего обновления. |
 
@@ -46,6 +49,8 @@
 | `name` | `VARCHAR(50)` | Название класса (например, "9А"). |
 | `academic_year_id` | `INT, FK to academic_years(id)` | Ссылка на учебный год. |
 | `main_teacher_id` | `INT, FK to users(id)` | Ссылка на классного руководителя (учителя). |
+| `max_lessons_per_day` | `INT` | Максимальное количество уроков в день (по умолчанию 8). |
+| `grading_mode` | `ENUM('quarter', 'semester')` | Режим оценивания: по четвертям или семестрам (опционально). |
 
 #### `subjects`
 Справочник учебных предметов.
@@ -59,14 +64,7 @@
 
 ### Таблицы связей
 
-#### `parent_student_link`
-Связывает родителей и их детей.
-
-| Поле | Тип | Описание |
-| :--- | :--- | :--- |
-| `parent_id` | `INT, FK to users(id)` | ID родителя. |
-| `student_id` | `INT, FK to users(id)` | ID ученика. |
-| `PRIMARY KEY` | `(parent_id, student_id)` | |
+**Примечание:** Связи "Родитель-Ученик" реализованы через self-relation в модели `User` с помощью полей `children` и `parents`.
 
 #### `student_class_enrollment`
 Определяет, в каком классе учится ученик в данном учебном году.
@@ -92,13 +90,39 @@
 
 ### Таблицы для ведения дневника
 
+#### `class_periods`
+Учебные периоды (четверти/семестры) для классов.
+
+| Поле | Тип | Описание |
+| :--- | :--- | :--- |
+| `id` | `INT, PK, AI` | Уникальный идентификатор периода. |
+| `class_id` | `INT, FK to classes(id)` | Ссылка на класс. |
+| `period_type` | `ENUM('quarter', 'semester')` | Тип периода. |
+| `index` | `INT` | Номер периода (1, 2, 3, 4 для четвертей или 1, 2 для семестров). |
+| `start_date` | `DATE` | Дата начала периода. |
+| `end_date` | `DATE` | Дата окончания периода. |
+| `UNIQUE` | `(class_id, period_type, index)` | |
+
+#### `schedule_templates`
+Шаблоны недельного расписания для классов.
+
+| Поле | Тип | Описание |
+| :--- | :--- | :--- |
+| `id` | `INT, PK, AI` | Уникальный идентификатор шаблона. |
+| `class_id` | `INT, FK to classes(id)` | Ссылка на класс. |
+| `day_of_week` | `INT` | День недели (1=Понедельник, ..., 7=Воскресенье). |
+| `lesson_number` | `INT` | Номер урока в дне (1, 2, 3...). |
+| `assignment_id` | `INT, FK to teacher_subject_assignment(id)` | Связь с "тарификацией" (учитель-предмет-класс). |
+| `room_number` | `VARCHAR(50)` | Номер кабинета (опционально). |
+| `UNIQUE` | `(class_id, day_of_week, lesson_number)` | |
+
 #### `schedule`
-Расписание уроков.
+Историческое расписание уроков (для обратной совместимости и особых случаев).
 
 | Поле | Тип | Описание |
 | :--- | :--- | :--- |
 | `id` | `INT, PK, AI` | Уникальный идентификатор урока в расписании. |
-| `assignment_id` | `INT, FK to teacher_subject_assignment` | Связь с "тарификацией" (учитель-предмет-класс). |
+| `assignment_id` | `INT, FK to teacher_subject_assignment(id)` | Связь с "тарификацией" (учитель-предмет-класс). |
 | `lesson_date` | `DATE` | Дата проведения урока. |
 | `lesson_number` | `INT` | Порядковый номер урока в дне (1, 2, 3...). |
 | `room_number` | `VARCHAR(50)` | Номер кабинета (опционально). |
@@ -110,11 +134,23 @@
 | Поле | Тип | Описание |
 | :--- | :--- | :--- |
 | `id` | `INT, PK, AI` | Уникальный идентификатор задания. |
-| `schedule_id` | `INT, FK to schedule(id)` | Ссылка на урок, к которому относится задание. |
+| `schedule_id` | `INT, FK to schedule(id)` | Ссылка на урок, на котором задано ДЗ. |
 | `description` | `TEXT` | Описание домашнего задания. |
-| `due_date` | `DATE` | Срок выполнения. |
+| `next_lesson_schedule_id` | `INT, FK to schedule(id)` | Ссылка на следующий урок (срок сдачи) (опционально). |
 | `attachment_url` | `VARCHAR(255)` | Ссылка на прикрепленный файл (опционально). |
 | `created_at` | `TIMESTAMP` | Дата создания. |
+
+#### `homework_submissions`
+Сданные домашние задания учениками.
+
+| Поле | Тип | Описание |
+| :--- | :--- | :--- |
+| `id` | `INT, PK, AI` | Уникальный идентификатор сданной работы. |
+| `homework_id` | `INT, FK to homework(id)` | Ссылка на домашнее задание. |
+| `student_id` | `INT, FK to users(id)` | ID ученика, сдавшего работу. |
+| `submission_date` | `TIMESTAMP` | Дата и время сдачи (по умолчанию текущее время). |
+| `content` | `TEXT` | Текстовое содержание ответа (опционально). |
+| `attachment_url` | `VARCHAR(255)` | Ссылка на прикрепленный файл (опционально). |
 
 #### `grades`
 Оценки учеников.
@@ -129,6 +165,7 @@
 | `grade_type` | `ENUM('homework', 'classwork', 'test', 'term', 'final')` | Тип оценки. |
 | `date` | `DATE` | Дата выставления оценки. |
 | `comment` | `TEXT` | Комментарий учителя (опционально). |
+| `schedule_id` | `INT, FK to schedule(id)` | Ссылка на урок (опционально). |
 | `created_at` | `TIMESTAMP` | Дата и время создания записи. |
 
 #### `attendance`
@@ -141,6 +178,7 @@
 | `schedule_id` | `INT, FK to schedule(id)` | Ссылка на урок. |
 | `status` | `ENUM('present', 'absent', 'late')` | Статус присутствия. |
 | `reason` | `TEXT` | Причина отсутствия (опционально). |
+| `UNIQUE` | `(student_id, schedule_id)` | |
 
 ---
 

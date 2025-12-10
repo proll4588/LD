@@ -10,22 +10,22 @@ export declare class GradesService {
     constructor(prisma: PrismaService, homeworkSubmissionsService: HomeworkSubmissionsService, homeworkService: HomeworkService);
     create(createGradeDto: CreateGradeDto): Promise<{
         id: number;
-        student_id: number;
-        subject_id: number;
-        teacher_id: number;
+        created_at: Date;
         grade: string;
+        schedule_id: number | null;
+        teacher_id: number;
+        subject_id: number;
+        student_id: number;
         grade_type: import("@prisma/client").$Enums.GradeType;
         date: Date;
         comment: string | null;
-        created_at: Date;
-        schedule_id: number | null;
     }>;
     getGradebook(classId: number, startDate?: string, endDate?: string, subjectId?: number, teacherId?: number): Promise<{
         students: {
             id: number;
-            created_at: Date;
-            role: import("@prisma/client").$Enums.Role;
             login: string | null;
+            activation_token: string | null;
+            role: import("@prisma/client").$Enums.Role;
             password_hash: string | null;
             first_name: string;
             last_name: string;
@@ -33,8 +33,8 @@ export declare class GradesService {
             email: string | null;
             phone_number: string | null;
             is_activated: boolean;
-            activation_token: string | null;
             activation_token_expires_at: Date | null;
+            created_at: Date;
             updated_at: Date;
         }[];
         columns: {
@@ -72,9 +72,9 @@ export declare class GradesService {
     findAll(): import("@prisma/client").Prisma.PrismaPromise<({
         student: {
             id: number;
-            created_at: Date;
-            role: import("@prisma/client").$Enums.Role;
             login: string | null;
+            activation_token: string | null;
+            role: import("@prisma/client").$Enums.Role;
             password_hash: string | null;
             first_name: string;
             last_name: string;
@@ -82,48 +82,48 @@ export declare class GradesService {
             email: string | null;
             phone_number: string | null;
             is_activated: boolean;
-            activation_token: string | null;
             activation_token_expires_at: Date | null;
+            created_at: Date;
+            updated_at: Date;
+        };
+        teacher: {
+            id: number;
+            login: string | null;
+            activation_token: string | null;
+            role: import("@prisma/client").$Enums.Role;
+            password_hash: string | null;
+            first_name: string;
+            last_name: string;
+            middle_name: string | null;
+            email: string | null;
+            phone_number: string | null;
+            is_activated: boolean;
+            activation_token_expires_at: Date | null;
+            created_at: Date;
             updated_at: Date;
         };
         subject: {
             id: number;
             name: string;
         };
-        teacher: {
-            id: number;
-            created_at: Date;
-            role: import("@prisma/client").$Enums.Role;
-            login: string | null;
-            password_hash: string | null;
-            first_name: string;
-            last_name: string;
-            middle_name: string | null;
-            email: string | null;
-            phone_number: string | null;
-            is_activated: boolean;
-            activation_token: string | null;
-            activation_token_expires_at: Date | null;
-            updated_at: Date;
-        };
     } & {
         id: number;
-        student_id: number;
-        subject_id: number;
-        teacher_id: number;
+        created_at: Date;
         grade: string;
+        schedule_id: number | null;
+        teacher_id: number;
+        subject_id: number;
+        student_id: number;
         grade_type: import("@prisma/client").$Enums.GradeType;
         date: Date;
         comment: string | null;
-        created_at: Date;
-        schedule_id: number | null;
     })[]>;
     findOne(id: number): import("@prisma/client").Prisma.Prisma__GradeClient<({
         student: {
             id: number;
-            created_at: Date;
-            role: import("@prisma/client").$Enums.Role;
             login: string | null;
+            activation_token: string | null;
+            role: import("@prisma/client").$Enums.Role;
             password_hash: string | null;
             first_name: string;
             last_name: string;
@@ -131,65 +131,65 @@ export declare class GradesService {
             email: string | null;
             phone_number: string | null;
             is_activated: boolean;
-            activation_token: string | null;
             activation_token_expires_at: Date | null;
+            created_at: Date;
+            updated_at: Date;
+        };
+        teacher: {
+            id: number;
+            login: string | null;
+            activation_token: string | null;
+            role: import("@prisma/client").$Enums.Role;
+            password_hash: string | null;
+            first_name: string;
+            last_name: string;
+            middle_name: string | null;
+            email: string | null;
+            phone_number: string | null;
+            is_activated: boolean;
+            activation_token_expires_at: Date | null;
+            created_at: Date;
             updated_at: Date;
         };
         subject: {
             id: number;
             name: string;
         };
-        teacher: {
-            id: number;
-            created_at: Date;
-            role: import("@prisma/client").$Enums.Role;
-            login: string | null;
-            password_hash: string | null;
-            first_name: string;
-            last_name: string;
-            middle_name: string | null;
-            email: string | null;
-            phone_number: string | null;
-            is_activated: boolean;
-            activation_token: string | null;
-            activation_token_expires_at: Date | null;
-            updated_at: Date;
-        };
     } & {
         id: number;
-        student_id: number;
-        subject_id: number;
-        teacher_id: number;
+        created_at: Date;
         grade: string;
+        schedule_id: number | null;
+        teacher_id: number;
+        subject_id: number;
+        student_id: number;
         grade_type: import("@prisma/client").$Enums.GradeType;
         date: Date;
         comment: string | null;
-        created_at: Date;
-        schedule_id: number | null;
     }) | null, null, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     update(id: number, updateGradeDto: UpdateGradeDto): Promise<{
         id: number;
-        student_id: number;
-        subject_id: number;
-        teacher_id: number;
+        created_at: Date;
         grade: string;
+        schedule_id: number | null;
+        teacher_id: number;
+        subject_id: number;
+        student_id: number;
         grade_type: import("@prisma/client").$Enums.GradeType;
         date: Date;
         comment: string | null;
-        created_at: Date;
-        schedule_id: number | null;
     }>;
     remove(id: number): import("@prisma/client").Prisma.Prisma__GradeClient<{
         id: number;
-        student_id: number;
-        subject_id: number;
-        teacher_id: number;
+        created_at: Date;
         grade: string;
+        schedule_id: number | null;
+        teacher_id: number;
+        subject_id: number;
+        student_id: number;
         grade_type: import("@prisma/client").$Enums.GradeType;
         date: Date;
         comment: string | null;
-        created_at: Date;
-        schedule_id: number | null;
     }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
     getStudentGradebook(studentId: number, startDate?: string, endDate?: string): Promise<{
         subjects: never[];
@@ -212,14 +212,14 @@ export declare class GradesService {
     }>;
     createOrUpdateHomeworkGrade(homeworkSubmissionId: number, teacherId: number, gradeValue: string, comment?: string): Promise<{
         id: number;
-        student_id: number;
-        subject_id: number;
-        teacher_id: number;
+        created_at: Date;
         grade: string;
+        schedule_id: number | null;
+        teacher_id: number;
+        subject_id: number;
+        student_id: number;
         grade_type: import("@prisma/client").$Enums.GradeType;
         date: Date;
         comment: string | null;
-        created_at: Date;
-        schedule_id: number | null;
     }>;
 }

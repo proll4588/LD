@@ -5,8 +5,10 @@ export declare class UsersController {
     private readonly usersService;
     constructor(usersService: UsersService);
     create(createUserDto: CreateUserDto): Promise<{
-        role: import("@prisma/client").$Enums.Role;
+        id: number;
         login: string | null;
+        activation_token: string | null;
+        role: import("@prisma/client").$Enums.Role;
         password_hash: string | null;
         first_name: string;
         last_name: string;
@@ -14,15 +16,15 @@ export declare class UsersController {
         email: string | null;
         phone_number: string | null;
         is_activated: boolean;
-        activation_token: string | null;
         activation_token_expires_at: Date | null;
         created_at: Date;
         updated_at: Date;
-        id: number;
     }>;
     findAll(role?: string, search?: string): import("@prisma/client").Prisma.PrismaPromise<{
-        role: import("@prisma/client").$Enums.Role;
+        id: number;
         login: string | null;
+        activation_token: string | null;
+        role: import("@prisma/client").$Enums.Role;
         password_hash: string | null;
         first_name: string;
         last_name: string;
@@ -30,11 +32,9 @@ export declare class UsersController {
         email: string | null;
         phone_number: string | null;
         is_activated: boolean;
-        activation_token: string | null;
         activation_token_expires_at: Date | null;
         created_at: Date;
         updated_at: Date;
-        id: number;
     }[]>;
     findOne(id: string, req: any): Promise<({
         student_enrollments: ({
@@ -47,12 +47,14 @@ export declare class UsersController {
                 grading_mode: import("@prisma/client").$Enums.PeriodType | null;
             };
         } & {
-            student_id: number;
             class_id: number;
+            student_id: number;
         })[];
     } & {
-        role: import("@prisma/client").$Enums.Role;
+        id: number;
         login: string | null;
+        activation_token: string | null;
+        role: import("@prisma/client").$Enums.Role;
         password_hash: string | null;
         first_name: string;
         last_name: string;
@@ -60,11 +62,9 @@ export declare class UsersController {
         email: string | null;
         phone_number: string | null;
         is_activated: boolean;
-        activation_token: string | null;
         activation_token_expires_at: Date | null;
         created_at: Date;
         updated_at: Date;
-        id: number;
     }) | null>;
     getHomework(id: string, req: any, startDate?: string, endDate?: string): import("@prisma/client").Prisma.PrismaPromise<({
         schedule: {
@@ -75,8 +75,8 @@ export declare class UsersController {
                 };
             } & {
                 id: number;
-                class_id: number;
                 teacher_id: number;
+                class_id: number;
                 subject_id: number;
             };
         } & {
@@ -95,8 +95,8 @@ export declare class UsersController {
                 };
             } & {
                 id: number;
-                class_id: number;
                 teacher_id: number;
+                class_id: number;
                 subject_id: number;
             };
         } & {
@@ -108,17 +108,19 @@ export declare class UsersController {
             lesson_topic: string | null;
         }) | null;
     } & {
-        created_at: Date;
         id: number;
+        created_at: Date;
+        next_lesson_schedule_id: number | null;
         schedule_id: number;
         description: string;
-        next_lesson_schedule_id: number | null;
         attachment_url: string | null;
     })[]>;
     getGrades(id: string, req: any): import("@prisma/client").Prisma.PrismaPromise<({
         teacher: {
-            role: import("@prisma/client").$Enums.Role;
+            id: number;
             login: string | null;
+            activation_token: string | null;
+            role: import("@prisma/client").$Enums.Role;
             password_hash: string | null;
             first_name: string;
             last_name: string;
@@ -126,24 +128,22 @@ export declare class UsersController {
             email: string | null;
             phone_number: string | null;
             is_activated: boolean;
-            activation_token: string | null;
             activation_token_expires_at: Date | null;
             created_at: Date;
             updated_at: Date;
-            id: number;
         };
         subject: {
             id: number;
             name: string;
         };
     } & {
-        created_at: Date;
         id: number;
-        student_id: number;
+        created_at: Date;
+        grade: string;
         schedule_id: number | null;
         teacher_id: number;
         subject_id: number;
-        grade: string;
+        student_id: number;
         grade_type: import("@prisma/client").$Enums.GradeType;
         date: Date;
         comment: string | null;
@@ -151,8 +151,10 @@ export declare class UsersController {
     getSchedule(id: string, req: any): import("@prisma/client").Prisma.PrismaPromise<({
         assignment: {
             teacher: {
-                role: import("@prisma/client").$Enums.Role;
+                id: number;
                 login: string | null;
+                activation_token: string | null;
+                role: import("@prisma/client").$Enums.Role;
                 password_hash: string | null;
                 first_name: string;
                 last_name: string;
@@ -160,11 +162,9 @@ export declare class UsersController {
                 email: string | null;
                 phone_number: string | null;
                 is_activated: boolean;
-                activation_token: string | null;
                 activation_token_expires_at: Date | null;
                 created_at: Date;
                 updated_at: Date;
-                id: number;
             };
             class: {
                 id: number;
@@ -180,8 +180,8 @@ export declare class UsersController {
             };
         } & {
             id: number;
-            class_id: number;
             teacher_id: number;
+            class_id: number;
             subject_id: number;
         };
     } & {
@@ -196,8 +196,10 @@ export declare class UsersController {
         schedule: {
             assignment: {
                 teacher: {
-                    role: import("@prisma/client").$Enums.Role;
+                    id: number;
                     login: string | null;
+                    activation_token: string | null;
+                    role: import("@prisma/client").$Enums.Role;
                     password_hash: string | null;
                     first_name: string;
                     last_name: string;
@@ -205,11 +207,9 @@ export declare class UsersController {
                     email: string | null;
                     phone_number: string | null;
                     is_activated: boolean;
-                    activation_token: string | null;
                     activation_token_expires_at: Date | null;
                     created_at: Date;
                     updated_at: Date;
-                    id: number;
                 };
                 class: {
                     id: number;
@@ -225,8 +225,8 @@ export declare class UsersController {
                 };
             } & {
                 id: number;
-                class_id: number;
                 teacher_id: number;
+                class_id: number;
                 subject_id: number;
             };
         } & {
@@ -239,8 +239,8 @@ export declare class UsersController {
         };
     } & {
         id: number;
-        student_id: number;
         schedule_id: number;
+        student_id: number;
         status: import("@prisma/client").$Enums.AttendanceStatus;
         reason: string | null;
     })[]>;
@@ -255,12 +255,14 @@ export declare class UsersController {
                 grading_mode: import("@prisma/client").$Enums.PeriodType | null;
             };
         } & {
-            student_id: number;
             class_id: number;
+            student_id: number;
         })[];
     } & {
-        role: import("@prisma/client").$Enums.Role;
+        id: number;
         login: string | null;
+        activation_token: string | null;
+        role: import("@prisma/client").$Enums.Role;
         password_hash: string | null;
         first_name: string;
         last_name: string;
@@ -268,15 +270,15 @@ export declare class UsersController {
         email: string | null;
         phone_number: string | null;
         is_activated: boolean;
-        activation_token: string | null;
         activation_token_expires_at: Date | null;
         created_at: Date;
         updated_at: Date;
-        id: number;
     })[]>;
     regenerateActivationToken(id: string): Promise<{
-        role: import("@prisma/client").$Enums.Role;
+        id: number;
         login: string | null;
+        activation_token: string | null;
+        role: import("@prisma/client").$Enums.Role;
         password_hash: string | null;
         first_name: string;
         last_name: string;
@@ -284,15 +286,15 @@ export declare class UsersController {
         email: string | null;
         phone_number: string | null;
         is_activated: boolean;
-        activation_token: string | null;
         activation_token_expires_at: Date | null;
         created_at: Date;
         updated_at: Date;
-        id: number;
     }>;
     resetPassword(id: string): Promise<{
-        role: import("@prisma/client").$Enums.Role;
+        id: number;
         login: string | null;
+        activation_token: string | null;
+        role: import("@prisma/client").$Enums.Role;
         password_hash: string | null;
         first_name: string;
         last_name: string;
@@ -300,15 +302,15 @@ export declare class UsersController {
         email: string | null;
         phone_number: string | null;
         is_activated: boolean;
-        activation_token: string | null;
         activation_token_expires_at: Date | null;
         created_at: Date;
         updated_at: Date;
-        id: number;
     }>;
     update(id: string, updateUserDto: UpdateUserDto): Promise<{
-        role: import("@prisma/client").$Enums.Role;
+        id: number;
         login: string | null;
+        activation_token: string | null;
+        role: import("@prisma/client").$Enums.Role;
         password_hash: string | null;
         first_name: string;
         last_name: string;
@@ -316,15 +318,15 @@ export declare class UsersController {
         email: string | null;
         phone_number: string | null;
         is_activated: boolean;
-        activation_token: string | null;
         activation_token_expires_at: Date | null;
         created_at: Date;
         updated_at: Date;
-        id: number;
     }>;
     remove(id: string): import("@prisma/client").Prisma.Prisma__UserClient<{
-        role: import("@prisma/client").$Enums.Role;
+        id: number;
         login: string | null;
+        activation_token: string | null;
+        role: import("@prisma/client").$Enums.Role;
         password_hash: string | null;
         first_name: string;
         last_name: string;
@@ -332,10 +334,8 @@ export declare class UsersController {
         email: string | null;
         phone_number: string | null;
         is_activated: boolean;
-        activation_token: string | null;
         activation_token_expires_at: Date | null;
         created_at: Date;
         updated_at: Date;
-        id: number;
     }, never, import("@prisma/client/runtime/library").DefaultArgs, import("@prisma/client").Prisma.PrismaClientOptions>;
 }
